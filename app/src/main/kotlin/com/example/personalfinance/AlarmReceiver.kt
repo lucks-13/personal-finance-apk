@@ -13,7 +13,7 @@ import android.os.Build
 import androidx.core.app.NotificationCompat
 
 class AlarmReceiver : BroadcastReceiver() {
-    
+
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_STOP_ALARM) {
             stopActiveAlarm(context)
@@ -29,7 +29,7 @@ class AlarmReceiver : BroadcastReceiver() {
         stopRingtoneOnly()
         val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
             ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
-        
+
         val ringtone = RingtoneManager.getRingtone(context, alarmUri)
         ringtone?.audioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
@@ -42,84 +42,83 @@ class AlarmReceiver : BroadcastReceiver() {
         ringtone?.play()
     }
 
-    private fun ahowAlarmNotification(context: Context) {
+    private fun showAlarmNotification(context: Context) {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_Activity_CLEAR_TOP
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openAppPendingIntent = PendingIntent.getActivity(
+            context,
+            ALARM_OPEN_REQ_CODE,
+            openAppIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
-            openAppPendingIntent = PendingIntent.getActivity(
-                context,
-                ALARM_OPEN_REQ_CODE,
-                openAppIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+        val stopIntent = Intent(context, AlarmReceiver::class.java).apply {
+            action = ACTION_STOP_ALARM
+        }
+        val stopPendingIntent = PendingIntent.getBroadcast(
+            context,
+            ALARM_STOP_REQ_CODE,
+            stopIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
-            val stopIntent = Intent(context, AlarmReceiver::class.java).apply {
-                action = ACTION_STOP_ALARM
-            }
-            val stopPendingIntent = PendingIntent.getBroadcast(
-                context,
-                ALARM_STOP_REQ_CODE,
-                stopIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
+        val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentTitle("PersonalFinance Alarm")
+            .setContentText("Scheduled reminder is ringing.")
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .setContentIntent(openAppPendingIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop Alarm", stopPendingIntent)
+            .build()
 
-            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle("PersonalFinance")
-                .setContentText("Scheduled remainder is ringing.")
-                .setPriority(NotificationCompat.PRIORITY_HIGH)
-                .setCategory(NotificationCompat.CATEGORY_ALARM)
-                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
-                .setOngoing(true)
-                .setAutoCancel(false)
-                .setContentIntent(openAppPendingIntent)
-                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop Alarm", stopPendingIntent)
-                .build()
-            
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        manager.notify(ALARM_NOTIFICATION_ID, notification)
+    }
+
+    private fun ensureChannel(context: Context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            manager.notify(ALARM_NOTIFICATION_ID, notification)
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Finance Alarms",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "High-priority alerts for scheduled finance and event alarms"
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            manager.createNotificationChannel(channel)
+        }
+    }
+
+    companion object {
+        const val ACTION_STOP_ALARM = "com.example.personalfinance.ACTION_STOP_ALARM"
+        const val CHANNEL_ID = "finance_alarm_channel"
+        const val ALARM_NOTIFICATION_ID = 3001
+        private const val ALARM_OPEN_REQ_CODE = 3002
+        private const val ALARM_STOP_REQ_CODE = 3003
+
+        @Volatile
+        private var activeRingtone: Ringtone? = null
+
+        private fun stopRingtoneOnly() {
+            try {
+                if (activeRingtone?.isPlaying == true) {
+                    activeRingtone?.stop()
+                }
+            } finally {
+                activeRingtone = null
+            }
         }
 
-        private fun ensureChannel(context: Context) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                val channel = NotificationChannel(
-                    CHANNEL_ID,
-                    "Finance Alarms",
-                    NotificationManager.IMPORTANCE_HIGH
-                ).apply {
-                    description = "High priority alerts for scheduled finance and event alarms"
-                    lockscreenVisibility = android.app.Notification.VERSION_PUBLIC
-                }
-                manager.createNotificationChannel(channel)
-            }
-        }
-
-        companion object {
-            const val ACTION_STOP_ALARM = "com.example.personalfinance.ACTION_STOP_ALARM"
-            const val CHANNEL_ID = "finance_alarm_channel"
-            const val ALARM_NOTIFICATION_ID = 3001
-            private const val ALARM_OPEN_REQ_CODE = 3002
-            private const val ALARM_STOP_REQ_CODE = 3003
-
-            @Volatile
-            private var activeRingtone: Ringtone? = null
-
-            private fun stopRingtoneOnly() {
-                try {
-                    if (activeRingtone?.isPlaying == true) {
-                        activeRingtone?.stop()
-                    }
-                } finally {
-                    activeRingtone = null
-                }
-            }
-
-            fun stopActiveAlarm(context: Context) {
-                stopRingtoneOnly()
-                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
-                manager.cancel(ALARM_NOTIFICATION_ID)
-            }
+        fun stopActiveAlarm(context: Context) {
+            stopRingtoneOnly()
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.cancel(ALARM_NOTIFICATION_ID)
         }
     }
 }
