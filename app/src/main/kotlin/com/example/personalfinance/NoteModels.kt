@@ -56,14 +56,23 @@ object NoteStorage {
                 )
             }
             result.add(
-                id = obj.optString("id", UUID.randomUUID().toString()),
-                title = obj.optString("title", ""),
-                content = obj.optString("content", ""),
-                checklist = checklist,
-                colorHex = obj.optString("colorHex", "#FFFFFF"),
-                pinned = obj.optBoolean("pinned", false),
-                updatedAt = 
+                NoteItem(
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    title = obj.optString("title", ""),
+                    content = obj.optString("content", ""),
+                    checklist = checklist,
+                    colorHex = obj.optString("colorHex", "#FFFFFF"),
+                    pinned = obj.optBoolean("pinned", false),
+                    updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
+                )
             )
+            return sortNotes(result)
+        }
+
+        fun saveNotes(context: Context, notes: List<NoteItem>) {
+            val sorted = sortNotes(notes)
+            val arr = JSONArray()
+            for (item in no)
         }
     }
 }
