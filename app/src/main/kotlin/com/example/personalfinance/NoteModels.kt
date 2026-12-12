@@ -36,5 +36,8 @@ object NoteStorage {
         "#F28B82" to "Coral"
     )
 
-    
+    fun loadNotes(contex: Context): MutableList<NoteItem> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_NOTES, null) ?: 
+    }
 }
