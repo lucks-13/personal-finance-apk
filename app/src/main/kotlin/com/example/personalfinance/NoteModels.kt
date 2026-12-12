@@ -44,7 +44,17 @@ object NoteStorage {
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val checklistArr = obj.optJSONArray("checklist") ?: JSONArray()
-            val checklist = mutablelistArr.len
+            val checklist = mutableListOf<checklistEntry>()
+            for (j in 0 until checklistArr.length()) {
+                val cObj = checklistArr.getJSONObject(j)
+                checklist.add(
+                    checklistEntry(
+                        id = cObj.optString("id", UUID.randomUUID().toString()),
+                        text = cOnj.optString("text", ""),
+                        checked = cObj.optBoolean("checked", false)
+                    )
+                )
+            }
         }
     }
 }
