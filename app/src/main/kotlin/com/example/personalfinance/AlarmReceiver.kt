@@ -28,6 +28,9 @@ class AlarmReceiver : BroadcastReceiver() {
     private fun startRingtone(context: Context) {
         stopRingtoneOnly()
         val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_N)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        
+        val ringtone = RingtoneManager.getRingtone(context, alarmUri)
+        ringtone?.audioAttributes = AudioAttributes.Builder()
     }
 }
