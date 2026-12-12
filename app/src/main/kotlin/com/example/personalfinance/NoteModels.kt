@@ -38,6 +38,9 @@ object NoteStorage {
 
     fun loadNotes(contex: Context): MutableList<NoteItem> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val raw = prefs.getString(KEY_NOTES, null) ?: 
+        val raw = prefs.getString(KEY_NOTES, null) ?: return seedSampleNotes(context)
+        val result = MutableListOf<NoteItem>()
+        val arr = JSONArray(raw)
+        for (i in 0 until arr.length)
     }
 }
