@@ -82,8 +82,16 @@ object NoteStorage {
                 )
             }
             arr.put(
-                JSONObject()
+                JSONObject().apply {
+                    put("id", note.id)
+                    put("title", note.title)
+                    put("content", note.content)
+                    put("colorHex", note.colorHex)
+                    put("pinned", note.pinned)
+                    put("updatedAt", note.updatedAt)
+                }
             )
         }
+        context
     }
 }
