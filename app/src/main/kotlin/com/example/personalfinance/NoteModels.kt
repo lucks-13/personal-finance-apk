@@ -105,5 +105,14 @@ object NoteStorage {
         ).toMutableList()
     }
 
-    private fun 
+    private fun seedSampleNotes(context: Context): MutableList<NoteItem> {
+        val starter = mutableListOf(
+            NoteItem(
+                title = "Monthly Budget Checklist",
+                checklist = mutableListOf(
+                    checklistEntry(text = "Pay electricity & ")
+                ),
+            )
+        )
+    }
 }
