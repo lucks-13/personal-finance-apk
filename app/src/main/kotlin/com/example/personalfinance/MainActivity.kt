@@ -6,8 +6,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.widget.Button
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -48,27 +50,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val triggerAtMillis = System.currentTimeMillis() + delayMillis
-
-        val receiverIntent = Intent(this, AlarmReceiver::class.java)
-        val alarmPendingIntent = PendingIntent.getBroadcast(
-            this,
-            2001,
-            receiverIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val showIntent = Intent(this, MainActivity::class.java)
-        val showPendingIntent = PendingIntent.getActivity(
-            this,
-            2002,
-            showIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-
-        val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
-        alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
-
-        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
-    }
+        
+        if (Build.VERSION.SDK_INT >= )
 }
