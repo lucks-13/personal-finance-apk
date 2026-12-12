@@ -51,7 +51,14 @@ class MainActivity : AppCompatActivity() {
         val triggerAtMillis = System.currentTimeMillis() + delayMillis
 
         val receiverIntent = Intent(this, AlarmReceiver::class.java)
-        val alarmP
+        val alarmPendingIntent = PendingIntent.getBroadcast(
+            this,
+            2001,
+            receiverIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        
+        val showIn
     }
 }
 
