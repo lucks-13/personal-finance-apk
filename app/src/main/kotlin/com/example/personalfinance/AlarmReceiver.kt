@@ -72,7 +72,11 @@ class AlarmReceiver : BroadcastReceiver() {
                 .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
                 .setOngoing(true)
                 .setAutoCancel(false)
-                .setCon
+                .setContentIntent(openAppPendingIntent)
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop Alarm", stopPendingIntent)
+                .build()
+            
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as N
         }
     }
 }
