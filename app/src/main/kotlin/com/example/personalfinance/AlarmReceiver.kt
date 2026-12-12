@@ -32,5 +32,8 @@ class AlarmReceiver : BroadcastReceiver() {
         
         val ringtone = RingtoneManager.getRingtone(context, alarmUri)
         ringtone?.audioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .
     }
 }
