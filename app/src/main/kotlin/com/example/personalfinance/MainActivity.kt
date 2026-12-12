@@ -50,7 +50,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
             Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
@@ -75,11 +75,12 @@ class MainActivity : AppCompatActivity() {
             this,
             2002,
             showIntent,
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_IMMUTABLE
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
         val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
         alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
 
-        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_S)
+        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
+    }
 }
