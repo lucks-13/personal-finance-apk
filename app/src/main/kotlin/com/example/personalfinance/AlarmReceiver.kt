@@ -60,8 +60,14 @@ class AlarmReceiver : BroadcastReceiver() {
                 context,
                 ALARM_STOP_REQ_CODE,
                 stopIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
+
+            val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+                .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+                .setContentTitle("PersonalFinance")
+                .setContentText("Scheduled remainder is ringing.")
+                .setPri
         }
     }
 }
