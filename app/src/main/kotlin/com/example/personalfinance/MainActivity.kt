@@ -42,7 +42,9 @@ class MainActivity : AppCompatActivity() {
 
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            
+            gravity = Gravity.CENTER
+            setPadding(48, 48, 48, 48)
+            addView(setA)
         }
     }
 
