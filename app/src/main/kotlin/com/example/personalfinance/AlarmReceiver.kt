@@ -76,7 +76,12 @@ class AlarmReceiver : BroadcastReceiver() {
                 .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop Alarm", stopPendingIntent)
                 .build()
             
-            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as N
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            manager.notify(ALARM_NOTIFICATION_ID, notification)
+        }
+
+        private fun ensureChannel(context: Context) {
+            if (Build.VERSION.SDK_INT >= Buil)
         }
     }
 }
