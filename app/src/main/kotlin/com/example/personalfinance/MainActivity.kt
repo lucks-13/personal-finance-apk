@@ -33,7 +33,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         val stopAlarmButton = Button(this).apply {
-            text = "Stop "
+            text = "Stop Active Alarm"
+            setOnClickListener {
+                AlarmReceiver.stopActiveAlarm{
+                    Toast.makeText(this@MainActivity, ")
+            }
         }
 
     }
