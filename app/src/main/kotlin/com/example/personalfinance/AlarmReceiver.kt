@@ -89,9 +89,15 @@ class AlarmReceiver : BroadcastReceiver() {
                     NotificationManager.IMPORTANCE_HIGH
                 ).apply {
                     description = "High priority alerts for scheduled finance and event alarms"
-                    lockscreenVisibility = android.app.Notification.VERSION_PU
+                    lockscreenVisibility = android.app.Notification.VERSION_PUBLIC
                 }
+                manager.createNotificationChannel(channel)
             }
+        }
+
+        companion object {
+            const val ACTION_STOP_ALARM = "com.example.personalfinance.ACTION_STOP_ALARM"
+            CONST VAL 
         }
     }
 }
