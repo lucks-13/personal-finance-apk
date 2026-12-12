@@ -72,7 +72,18 @@ object NoteStorage {
         fun saveNotes(context: Context, notes: List<NoteItem>) {
             val sorted = sortNotes(notes)
             val arr = JSONArray()
-            for (item in no)
+            for (item in note.checklist) {
+                checklistArr.put(
+                    JSONObject().apply {
+                        put("id", item.id)
+                        put("text", item.text)
+                        put("checked", item.checked)
+                    }
+                )
+            }
+            arr.put(
+                JSONObject()
+            )
         }
     }
 }
