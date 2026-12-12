@@ -25,7 +25,7 @@ class MainActivity : AppCompatActivity() {
 
         requestNotificationPermissionIfNeeded()
 
-        val button = Button(this).apply {
+        val setAlarmButton = Button(this).apply {
             text = "Set 30s Test Alarm"
             setOnClickListener {
                 scheduleTestAlarm(delayMillis = 30_000L)
@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
             text = "Stop Active Alarm"
             setOnClickListener {
                 AlarmReceiver.stopActiveAlarm(this@MainActivity)
-                Toast.makeText(this@MainActivity,"Alarm stopped", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this@MainActivity, "Alarm stopped", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -44,8 +44,11 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
-            addView(setA)
+            addView(setAlarmButton)
+            addView(stopAlarmButton)
         }
+
+        setContentView(layout)
     }
 
     private fun requestNotificationPermissionIfNeeded() {
