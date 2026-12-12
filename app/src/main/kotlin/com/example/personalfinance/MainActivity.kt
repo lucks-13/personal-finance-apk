@@ -24,8 +24,14 @@ class MainActivity : AppCompatActivity() {
         val button = Button(this).apply {
             text = "Set 30s Test Alarm"
             setOnClickListener {
-                scheduleTestAlarm(delayMillis = )
+                scheduleTestAlarm(delayMillis = 30_000L)
             }
         }
+        setContentView(button)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.V)
     }
 }
+
