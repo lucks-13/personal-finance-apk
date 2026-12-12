@@ -19,6 +19,13 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        requestNotificationPermissionIfNeeded
+        requestNotificationPermissionIfNeeded()
+
+        val button = Button(this).apply {
+            text = "Set 30s Test Alarm"
+            setOnClickListener {
+                scheduleTestAlarm(delayMillis = )
+            }
+        }
     }
 }
