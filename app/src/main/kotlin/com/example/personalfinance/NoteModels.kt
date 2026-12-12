@@ -17,4 +17,8 @@ data class NoteItem(
     var content: String = "",
     var checklist: MutableList<checklistEntry> = MutableListof(),
     var colorHex: String = "#FFFFFF",
+    var pinned: Boolean = false,
+    var updatedAt: Long = System.currentTimeMillis()
 )
+
+object Note
