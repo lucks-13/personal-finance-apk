@@ -34,6 +34,13 @@ class AlarmReceiver : BroadcastReceiver() {
         ringtone?.audioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_ALARM)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .
+            .build()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            ringtone?.isLooping = true
+        }
+        activeRingtone = ringtone
+        ringtone?.play()
     }
+
+    private fun ahowAlarmNotification(context: Context)
 }
