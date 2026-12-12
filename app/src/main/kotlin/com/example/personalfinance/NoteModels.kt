@@ -41,6 +41,10 @@ object NoteStorage {
         val raw = prefs.getString(KEY_NOTES, null) ?: return seedSampleNotes(context)
         val result = MutableListOf<NoteItem>()
         val arr = JSONArray(raw)
-        for (i in 0 until arr.length)
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            val checklistArr = obj.optJSONArray("checklist") ?: JSONArray()
+            val checklist = mutablelistArr.len
+        }
     }
 }
