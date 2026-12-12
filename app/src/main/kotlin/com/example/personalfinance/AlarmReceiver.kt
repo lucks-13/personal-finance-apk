@@ -54,8 +54,14 @@ class AlarmReceiver : BroadcastReceiver() {
             )
 
             val stopIntent = Intent(context, AlarmReceiver::class.java).apply {
-                
+                action = ACTION_STOP_ALARM
             }
+            val stopPendingIntent = PendingIntent.getBroadcast(
+                context,
+                ALARM_STOP_REQ_CODE,
+                stopIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.
+            )
         }
     }
 }
