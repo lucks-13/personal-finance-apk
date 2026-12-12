@@ -111,8 +111,14 @@ class AlarmReceiver : BroadcastReceiver() {
                         activeRingtone?.stop()
                     }
                 } finally {
-                    activeRingtone
+                    activeRingtone = null
                 }
+            }
+
+            fun stopActiveAlarm(context: Context) {
+                stopRingtoneOnly()
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE)
+                manager.cancel(ALARM_NOTIFICATION_ID)
             }
         }
     }
