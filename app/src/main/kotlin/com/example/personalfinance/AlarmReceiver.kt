@@ -16,7 +16,17 @@ class AlarmReceiver : BroadcastReceiver() {
     
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == ACTION_STOP_ALARM) {
-            stopActiveAlarm(con)
+            stopActiveAlarm(context)
+            return
         }
+
+        ensureChannel(context)
+        startRingtone(context)
+        showAlarmNotification(context)
+    }
+
+    private fun startRingtone(context: Context) {
+        stopRingtoneOnly()
+        val alarmUri = RingtoneManager.get
     }
 }
