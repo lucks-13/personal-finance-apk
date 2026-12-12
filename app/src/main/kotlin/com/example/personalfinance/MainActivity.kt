@@ -35,11 +35,15 @@ class MainActivity : AppCompatActivity() {
         val stopAlarmButton = Button(this).apply {
             text = "Stop Active Alarm"
             setOnClickListener {
-                AlarmReceiver.stopActiveAlarm{
-                    Toast.makeText(this@MainActivity, ")
+                AlarmReceiver.stopActiveAlarm(this@MainActivity)
+                Toast.makeText(this@MainActivity,"Alarm stopped", Toast.LENGTH_SHORT).show()
             }
         }
 
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            
+        }
     }
 
     private fun requestNotificationPermissionIfNeeded() {
