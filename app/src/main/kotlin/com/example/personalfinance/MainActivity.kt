@@ -58,7 +58,17 @@ class MainActivity : AppCompatActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         
-        val showIn
+        val showIntent = Intent(this, MainActivity::class.java)
+        val showPendingIntent = PendingIntent.getActivity(
+            this,
+            2002,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alaemClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
+
+        Toast
     }
 }
 
