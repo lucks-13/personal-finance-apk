@@ -22,5 +22,19 @@ data class NoteItem(
 )
 
 object NoteStorage {
-    private const val PREFS_NAME = "keep"
+    private const val PREFS_NAME = "keep_notes_prefs"
+    private const val KEY_NOTES = "notes_json"
+
+    val KEEP_COLORS = listOf(
+        "#FFFFFF" to "Default",
+        "#FFF475" to "Yellow",
+        "#CCFF90" to "Green",
+        "#A7FFEB" to "Teal",
+        "#CBF0F8" to "Blue",
+        "#D7AEFB" to "Purple",
+        "#FDCFE8" to "Pink",
+        "#F28B82" to "Coral"
+    )
+
+    
 }
