@@ -81,7 +81,10 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         private fun ensureChannel(context: Context) {
-            if (Build.VERSION.SDK_INT >= Buil)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                
+            }
         }
     }
 }
