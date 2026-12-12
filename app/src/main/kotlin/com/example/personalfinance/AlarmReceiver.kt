@@ -46,7 +46,16 @@ class AlarmReceiver : BroadcastReceiver() {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_Activity_CLEAR_TOP
 
-            openAppPending
+            openAppPendingIntent = PendingIntent.getActivity(
+                context,
+                ALARM_OPEN_REQ_CODE,
+                openAppIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+
+            val stopIntent = Intent(context, AlarmReceiver::class.java).apply {
+                
+            }
         }
     }
 }
