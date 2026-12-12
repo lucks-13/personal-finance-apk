@@ -13,7 +13,9 @@ class AlarmReceiver : BroardcastReceiver() {
         
         val ringtone = RingtoneManager.getRingtone(context, alarmUri)
         ringtone?.AudioAttributes = AudioAttributes.Builder()
-            .setUsage() 
-
+            .setUsage(AudioAttributes.USAGE_ALARM)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
+        ringtone?.play() 
     }
 }
