@@ -104,7 +104,16 @@ class AlarmReceiver : BroadcastReceiver() {
 
             @Volatile
             private var activeRingtone: Ringtone? = null
-            
+
+            private fun stopRingtoneOnly() {
+                try {
+                    if (activeRingtone?.isPlaying == true) {
+                        activeRingtone?.stop()
+                    }
+                } finally {
+                    activeRingtone
+                }
+            }
         }
     }
 }
