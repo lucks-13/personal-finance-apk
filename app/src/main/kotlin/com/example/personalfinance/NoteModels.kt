@@ -92,6 +92,18 @@ object NoteStorage {
                 }
             )
         }
-        context
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_NOTES, arr.toString())
+            .apply()
     }
+
+    fun sortNotes(notes: List<NoteItem>): MutableList<NoteItem> {
+        return notes.sortedWith (
+            compareByDescending<NoteItem> { it.pinned }
+                .thenByDescending { it.updatedAt }
+        ).toMutableList()
+    }
+
+    private fun 
 }
