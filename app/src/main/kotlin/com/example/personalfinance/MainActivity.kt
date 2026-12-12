@@ -35,8 +35,19 @@ class MainActivity : AppCompatActivity() {
             val granted = ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
-            ) == 
+            ) == PackageManager.POST_NOTIFICATIONS
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
         }
+    }
+
+    private fun scheduleTestAlarm(delayMillis: Long) {
+        val AlarmManager = getS
     }
 }
 
