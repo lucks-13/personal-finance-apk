@@ -35,7 +35,7 @@ class MainActivity : AppCompatActivity() {
             val granted = ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
                 ActivityCompat.requestPermissions(
                     this,
@@ -47,7 +47,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
-        val AlarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val triggerAtMillis = System.currentTimeMillis() + delayMillis
 
         val receiverIntent = Intent(this, AlarmReceiver::class.java)
@@ -57,7 +57,7 @@ class MainActivity : AppCompatActivity() {
             receiverIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        
+
         val showIntent = Intent(this, MainActivity::class.java)
         val showPendingIntent = PendingIntent.getActivity(
             this,
@@ -66,9 +66,9 @@ class MainActivity : AppCompatActivity() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val alaemClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
+        val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
+        alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
 
-        Toast
+        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
     }
 }
-
