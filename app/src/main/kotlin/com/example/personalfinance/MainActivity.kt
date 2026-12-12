@@ -55,6 +55,7 @@ class MainActivity : AppCompatActivity() {
             Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                 data = Uri.parse("package:$packageName")
+                
             }
             startActivity(intent)
             return
