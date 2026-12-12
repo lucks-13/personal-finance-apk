@@ -83,7 +83,14 @@ class AlarmReceiver : BroadcastReceiver() {
         private fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                
+                val channel = NotificationChannel(
+                    CHANNEL_ID,
+                    "Finance Alarms",
+                    NotificationManager.IMPORTANCE_HIGH
+                ).apply {
+                    description = "High priority alerts for scheduled finance and event alarms"
+                    lockscreenVisibility = android.app.Notification.VERSION_PU
+                }
             }
         }
     }
