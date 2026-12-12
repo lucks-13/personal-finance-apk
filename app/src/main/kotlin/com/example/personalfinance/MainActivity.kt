@@ -47,7 +47,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
-        val AlarmManager = getS
+        val AlarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val triggerAtMillis = System.currentTimeMillis() + delayMillis
+
+        val receiverIntent = Intent(this, AlarmReceiver::class.java)
+        val alarmP
     }
 }
 
