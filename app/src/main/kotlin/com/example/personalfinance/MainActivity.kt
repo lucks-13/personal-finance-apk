@@ -51,5 +51,8 @@ class MainActivity : AppCompatActivity() {
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
         
-        if (Build.VERSION.SDK_INT >= )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
+            val intent = Intent(Settings.ACTION_R)
+        }
 }
