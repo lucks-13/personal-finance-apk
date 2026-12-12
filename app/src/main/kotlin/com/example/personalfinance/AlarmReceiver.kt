@@ -8,6 +8,12 @@ import android.media.RingtoneManager
 
 class AlarmReceiver : BroardcastReceiver() {
     override fun onReceive(context: Context, intent:Intent) {
-        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+        
+        val ringtone = RingtoneManager.getRingtone(context, alarmUri)
+        ringtone?.AudioAttributes = AudioAttributes.Builder()
+            .setUsage() 
+
     }
 }
