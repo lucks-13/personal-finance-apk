@@ -67,7 +67,12 @@ class AlarmReceiver : BroadcastReceiver() {
                 .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
                 .setContentTitle("PersonalFinance")
                 .setContentText("Scheduled remainder is ringing.")
-                .setPri
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setCategory(NotificationCompat.CATEGORY_ALARM)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setAutoCancel(false)
+                .setCon
         }
     }
 }
