@@ -55,6 +55,15 @@ object NoteStorage {
                     )
                 )
             }
+            result.add(
+                id = obj.optString("id", UUID.randomUUID().toString()),
+                title = obj.optString("title", ""),
+                content = obj.optString("content", ""),
+                checklist = checklist,
+                colorHex = obj.optString("colorHex", "#FFFFFF"),
+                pinned = obj.optBoolean("pinned", false),
+                updatedAt = 
+            )
         }
     }
 }
