@@ -21,4 +21,6 @@ data class NoteItem(
     var updatedAt: Long = System.currentTimeMillis()
 )
 
-object Note
+object NoteStorage {
+    private const val PREFS_NAME = "keep"
+}
