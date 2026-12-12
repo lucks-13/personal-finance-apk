@@ -97,7 +97,14 @@ class AlarmReceiver : BroadcastReceiver() {
 
         companion object {
             const val ACTION_STOP_ALARM = "com.example.personalfinance.ACTION_STOP_ALARM"
-            CONST VAL 
+            const val CHANNEL_ID = "finance_alarm_channel"
+            const val ALARM_NOTIFICATION_ID = 3001
+            private const val ALARM_OPEN_REQ_CODE = 3002
+            private const val ALARM_STOP_REQ_CODE = 3003
+
+            @Volatile
+            private var activeRingtone: Ringtone? = null
+            
         }
     }
 }
