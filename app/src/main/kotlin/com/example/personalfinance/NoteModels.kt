@@ -13,5 +13,8 @@ data class Checklist Entry(
 
 data class NoteItem(
     val id: String = UUID.randomUUID().toString(),
-    var tit
+    var title: String = "",
+    var content: String = "",
+    var checklist: MutableList<checklistEntry> = MutableListof(),
+    var colorHex: String = "#FFFFFF",
 )
