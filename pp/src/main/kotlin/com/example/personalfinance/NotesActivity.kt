@@ -431,7 +431,20 @@ class NoteActivity : AppCompatActivity() {
             target.title = cleanTitle
             target.content = cleanContent
             target.checklist.clear()
-            
+            target.checklist.addAll(cleanChecklist)
+            target.colorHex = selectedColor
+            target.pinned = isPinned
+            target.updatedAt = System.currentTimeMillis()
+
+            if (isNew) {
+                allNotes.add(target)
             }
+            persistAndRefresh()
+        }
+        .setNegativeButton("Cancel", null)
+
+    if (!isNew) {
+        
+    }
     }
 }
