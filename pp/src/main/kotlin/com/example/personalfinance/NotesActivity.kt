@@ -99,6 +99,13 @@ class NoteActivity : AppCompatActivity() {
             setOnClickListener { openNoteEditor(null, startAsChecklist = false) }
         }
 
-        val newChecklistBtn = 
+        val newChecklistBtn = Button(this).apply {
+            text = "List"
+            setOnClickListener { openNoteEditor(null, startAsChecklist = true) }
+        }
+
+        quickBar.addView(takeNoteLabel)
+        quickBar.addView(newChecklistBtn)
+        root.addView(qui)
     }
 }
