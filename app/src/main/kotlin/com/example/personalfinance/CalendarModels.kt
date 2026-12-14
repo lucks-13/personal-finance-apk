@@ -97,8 +97,15 @@ object CalenderStorage {
             ),
             CalenderEventItem(
                 title = "Expense Review",
-                notes = "Log rece"
+                notes = "Log receipts and notes before closing the day",
+                startAtMillis = now + 86_400_000L,
+                alarmEnabled = false,
+                amountTag = "Routine"
             )
         )
+        saveEvents(context, starter)
+        return starter
     }
 }
+
+object
