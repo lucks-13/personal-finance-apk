@@ -248,6 +248,10 @@ class NoteActivity : AppCompatActivity() {
             }
         }
 
-        top
+        topRow.addView(titleView)
+        topRow.addView(pinBtn)
+        card.addView(topRow)
+
+        if (note.)
     }
 }
