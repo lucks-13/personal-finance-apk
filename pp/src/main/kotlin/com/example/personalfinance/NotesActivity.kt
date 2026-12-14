@@ -332,8 +332,12 @@ class NoteActivity : AppCompatActivity() {
 
         fun rebuildChecklistRows() {
             checklistSection.removeAllViews()
-            workingChecklist.forEachIndexed { idx, 
-                k
+            workingChecklist.forEachIndexed { idx, item ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                val cb = Chec
             }
         }
     }
