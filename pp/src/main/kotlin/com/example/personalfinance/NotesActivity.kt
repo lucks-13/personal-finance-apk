@@ -66,13 +66,16 @@ class NoteActivity : AppCompatActivity() {
             setPadding(32, 24, 32, 24)
             background = roundedBag("#FFFFFF", "#DADCE0", 28f)
             addTextChangedListener(object : TextWatcher {
-                override fun 
-                override fun
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     searchQuery = s?.toString()?.trim().orEmpty()
                     renderNotes()
                 }
                 override fun afterTextChanged(s: Editable?) {}
             })
         }
+        root.addView(searchInput)
+
+        
     }
 }
