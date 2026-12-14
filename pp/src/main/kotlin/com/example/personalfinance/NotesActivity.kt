@@ -386,7 +386,13 @@ class NoteActivity : AppCompatActivity() {
             setPadding(0, 16, 0, 8)
         }
         val colorRow = LinearLayout(this).apply {
-            orientation = LinearLayout.H
+            orientation = LinearLayout.HORIZONTAL
+        }
+        for ((hex, name) in NoteStorage.KEEP_COLORS) {
+            val swatch = Button(this).apply {
+                text = if (hex == selectedColor) "✓" else ""
+                contentDescription = 
+            }
         }
     }
 }
