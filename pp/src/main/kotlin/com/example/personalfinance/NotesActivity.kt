@@ -191,6 +191,9 @@ class NoteActivity : AppCompatActivity() {
             }
         }
 
-        val rightCol = 
+        val rightCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = L
+        }
     }
 }
