@@ -142,7 +142,9 @@ class NoteActivity : AppCompatActivity() {
 
         if (filtered.isEmpty()) {
             val emptyView(this).apply {
-                text = if ()
+                text = if (searchQuery.isEmpty()) "No notes yet. Tap 'Take a note...' above!" else "No matching notes."
+                textSize = 15f
+                setTextColor(Color.parseColo)
             }
         }
     }
