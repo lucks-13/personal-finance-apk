@@ -31,6 +31,14 @@ class NoteActivity : AppCompatActivity() {
 
         allNotes = NoteStorage.loadNotes(this)
 
-        var root = LinearLayout(th)   
+        var root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#F5F6F8"))
+            setPadding(32, 32, 32, 32)
+        }
+
+        var headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HO
+        }      
     }
 }
