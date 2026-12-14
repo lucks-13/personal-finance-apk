@@ -91,8 +91,11 @@ object CalenderStorage {
             CalenderEventItem(
                 title = "SIP & Bill Check"
                 notes = "Verify monthly investments and card due dates",
-                startAtMillis = now + 
-            )
+                startAtMillis = now + 3_600_000L,
+                alarmEnabled = true, 
+                amountTag = "Finance" 
+            ),
+            
         )
     }
 }
