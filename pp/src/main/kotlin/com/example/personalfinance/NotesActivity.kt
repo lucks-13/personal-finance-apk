@@ -156,7 +156,8 @@ class NoteActivity : AppCompatActivity() {
         val others = filtered.filter { !it.pinned }
 
         if (pinned.isNotEmpty()) {
-            notesContainer.
+            notesContainer.addView(sectionHeader("PINNED"))
+            notesContainer.addView
         }
     }
 }
