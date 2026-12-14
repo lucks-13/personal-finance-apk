@@ -233,7 +233,17 @@ class NoteActivity : AppCompatActivity() {
             text = note.title.ifBlank { "(Untitled)" }
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color)
+            setTextColor(Color.parseColor("#202124"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val pinBtn = TextView(this).apply {
+            text = if (note.pinned) "📌" else "📍"
+            textSize = 16f
+            setPadding(12, 4, 4, 4)
+            setOnClickListener {
+                note.pinned = !
+            }
         }
     }
 }
