@@ -108,4 +108,7 @@ object CalenderStorage {
     }
 }
 
-object
+object CalenderAlarmScheduler {
+
+    fun scheduleEventAlarm(context: Context, )
+}
