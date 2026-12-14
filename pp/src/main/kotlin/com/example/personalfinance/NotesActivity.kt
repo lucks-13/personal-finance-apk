@@ -424,8 +424,14 @@ class NoteActivity : AppCompatActivity() {
                     .toMutableList()
             
             if(cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty()) {
-                Toast.makeText()
+                Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
+                return@setPositiveButton
             }
+
+            target.title = cleanTitle
+            target.content = cleanContent
+            target.checklist.clear()
+            
             }
     }
 }
