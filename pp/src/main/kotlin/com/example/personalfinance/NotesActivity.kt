@@ -225,7 +225,15 @@ class NoteActivity : AppCompatActivity() {
         }
 
         val topRow = LinearLayout(this).apply {
-            orientation = 
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val titleView = TextView(this).apply {
+            text = note.title.ifBlank { "(Untitled)" }
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color)
         }
     }
 }
