@@ -129,6 +129,17 @@ object CalenderAlarmScheduler {
         val triggerAt = maxOf(event.startAtMillis, System.currentTimeMillis() + 1_000L)
         val reqCode = requestCodeFor(event.id)
 
-        val receiverIntent = 
+        val receiverIntent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("EVENT_ID", event.id)
+            putExtra("EVENT_TITLE", event.title)
+        }
+        val alarmPendingIntent = PendingIntent.getBroadcast(
+            context,
+            reqCode,
+            receiverIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val showIntent = 
     }
 }
