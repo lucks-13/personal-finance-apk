@@ -164,7 +164,17 @@ class NoteActivity : AppCompatActivity() {
             if (pinned.isNotEmpty()) {
                 notesContainer.addView(sectionHeader("OTHERS"))
             }
-            notesContainer.addView()
+            notesContainer.addView(buildTwoColumnGrid(others))
+        }
+    }
+
+    private fun sectionHeader(label: String): TextView {
+        return TextView(this).apply {
+            text = label
+            textSize = 11f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#5F6368"))
+            
         }
     }
 }
