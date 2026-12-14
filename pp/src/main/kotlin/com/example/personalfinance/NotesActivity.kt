@@ -116,6 +116,20 @@ class NoteActivity : AppCompatActivity() {
             )
         }
 
-        notesC
+        notesContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        scrollView.addView(notesContainer)
+        root.addView(scrollView)
+
+        setContentView(root)
+        renderNotes()
+    }
+
+    private fun renderNotes() {
+        notesContainer.removeAllViews()
+
+        val filtered = allNotes.filter 
     }
 }
