@@ -130,6 +130,14 @@ class NoteActivity : AppCompatActivity() {
     private fun renderNotes() {
         notesContainer.removeAllViews()
 
-        val filtered = allNotes.filter 
+        val filtered = allNotes.filter { note ->
+            if (searchQuery.isEmpty()) true
+            else {
+                val q = searchQuery.lowercase()
+                note.title.lowercase().contains(q) || 
+                    note.content.lowercase().contains(q) || 
+                    note.
+            }
+        }
     }
 }
