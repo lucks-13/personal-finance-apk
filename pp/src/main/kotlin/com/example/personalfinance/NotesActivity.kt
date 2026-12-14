@@ -157,7 +157,14 @@ class NoteActivity : AppCompatActivity() {
 
         if (pinned.isNotEmpty()) {
             notesContainer.addView(sectionHeader("PINNED"))
-            notesContainer.addView
+            notesContainer.addView(buildTwoColumnGrid(pinned))
+        }
+
+        if (others.isNotEmpty()) {
+            if (pinned.isNotEmpty()) {
+                notesContainer.addView(sectionHeader("OTHERS"))
+            }
+            notesContainer.addView()
         }
     }
 }
