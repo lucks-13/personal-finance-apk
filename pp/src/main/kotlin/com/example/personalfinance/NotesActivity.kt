@@ -198,6 +198,13 @@ class NoteActivity : AppCompatActivity() {
             }
         }
 
-        notes.forEachInde
+        notes.forEachIndexed { index, note -> 
+            val card = buildNoteCard(note)
+            if (index % 2 == 0) leftCol.addView(card) else rightCol.addView(card)
+        }
+
+        columnsWrapper.addView(leftCol)
+        columnsWrapper.addView(rightCol)
+        return columnsWrapper
     }
 }
