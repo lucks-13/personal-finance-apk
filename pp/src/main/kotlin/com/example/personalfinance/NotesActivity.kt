@@ -193,7 +193,11 @@ class NoteActivity : AppCompatActivity() {
 
         val rightCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = L
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.params.WRAP_CONTENT, 1f).apply {
+                leftMargin = 10
+            }
         }
+
+        notes.forEachInde
     }
 }
