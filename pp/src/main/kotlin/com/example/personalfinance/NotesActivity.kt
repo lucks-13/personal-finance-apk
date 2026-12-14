@@ -144,8 +144,19 @@ class NoteActivity : AppCompatActivity() {
             val emptyView(this).apply {
                 text = if (searchQuery.isEmpty()) "No notes yet. Tap 'Take a note...' above!" else "No matching notes."
                 textSize = 15f
-                setTextColor(Color.parseColo)
+                setTextColor(Color.parseColor("#5F6368"))
+                gravity = Gravity.CENTER
+                setPadding(0, 64, 0, 0)
             }
+            notesContainer.addView(emptyView)
+            return
+        }
+
+        val pinned = filtered.filter { it.pinned }
+        val others = filtered.filter { !it.pinned }
+
+        if (pinned.isNotEmpty()) {
+            notesContainer.
         }
     }
 }
