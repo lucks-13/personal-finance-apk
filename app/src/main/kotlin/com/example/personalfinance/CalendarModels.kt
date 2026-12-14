@@ -82,6 +82,11 @@ object CalenderStorage {
     }
 
     fun formatDateLabel(timestampMillis: Long): String {
-        return SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format
+        return SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date(timestampMillis))
+    }
+
+    private fun seedSampleEvents(context: Context): MutableList<CalenderEventItem> {
+        val now = System.currentTimeMillis()
+        val starter = 
     }
 }
