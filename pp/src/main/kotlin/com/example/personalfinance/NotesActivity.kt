@@ -447,8 +447,15 @@ class NoteActivity : AppCompatActivity() {
         builder.setNeutralButton("Delete") { _, _ ->
             allNotes.removeAll { it.id == target.id }
             persistAndRefresh()
-            
+            Toast.makeText(this, "Note deleted", Toast.LENGTH_SHORT).show()
         }
     }
+
+    builder.show()
+    }
+
+    private fun persistAndRefresh() {
+        allNotes = NoteStorage.sortNotes(allNotes)
+        
     }
 }
