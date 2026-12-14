@@ -20,24 +20,24 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
-class NoteActivity : AppCompatActivity() {
+class NotesActivity : AppCompatActivity() {
 
-    private var allNotes: MutableList<NoteItem> = mutableListOf()
-    private var searchQuery: String = ""
-    private lateinit var notesContainer: LinearLayout
+    private var allNotes : MutableList<NoteItem> = mutableListOf()
+    private var searchQuery : String = ""
+    private lateinit var notesContainer : LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         allNotes = NoteStorage.loadNotes(this)
 
-        var root = LinearLayout(this).apply {
+        val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#F5F6F8"))
             setPadding(32, 32, 32, 32)
         }
 
-        var headerRow = LinearLayout(this).apply {
+        val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, 0, 0, 20)
@@ -64,7 +64,7 @@ class NoteActivity : AppCompatActivity() {
             hint = "Search your notes..."
             setSingleLine(true)
             setPadding(32, 24, 32, 24)
-            background = roundedBag("#FFFFFF", "#DADCE0", 28f)
+            background = roundedBg("#FFFFFF", "#DADCE0", 28f)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -80,7 +80,7 @@ class NoteActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(28, 20, 20, 20)
-            background = roundedBag("#FFFFFF", "#DADCE0", 24f)
+            background = roundedBg("#FFFFFF", "#DADCE0", 24f)
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -108,7 +108,7 @@ class NoteActivity : AppCompatActivity() {
         quickBar.addView(newChecklistBtn)
         root.addView(quickBar)
 
-        var scrollView = ScrollView(this).apply {
+        val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -134,14 +134,14 @@ class NoteActivity : AppCompatActivity() {
             if (searchQuery.isEmpty()) true
             else {
                 val q = searchQuery.lowercase()
-                note.title.lowercase().contains(q) || 
-                    note.content.lowercase().contains(q) || 
+                note.title.lowercase().contains(q) ||
+                    note.content.lowercase().contains(q) ||
                     note.checklist.any { it.text.lowercase().contains(q) }
             }
         }
 
         if (filtered.isEmpty()) {
-            val emptyView(this).apply {
+            val emptyView = TextView(this).apply {
                 text = if (searchQuery.isEmpty()) "No notes yet. Tap 'Take a note...' above!" else "No matching notes."
                 textSize = 15f
                 setTextColor(Color.parseColor("#5F6368"))
@@ -193,12 +193,12 @@ class NoteActivity : AppCompatActivity() {
 
         val rightCol = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.params.WRAP_CONTENT, 1f).apply {
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 leftMargin = 10
             }
         }
 
-        notes.forEachIndexed { index, note -> 
+        notes.forEachIndexed { index, note ->
             val card = buildNoteCard(note)
             if (index % 2 == 0) leftCol.addView(card) else rightCol.addView(card)
         }
@@ -210,9 +210,9 @@ class NoteActivity : AppCompatActivity() {
 
     private fun buildNoteCard(note: NoteItem): View {
         val card = LinearLayout(this).apply {
-            orientation = LayoutParams.VERTICAL
+            orientation = LinearLayout.VERTICAL
             setPadding(24, 24, 24, 24)
-            background = roundedBag(note.colorHex, "#DADCE0", 20f)
+            background = roundedBg(note.colorHex, "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -287,8 +287,9 @@ class NoteActivity : AppCompatActivity() {
                 }
                 listContainer.addView(cb)
             }
-            card.addView(cb)
+            card.addView(listContainer)
         }
+
         return card
     }
 
@@ -353,8 +354,8 @@ class NoteActivity : AppCompatActivity() {
                         override fun afterTextChanged(s: Editable?) {}
                     })
                 }
-                val remoBtn = Button(this).apply {
-                    text = "X"
+                val removeBtn = Button(this).apply {
+                    text = "✕"
                     setOnClickListener {
                         workingChecklist.removeAt(idx)
                         rebuildChecklistRows()
@@ -368,7 +369,7 @@ class NoteActivity : AppCompatActivity() {
         }
 
         if (startAsChecklist && workingChecklist.isEmpty()) {
-            workingChecklist.add(checklistEntry(text = ""))
+            workingChecklist.add(ChecklistEntry(text = ""))
         }
         rebuildChecklistRows()
         dialogLayout.addView(checklistSection)
@@ -376,13 +377,13 @@ class NoteActivity : AppCompatActivity() {
         val addChecklistItemBtn = Button(this).apply {
             text = "+ Add checklist item"
             setOnClickListener {
-                workingChecklist.add(checklistEntry(text = ""))
+                workingChecklist.add(ChecklistEntry(text = ""))
                 rebuildChecklistRows()
             }
         }
         dialogLayout.addView(addChecklistItemBtn)
 
-        var colorScroll = HorizontalScrollView(this).apply {
+        val colorScroll = HorizontalScrollView(this).apply {
             setPadding(0, 16, 0, 8)
         }
         val colorRow = LinearLayout(this).apply {
@@ -392,14 +393,14 @@ class NoteActivity : AppCompatActivity() {
             val swatch = Button(this).apply {
                 text = if (hex == selectedColor) "✓" else ""
                 contentDescription = name
-                background = roundedBag(hex, "#5F6368", 40f)
+                background = roundedBg(hex, "#5F6368", 40f)
                 layoutParams = LinearLayout.LayoutParams(96, 96).apply {
                     rightMargin = 14
                 }
                 setOnClickListener {
                     selectedColor = hex
                     dialogLayout.setBackgroundColor(Color.parseColor(hex))
-                    Toast.makeText(this@NoteActivity, "Color: $name", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this@NotesActivity, "Color: $name", Toast.LENGTH_SHORT).show()
                 }
             }
             colorRow.addView(swatch)
@@ -418,40 +419,41 @@ class NoteActivity : AppCompatActivity() {
             .setView(scrollWrapper)
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
-                val cleanContent = contentInput.text.to
+                val cleanContent = contentInput.text.toString().trim()
+                val cleanChecklist = workingChecklist
                     .map { it.copy(text = it.text.trim()) }
                     .filter { it.text.isNotEmpty() }
                     .toMutableList()
-            
-            if(cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty()) {
-                Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
-                return@setPositiveButton
+
+                if (cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty()) {
+                    Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+
+                target.title = cleanTitle
+                target.content = cleanContent
+                target.checklist.clear()
+                target.checklist.addAll(cleanChecklist)
+                target.colorHex = selectedColor
+                target.pinned = isPinned
+                target.updatedAt = System.currentTimeMillis()
+
+                if (isNew) {
+                    allNotes.add(target)
+                }
+                persistAndRefresh()
             }
+            .setNegativeButton("Cancel", null)
 
-            target.title = cleanTitle
-            target.content = cleanContent
-            target.checklist.clear()
-            target.checklist.addAll(cleanChecklist)
-            target.colorHex = selectedColor
-            target.pinned = isPinned
-            target.updatedAt = System.currentTimeMillis()
-
-            if (isNew) {
-                allNotes.add(target)
+        if (!isNew) {
+            builder.setNeutralButton("Delete") { _, _ ->
+                allNotes.removeAll { it.id == target.id }
+                persistAndRefresh()
+                Toast.makeText(this, "Note deleted", Toast.LENGTH_SHORT).show()
             }
-            persistAndRefresh()
         }
-        .setNegativeButton("Cancel", null)
 
-    if (!isNew) {
-        builder.setNeutralButton("Delete") { _, _ ->
-            allNotes.removeAll { it.id == target.id }
-            persistAndRefresh()
-            Toast.makeText(this, "Note deleted", Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    builder.show()
+        builder.show()
     }
 
     private fun persistAndRefresh() {
@@ -460,12 +462,12 @@ class NoteActivity : AppCompatActivity() {
         renderNotes()
     }
 
-    private fun roundedBag(fillHex: String, stokeHex: String, radiusPx: Float): GradientDrawable {
+    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusPx
             setColor(Color.parseColor(fillHex))
-            setStroke
+            setStroke(2, Color.parseColor(strokeHex))
         }
     }
 }

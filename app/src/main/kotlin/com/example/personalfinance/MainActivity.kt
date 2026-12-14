@@ -25,6 +25,13 @@ class MainActivity : AppCompatActivity() {
 
         requestNotificationPermissionIfNeeded()
 
+        val openNotesButton = Button(this).apply {
+            text = "Open Keep Notes"
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, NotesActivity::class.java))
+            }
+        }
+
         val setAlarmButton = Button(this).apply {
             text = "Set 30s Test Alarm"
             setOnClickListener {
@@ -44,6 +51,7 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             setPadding(48, 48, 48, 48)
+            addView(openNotesButton)
             addView(setAlarmButton)
             addView(stopAlarmButton)
         }
