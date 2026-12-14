@@ -110,5 +110,13 @@ object CalenderStorage {
 
 object CalenderAlarmScheduler {
 
-    fun scheduleEventAlarm(context: Context, )
+    fun scheduleEventAlarm(context: Context, event: CalenderEventItem): Boolean {
+        if (!event.alarmEnabled) {
+            cancelEventAlarm(context, event.id)
+            return true
+        }
+
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (Build.VERSION.)
+    }
 }
