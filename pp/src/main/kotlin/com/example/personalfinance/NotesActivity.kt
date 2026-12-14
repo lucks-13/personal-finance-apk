@@ -273,7 +273,8 @@ class NoteActivity : AppCompatActivity() {
                     text = entry.text
                     isChecked = entry.checked
                     textSize = 13f
-                    setTextColor(if (entry.checked) Color.parseColor("#80868B") else Color.par)
+                    setTextColor(if (entry.checked) Color.parseColor("#80868B") else Color.parseColor("#202124"))
+                    paintFlags = (if (ent))
                 }
             }
         }
