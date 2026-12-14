@@ -274,14 +274,18 @@ class NoteActivity : AppCompatActivity() {
                     isChecked = entry.checked
                     textSize = 13f
                     setTextColor(if (entry.checked) Color.parseColor("#80868B") else Color.parseColor("#202124"))
-                    paintFlags = (if (entry.checked) {
+                    paintFlags = if (entry.checked) {
                         paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                     } else {
                         paintFlags and Paint.STRIKE_THRU_TEXT_FLAG.inv()
                     }
-                    
-                    )
+                    setOnCheckedChangeListener { _, checked ->
+                        entry.checked = checked
+                        note.updatedAt = System.currentTimeMillis()
+                        persistAndRefresh()
+                    }
                 }
+                listContainer.add
             }
         }
     }
