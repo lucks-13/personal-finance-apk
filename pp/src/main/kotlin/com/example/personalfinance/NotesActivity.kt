@@ -342,7 +342,9 @@ class NoteActivity : AppCompatActivity() {
                     setOnCheckedChangeListener { _, checked -> item.checked = checked }
                 }
                 val itemInput = EditText(this).apply {
-                    setText
+                    setText(item.text)
+                    hint = "List item"
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.W)
                 }
             }
         }
