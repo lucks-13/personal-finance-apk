@@ -67,6 +67,11 @@ class NoteActivity : AppCompatActivity() {
             background = roundedBag("#FFFFFF", "#DADCE0", 28f)
             addTextChangedListener(object : TextWatcher {
                 override fun 
+                override fun
+                    searchQuery = s?.toString()?.trim().orEmpty()
+                    renderNotes()
+                }
+                override fun afterTextChanged(s: Editable?) {}
             })
         }
     }
