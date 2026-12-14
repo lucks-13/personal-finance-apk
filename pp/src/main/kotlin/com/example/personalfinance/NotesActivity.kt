@@ -136,7 +136,13 @@ class NoteActivity : AppCompatActivity() {
                 val q = searchQuery.lowercase()
                 note.title.lowercase().contains(q) || 
                     note.content.lowercase().contains(q) || 
-                    note.
+                    note.checklist.any { it.text.lowercase().contains(q) }
+            }
+        }
+
+        if (filtered.isEmpty()) {
+            val emptyView(this).apply {
+                text = if ()
             }
         }
     }
