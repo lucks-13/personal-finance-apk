@@ -331,7 +331,10 @@ class NoteActivity : AppCompatActivity() {
         }
 
         fun rebuildChecklistRows() {
-            checklistSection.remo
+            checklistSection.removeAllViews()
+            workingChecklist.forEachIndexed { idx, 
+                k
+            }
         }
     }
 }
