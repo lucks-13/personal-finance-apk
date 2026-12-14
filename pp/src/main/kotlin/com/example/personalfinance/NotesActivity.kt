@@ -418,10 +418,14 @@ class NoteActivity : AppCompatActivity() {
             .setView(scrollWrapper)
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
-                val cleanContent = contentInput.text.toString().trim()
-                val cleanChecklist = workingChecklist
-                    .map { it.copy(text = it) }
-
+                val cleanContent = contentInput.text.to
+                    .map { it.copy(text = it.text.trim()) }
+                    .filter { it.text.isNotEmpty() }
+                    .toMutableList()
+            
+            if(cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty()) {
+                Toast.makeText()
+            }
             }
     }
 }
