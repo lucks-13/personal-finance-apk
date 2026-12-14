@@ -207,4 +207,15 @@ class NoteActivity : AppCompatActivity() {
         columnsWrapper.addView(rightCol)
         return columnsWrapper
     }
+
+    private fun buildNoteCard(note: NoteItem): View {
+        val card = LinearLayout(this).apply {
+            orientation = LayoutParams.VERTICAL
+            setPadding(24, 24, 24, 24)
+            background = roundedBag(note.colorHex, "#DADCE0", 20f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams
+            )
+        }
+    }
 }
