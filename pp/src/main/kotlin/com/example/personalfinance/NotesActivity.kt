@@ -306,7 +306,14 @@ class NoteActivity : AppCompatActivity() {
 
         val titleInput = EditText(this).apply {
             hint = "Title"
-            set
+            setText(target.title)
+            textSize = 18f
+            setTypeface(null, Typeface.BOLD)
+        }
+        dialogLayout.addView(titleInput)
+
+        val contentInput = EditText(this).apply {
+            hint = "Note..."
         }
     }
 }
