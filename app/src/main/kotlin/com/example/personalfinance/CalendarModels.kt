@@ -140,6 +140,18 @@ object CalenderAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val showIntent = 
+        val showIntent = Intent(context, CalenderActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+
+        val showPendingIntent = PendingIntent.getActivity(
+            context,
+            reqCode + 100_000,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val info = AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent)
+        ala
     }
 }
