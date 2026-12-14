@@ -81,7 +81,18 @@ class NoteActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(28, 20, 20, 20)
             background = roundedBag("#FFFFFF", "#DADCE0", 24f)
-            val para
+            val params = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 20
+                bottomMargin = 24
+            }
+            layoutParams = params
+        }
+
+        val takeNoteLabel = TextView(this).apply {
+            
         }
     }
 }
