@@ -27,4 +27,14 @@ data class CalenderEventItem(
 object CalenderStorage {
     private const val PREFS_NAME = "gcal_events_prefs"
     private const val KEY_EVENTS = "events_json"
+
+    fun loadEvents(context: Context): MutableList<CalenderEventItem> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_EVENTS, null) ?: return seedSampleEvents(context)
+        var list = mutableListOf<CalenderEventItem>()
+        val arr = JSONArray(raw)
+        for (i in 0 until arr.length()) {
+            
+        }
+    }
 }
