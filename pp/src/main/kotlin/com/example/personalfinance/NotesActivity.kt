@@ -456,6 +456,9 @@ class NoteActivity : AppCompatActivity() {
 
     private fun persistAndRefresh() {
         allNotes = NoteStorage.sortNotes(allNotes)
-        
+        NoteStorage.saveNotes(this, allNotes)
+        renderNotes()
     }
+
+    private fun roundedBag(fillHex: String, stokeHex: )
 }
