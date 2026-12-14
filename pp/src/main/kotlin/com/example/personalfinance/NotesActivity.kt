@@ -174,7 +174,16 @@ class NoteActivity : AppCompatActivity() {
             textSize = 11f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#5F6368"))
-            
+            setPadding(8, 12, 0, 12)
         }
+    }
+
+    private fun buildTwoColumnGrid(notes: List<NoteItem>): LinearLayout {
+        val columnsWrapper = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            weightSum = 2f
+        }
+
+        val leftCol = 
     }
 }
