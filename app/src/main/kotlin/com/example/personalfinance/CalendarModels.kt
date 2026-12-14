@@ -53,7 +53,19 @@ object CalenderStorage {
         val sorted = events.sortedBy { it.startAtMillis }
         val arr = JSONArray()
         for (item in sorted) {
-            
+            arr.put(
+                JSONObject().apply {
+                    put("id", item.id)
+                    put("title", item.title)
+                    put("notes", item.notes)
+                    put("startAtMillis", item.startAtMillis)
+                    put("alarmEnabled", item.alarmEnabled)
+                    put("amountTag", item.amountTag)
+                }
+            )
         }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .put
     }
 }
