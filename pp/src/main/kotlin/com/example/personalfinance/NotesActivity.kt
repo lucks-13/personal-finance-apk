@@ -407,6 +407,13 @@ class NoteActivity : AppCompatActivity() {
         colorScroll.addView(colorRow)
         dialogLayout.addView(colorScroll)
 
-        dialogLayout.setBackgroundColor()
+        dialogLayout.setBackgroundColor(Color.parseColor(selectedColor))
+
+        val scrollWrapper = ScrollView(this).apply {
+            addView(dialogLayout)
+        }
+
+        val builder = AlertDialog.Builder(this)
+            .setTitle(if (isNew) "")
     }
 }
