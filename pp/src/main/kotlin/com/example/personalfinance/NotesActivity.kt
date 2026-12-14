@@ -26,5 +26,11 @@ class NoteActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private lateinit var notesContainer: LinearLayout
 
-    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        allNotes = NoteStorage.loadNotes(this)
+
+        var root = LinearLayout(th)   
+    }
 }
