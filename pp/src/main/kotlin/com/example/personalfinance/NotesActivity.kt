@@ -460,5 +460,12 @@ class NoteActivity : AppCompatActivity() {
         renderNotes()
     }
 
-    private fun roundedBag(fillHex: String, stokeHex: )
+    private fun roundedBag(fillHex: String, stokeHex: String, radiusPx: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx
+            setColor(Color.parseColor(fillHex))
+            setStroke
+        }
+    }
 }
