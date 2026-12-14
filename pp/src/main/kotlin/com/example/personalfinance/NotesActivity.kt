@@ -76,6 +76,12 @@ class NoteActivity : AppCompatActivity() {
         }
         root.addView(searchInput)
 
-        
+        val quickBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(28, 20, 20, 20)
+            background = roundedBag("#FFFFFF", "#DADCE0", 24f)
+            val para
+        }
     }
 }
