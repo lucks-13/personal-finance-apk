@@ -297,6 +297,11 @@ class NoteActivity : AppCompatActivity() {
         val target = existing ?: NoteItem()
         var selectedColor = target.colorHex
         var isPinned = target.pinned
-        val workingChecklist = target.checklist.map { it.copy() }.to
+        val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
+
+        val dialogLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            set
+        }
     }
 }
