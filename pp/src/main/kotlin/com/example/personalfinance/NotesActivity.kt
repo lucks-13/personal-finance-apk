@@ -214,8 +214,18 @@ class NoteActivity : AppCompatActivity() {
             setPadding(24, 24, 24, 24)
             background = roundedBag(note.colorHex, "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams
-            )
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = 20
+            }
+            setOnClickListener {
+                openNoteEditor(note, startAsChecklist = note.checklist.isNotEmpty())
+            }
+        }
+
+        val topRow = LinearLayout(this).apply {
+            orientation = 
         }
     }
 }
