@@ -414,6 +414,10 @@ class NoteActivity : AppCompatActivity() {
         }
 
         val builder = AlertDialog.Builder(this)
-            .setTitle(if (isNew) "")
+            .setTitle(if (isNew) "New Note" else "Edit Note")
+            .setView(scrollWrapper)
+            .setPositiveButton("Save") { _, _ ->
+
+            }
     }
 }
