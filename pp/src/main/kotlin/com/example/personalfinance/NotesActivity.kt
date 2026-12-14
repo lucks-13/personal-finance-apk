@@ -398,9 +398,15 @@ class NoteActivity : AppCompatActivity() {
                 }
                 setOnClickListener {
                     selectedColor = hex
-                    dialogLayout.setBackgroundColor()
+                    dialogLayout.setBackgroundColor(Color.parseColor(hex))
+                    Toast.makeText(this@NoteActivity, "Color: $name", Toast.LENGTH_SHORT).show()
                 }
             }
+            colorRow.addView(swatch)
         }
+        colorScroll.addView(colorRow)
+        dialogLayout.addView(colorScroll)
+
+        dialogLayout.setBackgroundColor()
     }
 }
