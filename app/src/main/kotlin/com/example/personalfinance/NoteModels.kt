@@ -5,7 +5,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.util.UUID
 
-data class Checklist Entry(
+data class ChecklistEntry(
     val id: String = UUID.randomUUID().toString(),
     var text: String,
     var checked: Boolean = false
@@ -15,7 +15,7 @@ data class NoteItem(
     val id: String = UUID.randomUUID().toString(),
     var title: String = "",
     var content: String = "",
-    var checklist: MutableList<checklistEntry> = MutableListof(),
+    val checklist: MutableList<ChecklistEntry> = mutableListOf(),
     var colorHex: String = "#FFFFFF",
     var pinned: Boolean = false,
     var updatedAt: Long = System.currentTimeMillis()
@@ -36,21 +36,21 @@ object NoteStorage {
         "#F28B82" to "Coral"
     )
 
-    fun loadNotes(contex: Context): MutableList<NoteItem> {
+    fun loadNotes(context: Context): MutableList<NoteItem> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_NOTES, null) ?: return seedSampleNotes(context)
-        val result = MutableListOf<NoteItem>()
+        val result = mutableListOf<NoteItem>()
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val checklistArr = obj.optJSONArray("checklist") ?: JSONArray()
-            val checklist = mutableListOf<checklistEntry>()
+            val checklist = mutableListOf<ChecklistEntry>()
             for (j in 0 until checklistArr.length()) {
                 val cObj = checklistArr.getJSONObject(j)
                 checklist.add(
-                    checklistEntry(
+                    ChecklistEntry(
                         id = cObj.optString("id", UUID.randomUUID().toString()),
-                        text = cOnj.optString("text", ""),
+                        text = cObj.optString("text", ""),
                         checked = cObj.optBoolean("checked", false)
                     )
                 )
@@ -66,12 +66,15 @@ object NoteStorage {
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
-            return sortNotes(result)
         }
+        return sortNotes(result)
+    }
 
-        fun saveNotes(context: Context, notes: List<NoteItem>) {
-            val sorted = sortNotes(notes)
-            val arr = JSONArray()
+    fun saveNotes(context: Context, notes: List<NoteItem>) {
+        val sorted = sortNotes(notes)
+        val arr = JSONArray()
+        for (note in sorted) {
+            val checklistArr = JSONArray()
             for (item in note.checklist) {
                 checklistArr.put(
                     JSONObject().apply {
@@ -86,6 +89,7 @@ object NoteStorage {
                     put("id", note.id)
                     put("title", note.title)
                     put("content", note.content)
+                    put("checklist", checklistArr)
                     put("colorHex", note.colorHex)
                     put("pinned", note.pinned)
                     put("updatedAt", note.updatedAt)
@@ -99,7 +103,7 @@ object NoteStorage {
     }
 
     fun sortNotes(notes: List<NoteItem>): MutableList<NoteItem> {
-        return notes.sortedWith (
+        return notes.sortedWith(
             compareByDescending<NoteItem> { it.pinned }
                 .thenByDescending { it.updatedAt }
         ).toMutableList()
@@ -110,9 +114,9 @@ object NoteStorage {
             NoteItem(
                 title = "Monthly Budget Checklist",
                 checklist = mutableListOf(
-                    checklistEntry(text = "Pay electricity & internet bills", checked = true),
-                    checklistEntry(text = "Transfer 20% to savings", checked = false),
-                    checklistEntry(text = "Review UPI subscription", checked = false)
+                    ChecklistEntry(text = "Pay electricity & internet bills", checked = true),
+                    ChecklistEntry(text = "Transfer 20% to savings", checked = false),
+                    ChecklistEntry(text = "Review UPI subscriptions", checked = false)
                 ),
                 colorHex = "#FFF475",
                 pinned = true
@@ -124,7 +128,7 @@ object NoteStorage {
                 pinned = false
             )
         )
-        savedNotes(context, starter)
+        saveNotes(context, starter)
         return starter
     }
 }
