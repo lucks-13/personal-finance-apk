@@ -10,12 +10,12 @@ import android.provider.Settings
 import org.json.JSONArray
 import org.json.JSONObject
 import java.text.SimpleDateFormat
-import java.util.Calender
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
-data class CalenderEventItem(
+data class CalendarEventItem(
     val id: String = UUID.randomUUID().toString(),
     var title: String = "",
     var notes: String = "",
@@ -24,19 +24,19 @@ data class CalenderEventItem(
     var amountTag: String = ""
 )
 
-object CalenderStorage {
+object CalendarStorage {
     private const val PREFS_NAME = "gcal_events_prefs"
     private const val KEY_EVENTS = "events_json"
 
-    fun loadEvents(context: Context): MutableList<CalenderEventItem> {
+    fun loadEvents(context: Context): MutableList<CalendarEventItem> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_EVENTS, null) ?: return seedSampleEvents(context)
-        var list = mutableListOf<CalenderEventItem>()
+        val list = mutableListOf<CalendarEventItem>()
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             list.add(
-                CalenderEventItem(
+                CalendarEventItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
                     title = obj.optString("title", ""),
                     notes = obj.optString("notes", ""),
@@ -49,7 +49,7 @@ object CalenderStorage {
         return list.sortedBy { it.startAtMillis }.toMutableList()
     }
 
-    fun saveEvents(context: Context, events: List<CalenderEventItem>) {
+    fun saveEvents(context: Context, events: List<CalendarEventItem>) {
         val sorted = events.sortedBy { it.startAtMillis }
         val arr = JSONArray()
         for (item in sorted) {
@@ -71,12 +71,12 @@ object CalenderStorage {
     }
 
     fun dayStartMillis(timestampMillis: Long): Long {
-        val cal = Calender.getInstance().apply {
+        val cal = Calendar.getInstance().apply {
             timeInMillis = timestampMillis
-            set(Calender.HOUR_OF_DAY, 0)
-            set(Calender.MINUTE, 0)
-            set(Calender.SECOND, 0)
-            set(Calender.MILLISECOND, 0)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
         }
         return cal.timeInMillis
     }
@@ -85,17 +85,21 @@ object CalenderStorage {
         return SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date(timestampMillis))
     }
 
-    private fun seedSampleEvents(context: Context): MutableList<CalenderEventItem> {
+    fun formatTimeLabel(timestampMillis: Long): String {
+        return SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(timestampMillis))
+    }
+
+    private fun seedSampleEvents(context: Context): MutableList<CalendarEventItem> {
         val now = System.currentTimeMillis()
         val starter = mutableListOf(
-            CalenderEventItem(
-                title = "SIP & Bill Check"
+            CalendarEventItem(
+                title = "SIP & Bill Check",
                 notes = "Verify monthly investments and card due dates",
                 startAtMillis = now + 3_600_000L,
-                alarmEnabled = true, 
-                amountTag = "Finance" 
+                alarmEnabled = true,
+                amountTag = "Finance"
             ),
-            CalenderEventItem(
+            CalendarEventItem(
                 title = "Expense Review",
                 notes = "Log receipts and notes before closing the day",
                 startAtMillis = now + 86_400_000L,
@@ -108,9 +112,9 @@ object CalenderStorage {
     }
 }
 
-object CalenderAlarmScheduler {
+object CalendarAlarmScheduler {
 
-    fun scheduleEventAlarm(context: Context, event: CalenderEventItem): Boolean {
+    fun scheduleEventAlarm(context: Context, event: CalendarEventItem): Boolean {
         if (!event.alarmEnabled) {
             cancelEventAlarm(context, event.id)
             return true
@@ -140,10 +144,9 @@ object CalenderAlarmScheduler {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val showIntent = Intent(context, CalenderActivity::class.java).apply {
+        val showIntent = Intent(context, CalendarActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-
         val showPendingIntent = PendingIntent.getActivity(
             context,
             reqCode + 100_000,
@@ -152,20 +155,25 @@ object CalenderAlarmScheduler {
         )
 
         val info = AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent)
-        alarmManager.seeetAlarmClock(info, alarmPendingIntent)
+        alarmManager.setAlarmClock(info, alarmPendingIntent)
         return true
     }
 
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AlarmReceiver::class.java)
-        val PendingIntent = PendingIntent.getBroadcast(
+        val pendingIntent = PendingIntent.getBroadcast(
             context,
             requestCodeFor(eventId),
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.cancel(PendingIntent)
-        PendingIntent
+        alarmManager.cancel(pendingIntent)
+        pendingIntent.cancel()
+    }
+
+    private fun requestCodeFor(eventId: String): Int {
+        val positiveHash = eventId.hashCode() and 0x0FFFFFFF
+        return 10_000 + (positiveHash % 80_000)
     }
 }
