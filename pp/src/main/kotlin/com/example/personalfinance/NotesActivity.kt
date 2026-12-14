@@ -301,6 +301,11 @@ class NoteActivity : AppCompatActivity() {
 
         val dialogLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
+            setPadding(36, 28, 36, 16)
+        }
+
+        val titleInput = EditText(this).apply {
+            hint = "Title"
             set
         }
     }
