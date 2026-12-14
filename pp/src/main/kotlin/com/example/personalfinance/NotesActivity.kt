@@ -242,8 +242,12 @@ class NoteActivity : AppCompatActivity() {
             textSize = 16f
             setPadding(12, 4, 4, 4)
             setOnClickListener {
-                note.pinned = !
+                note.pinned = !note.pinned
+                note.updatedAt = System.currentTimeMillis()
+                persistAndRefresh()
             }
         }
+
+        top
     }
 }
