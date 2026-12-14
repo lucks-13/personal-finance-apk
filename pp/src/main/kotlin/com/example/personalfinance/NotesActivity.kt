@@ -444,7 +444,11 @@ class NoteActivity : AppCompatActivity() {
         .setNegativeButton("Cancel", null)
 
     if (!isNew) {
-        
+        builder.setNeutralButton("Delete") { _, _ ->
+            allNotes.removeAll { it.id == target.id }
+            persistAndRefresh()
+            
+        }
     }
     }
 }
