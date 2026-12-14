@@ -66,6 +66,16 @@ object CalenderStorage {
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .put
+            .putString(KEY_EVENTS, arr.toString())
+            .apply()
+    }
+
+    fun dayStartMillis(timestampMillis: Long): Long {
+        val cal = Calender.getInstance().apply {
+            timeInMillis = timestampMillis
+            set(Calender.HOUR_OF_DAY, 0)
+            set(Calender.MINUTE, 0)
+            set(Calender.SECOND)
+        }
     }
 }
