@@ -95,7 +95,10 @@ object CalenderStorage {
                 alarmEnabled = true, 
                 amountTag = "Finance" 
             ),
-            
+            CalenderEventItem(
+                title = "Expense Review",
+                notes = "Log rece"
+            )
         )
     }
 }
