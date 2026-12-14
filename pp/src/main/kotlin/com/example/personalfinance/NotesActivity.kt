@@ -347,9 +347,20 @@ class NoteActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     addTextChangedListener(object : TextWatcher {
                         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before)
+                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                            item.text = s?.toString().orEmpty()
+                        }
+                        override fun afterTextChanged(s: Editable?) {}
                     })
                 }
+                val remoBtn = Button(this).apply {
+                    text = "X"
+                    setOnClickListener {
+                        workingChecklist.removeAt(idx)
+                        rebuildChecklistRows()
+                    }
+                }
+                row.addV
             }
         }
     }
