@@ -319,7 +319,19 @@ class NoteActivity : AppCompatActivity() {
             gravity = Gravity.TOP
             visibility = if (startAsChecklist && workingChecklist.isNotEmpty() && target.content.isBlank()) {
                 View.GONE
-            } 
+            } else {
+                View.VISIBLE
+            }
+        }
+        dialogLayout.addView(contentInput)
+
+        val checklistSection = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 12, 0, 12)
+        }
+
+        fun rebuildChecklistRows() {
+            checklistSection.remo
         }
     }
 }
