@@ -285,8 +285,15 @@ class NoteActivity : AppCompatActivity() {
                         persistAndRefresh()
                     }
                 }
-                listContainer.add
+                listContainer.addView(cb)
             }
+            card.addView(cb)
         }
+        return card
+    }
+
+    private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
+        val isNew = existing == null
+        
     }
 }
