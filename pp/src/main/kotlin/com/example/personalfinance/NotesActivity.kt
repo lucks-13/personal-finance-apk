@@ -294,6 +294,9 @@ class NoteActivity : AppCompatActivity() {
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
         val isNew = existing == null
-        
+        val target = existing ?: NoteItem()
+        var selectedColor = target.colorHex
+        var isPinned = target.pinned
+        val workingChecklist = target.checklist.map { it.copy() }.to
     }
 }
