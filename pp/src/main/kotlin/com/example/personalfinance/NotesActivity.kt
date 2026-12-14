@@ -314,6 +314,12 @@ class NoteActivity : AppCompatActivity() {
 
         val contentInput = EditText(this).apply {
             hint = "Note..."
+            setText(target.content)
+            minLines = 3
+            gravity = Gravity.TOP
+            visibility = if (startAsChecklist && workingChecklist.isNotEmpty() && target.content.isBlank()) {
+                View.GONE
+            } 
         }
     }
 }
