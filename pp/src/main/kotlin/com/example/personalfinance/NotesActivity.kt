@@ -96,7 +96,9 @@ class NoteActivity : AppCompatActivity() {
             textSize = 16f
             setTextColor(Color.parseColor("#5F6368"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setOn
+            setOnClickListener { openNoteEditor(null, startAsChecklist = false) }
         }
+
+        val newChecklistBtn = 
     }
 }
