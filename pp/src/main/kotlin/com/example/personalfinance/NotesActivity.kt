@@ -92,7 +92,11 @@ class NoteActivity : AppCompatActivity() {
         }
 
         val takeNoteLabel = TextView(this).apply {
-            
+            text = "Take a note..."
+            textSize = 16f
+            setTextColor(Color.parseColor("#5F6368"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            setOn
         }
     }
 }
