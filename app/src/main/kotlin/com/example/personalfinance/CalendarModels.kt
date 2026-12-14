@@ -75,7 +75,13 @@ object CalenderStorage {
             timeInMillis = timestampMillis
             set(Calender.HOUR_OF_DAY, 0)
             set(Calender.MINUTE, 0)
-            set(Calender.SECOND)
+            set(Calender.SECOND, 0)
+            set(Calender.MILLISECOND, 0)
         }
+        return cal.timeInMillis
+    }
+
+    fun formatDateLabel(timestampMillis: Long): String {
+        return SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format
     }
 }
