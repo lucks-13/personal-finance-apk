@@ -419,7 +419,8 @@ class NoteActivity : AppCompatActivity() {
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
                 val cleanContent = contentInput.text.toString().trim()
-                val cl
+                val cleanChecklist = workingChecklist
+                    .map { it.copy(text = it) }
 
             }
     }
