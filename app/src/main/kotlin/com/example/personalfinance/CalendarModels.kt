@@ -87,6 +87,12 @@ object CalenderStorage {
 
     private fun seedSampleEvents(context: Context): MutableList<CalenderEventItem> {
         val now = System.currentTimeMillis()
-        val starter = 
+        val starter = mutableListOf(
+            CalenderEventItem(
+                title = "SIP & Bill Check"
+                notes = "Verify monthly investments and card due dates",
+                startAtMillis = now + 
+            )
+        )
     }
 }
