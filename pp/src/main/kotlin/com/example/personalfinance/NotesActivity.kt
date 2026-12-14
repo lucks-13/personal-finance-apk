@@ -106,6 +106,16 @@ class NoteActivity : AppCompatActivity() {
 
         quickBar.addView(takeNoteLabel)
         quickBar.addView(newChecklistBtn)
-        root.addView(qui)
+        root.addView(quickBar)
+
+        var scrollView = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+
+        notesC
     }
 }
