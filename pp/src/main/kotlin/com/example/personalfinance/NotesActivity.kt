@@ -373,6 +373,20 @@ class NoteActivity : AppCompatActivity() {
         rebuildChecklistRows()
         dialogLayout.addView(checklistSection)
 
-        val addChecklistItemBtn = B
+        val addChecklistItemBtn = Button(this).apply {
+            text = "+ Add checklist item"
+            setOnClickListener {
+                workingChecklist.add(checklistEntry(text = ""))
+                rebuildChecklistRows()
+            }
+        }
+        dialogLayout.addView(addChecklistItemBtn)
+
+        var colorScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 16, 0, 8)
+        }
+        val colorRow = LinearLayout(this).apply {
+            orientation = LinearLayout.H
+        }
     }
 }
