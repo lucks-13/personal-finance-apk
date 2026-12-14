@@ -45,7 +45,15 @@ class NoteActivity : AppCompatActivity() {
 
         val backBtn = Button(this).apply {
             text = "← Back"
-            setOnClickListener { fini }
+            setOnClickListener { finish() }
+        }
+
+        val headerTitle = TextView(this).apply {
+            text = "Keep Notes"
+            textSize = 22f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#202124"))
+            setPadding()
         }
     }
 }
