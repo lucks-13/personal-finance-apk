@@ -184,6 +184,9 @@ class NoteActivity : AppCompatActivity() {
             weightSum = 2f
         }
 
-        val leftCol = 
+        val leftCol = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams
+        }
     }
 }
