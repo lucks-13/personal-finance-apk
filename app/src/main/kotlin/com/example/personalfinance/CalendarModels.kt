@@ -152,6 +152,20 @@ object CalenderAlarmScheduler {
         )
 
         val info = AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent)
-        ala
+        alarmManager.seeetAlarmClock(info, alarmPendingIntent)
+        return true
+    }
+
+    fun cancelEventAlarm(context: Context, eventId: String) {
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val intent = Intent(context, AlarmReceiver::class.java)
+        val PendingIntent = PendingIntent.getBroadcast(
+            context,
+            requestCodeFor(eventId),
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        alarmManager.cancel(PendingIntent)
+        PendingIntent
     }
 }
