@@ -53,7 +53,16 @@ class NoteActivity : AppCompatActivity() {
             textSize = 22f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
-            setPadding()
+            setPadding(24, 0, 0, 0)
+        }
+
+        headerRow.addView(backBtn)
+        headerRow.addView(headerTitle)
+        root.addView(headerRow)
+
+        val searchInput = EditText(this).apply {
+            hint = "Search your notes..."
+            setSingle
         }
     }
 }
