@@ -62,7 +62,12 @@ class NoteActivity : AppCompatActivity() {
 
         val searchInput = EditText(this).apply {
             hint = "Search your notes..."
-            setSingle
+            setSingleLine(true)
+            setPadding(32, 24, 32, 24)
+            background = roundedBag("#FFFFFF", "#DADCE0", 28f)
+            addTextChangedListener(object : TextWatcher {
+                override fun 
+            })
         }
     }
 }
