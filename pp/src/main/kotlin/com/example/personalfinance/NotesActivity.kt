@@ -20,4 +20,11 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 
-class NoteActivity
+class NoteActivity : AppCompatActivity() {
+
+    private var allNotes: MutableList<NoteItem> = mutableListOf()
+    private var searchQuery: String = ""
+    private lateinit var notesContainer: LinearLayout
+
+    
+}
