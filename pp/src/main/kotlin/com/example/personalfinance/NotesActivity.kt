@@ -391,7 +391,15 @@ class NoteActivity : AppCompatActivity() {
         for ((hex, name) in NoteStorage.KEEP_COLORS) {
             val swatch = Button(this).apply {
                 text = if (hex == selectedColor) "✓" else ""
-                contentDescription = 
+                contentDescription = name
+                background = roundedBag(hex, "#5F6368", 40f)
+                layoutParams = LinearLayout.LayoutParams(96, 96).apply {
+                    rightMargin = 14
+                }
+                setOnClickListener {
+                    selectedColor = hex
+                    dialogLayout.setBackgroundColor()
+                }
             }
         }
     }
