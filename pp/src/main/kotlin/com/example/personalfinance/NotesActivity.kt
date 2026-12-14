@@ -360,8 +360,19 @@ class NoteActivity : AppCompatActivity() {
                         rebuildChecklistRows()
                     }
                 }
-                row.addV
+                row.addView(cb)
+                row.addView(itemInput)
+                row.addView(removeBtn)
+                checklistSection.addView(row)
             }
         }
+
+        if (startAsChecklist && workingChecklist.isEmpty()) {
+            workingChecklist.add(checklistEntry(text = ""))
+        }
+        rebuildChecklistRows()
+        dialogLayout.addView(checklistSection)
+
+        val addChecklistItemBtn = B
     }
 }
