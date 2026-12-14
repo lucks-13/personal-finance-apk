@@ -18,5 +18,13 @@ import java.util.UUID
 data class CalenderEventItem(
     val id: String = UUID.randomUUID().toString(),
     var title: String = "",
-    
+    var notes: String = "",
+    var startAtMillis: Long = System.currentTimeMillis() + 3_600_000L,
+    var alarmEnabled: Boolean = true,
+    var amountTag: String = ""
 )
+
+object CalenderStorage {
+    private const val PREFS_NAME = "gcal_events_prefs"
+    private const val KEY_EVENTS = "events_json"
+}
