@@ -40,9 +40,20 @@ object CalenderStorage {
                     id = obj.optString("id", UUID.randomUUID().toString()),
                     title = obj.optString("title", ""),
                     notes = obj.optString("notes", ""),
-                    startAtMillis = obj.optLong("")
+                    startAtMillis = obj.optLong("startAtMillis", System.currentTimeMillis() + 3_600_000L),
+                    alarmEnabled = obj.optBoolean("alarmEnabled", true),
+                    amountTag = obj.optString("amountTag", "")
                 )
             )
+        }
+        return list.sortedBy { it.startAtMillis }.toMutableList()
+    }
+
+    fun saveEvents(context: Context, events: List<CalenderEventItem>) {
+        val sorted = events.sortedBy { it.startAtMillis }
+        val arr = JSONArray()
+        for (item in sorted) {
+            
         }
     }
 }
