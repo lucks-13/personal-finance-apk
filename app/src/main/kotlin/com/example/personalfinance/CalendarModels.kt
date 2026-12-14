@@ -34,7 +34,15 @@ object CalenderStorage {
         var list = mutableListOf<CalenderEventItem>()
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
-            
+            val obj = arr.getJSONObject(i)
+            list.add(
+                CalenderEventItem(
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    title = obj.optString("title", ""),
+                    notes = obj.optString("notes", ""),
+                    startAtMillis = obj.optLong("")
+                )
+            )
         }
     }
 }
