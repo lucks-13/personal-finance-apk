@@ -263,6 +263,19 @@ class NoteActivity : AppCompatActivity() {
             card.addView(bodyView)
         }
 
-        if (note.checklist.isN)
+        if (note.checklist.isNotEmpty()) {
+            val listContainer = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(0, 10, 0, 0)
+            }
+            for (entry in note.checklist) {
+                val cb = CheckBox(this).apply {
+                    text = entry.text
+                    isChecked = entry.checked
+                    textSize = 13f
+                    setTextColor(if (entry.checked) Color.parseColor("#80868B") else Color.par)
+                }
+            }
+        }
     }
 }
