@@ -417,6 +417,9 @@ class NoteActivity : AppCompatActivity() {
             .setTitle(if (isNew) "New Note" else "Edit Note")
             .setView(scrollWrapper)
             .setPositiveButton("Save") { _, _ ->
+                val cleanTitle = titleInput.text.toString().trim()
+                val cleanContent = contentInput.text.toString().trim()
+                val cl
 
             }
     }
