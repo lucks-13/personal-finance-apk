@@ -38,7 +38,14 @@ class NoteActivity : AppCompatActivity() {
         }
 
         var headerRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HO
-        }      
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, 20)
+        }
+
+        val backBtn = Button(this).apply {
+            text = "← Back"
+            setOnClickListener { fini }
+        }
     }
 }
