@@ -252,6 +252,17 @@ class NoteActivity : AppCompatActivity() {
         topRow.addView(pinBtn)
         card.addView(topRow)
 
-        if (note.)
+        if (note.content.isNotBlank()) {
+            val bodyView = TextView(this).apply {
+                text = note.content
+                textSize = 14f
+                setTextColor(Color.parseColor("#3C4043"))
+                setPadding(0, 12, 0, 4)
+                maxLines = 8
+            }
+            card.addView(bodyView)
+        }
+
+        if (note.checklist.isN)
     }
 }
