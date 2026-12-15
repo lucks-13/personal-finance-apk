@@ -99,7 +99,14 @@ class CalendarActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        val todayStart = Calendar
+        val todayStart = CalendarStorage.dayStartMillis(System.currentTimeMillis())
+        for (offset in 0 until 7) {
+            val dayMillis = todayStart + (offset * 86_400_000L)
+            val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
+            val shortDay = when (offset) {
+                0 -> "
+            }
+        }
     }
     
 }
