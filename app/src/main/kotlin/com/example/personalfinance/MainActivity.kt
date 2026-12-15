@@ -161,7 +161,20 @@ class MainActivity : AppCompatActivity() {
                     val alarmText = if (ev.alarmEnabled) "Alarm" else "Event"
                     text = "$alarmText • ${CalendarStorage.formatDateLabel(ev.startAtMillis)} at ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
                     textSize = 12f
-                    setTypeface
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#1A73E8"))
                 }
+                val evTitle = TextView(this).apply {
+                    text = ev.title
+                    textSize = 16f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#202124"))
+                    setPadding(0, 4, 0, 0)
+                }
+                card.addView(meta)
+                card.addView(evTitle)
+                dashboardContent.addView(card)
             }
         }
+
+        dashboardContent.add
