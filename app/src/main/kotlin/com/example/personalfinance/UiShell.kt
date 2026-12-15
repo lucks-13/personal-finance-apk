@@ -39,6 +39,8 @@ object UiShell {
             }
         }
 
-        val
+        val switcherBtn = Button(activity).apply {
+            
+        }
     }
 }
