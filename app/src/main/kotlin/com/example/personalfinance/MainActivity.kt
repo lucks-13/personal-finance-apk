@@ -116,7 +116,16 @@ class MainActivity : AppCompatActivity() {
         layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
             rightMargin = 8
         }
-        setOnClickListener
+        setOnClickListener { scheduleTestAlarm(delayMillis = 30_000L) }
+    }
+    val stopBtn = Button(this).apply {
+        text = "Stop Alarm"
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            leftMargin = 8
+        }
+        setOnClickListener {
+            AlarmReceiver.stopActiveAlarm(this@)
+        }
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
