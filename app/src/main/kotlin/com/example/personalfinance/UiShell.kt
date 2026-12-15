@@ -63,9 +63,23 @@ object UiShell {
                     when (item.itemId) {
                         1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
                         2 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.Notes)
-                        3 -> navigateTo(activity, )
+                        3 -> navigateTo(activity, CalendarActivity::class.java, currentSection == AppSection.CALENDER)
                     }
+                    true
                 }
+                popup.show()
+            }
+        }
+
+        val addBtn = Button(activity).apply {
+            text = "+"
+            textSize = 20f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.WHITE)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = 32f
+                
             }
         }
     }
