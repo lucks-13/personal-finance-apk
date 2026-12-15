@@ -178,6 +178,14 @@ object UiShell {
         val intent == Intent(activity, target).apply {
             flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
         }
-        ac
+        activity.startActivity(intent)
+    }
+
+    fun cardDrawable(bgHex: String = "#FFFFFF", borderHex: String = "#DADCE0", radius: Float = 20f): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radius
+            setColor(Color.parseColor())
+        }
     }
 }
