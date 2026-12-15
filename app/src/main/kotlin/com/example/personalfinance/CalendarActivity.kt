@@ -221,7 +221,14 @@ class CalendarActivity : AppCompatActivity() {
         dialogLayout.addView(timeBtn)
 
         val alarmCheckBox = CheckBox(this).apply {
-            text = "Trigger real Clock Alarm on An"
+            text = "Trigger real Clock Alarm on Android"
+            isChecked = true
         }
+        dialogLayout.addView(alarmCheckBox)
+
+        AlertDialog.Builder(this)
+            .setTitle("New Calendar Event")
+            .setView(dialogLayout)
+            .setPo
     }
 }
