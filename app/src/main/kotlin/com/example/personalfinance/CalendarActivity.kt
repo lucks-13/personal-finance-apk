@@ -20,5 +20,56 @@ import androidx.app.AppCompatActivity
 import java.util.Calendar
 
 class CalendarActivity : AppCompatActivity() {
+
+    private var allEvents: MutableList<CalenderEventItem> = MutableListOf()
+    private var selectedDayStartMillis: Long = CalenderStorage.dayStartMillis(System.currentTimeMillis())
+    private lateinit var agendaContainer: LinearLayout
+    private lateinit var selectedDateLabel: TextView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        allEvents = CalenderStorage.loadEvents(this)
+
+        val root = CalendarStorage.loadEvents(this)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#F5F6F8"))
+            setPadding(32, 32, 32, 32)
+        }
+
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, 16)
+        }
+
+        val backBtn = Button(this).apply {
+            text = "← Back"
+            setOnClickListener { finish() }
+        }
+
+        val titleView = TextView(this).apply {
+            text = "Calendar & Alarms"
+            textSize = 21f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#202124"))
+            setPadding(20, 0, 0, 0)
+            layoutParams = LinearLayout.layoutParams(0, LinearLayout.layoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val addBtn = Button(this).apply {
+            text = "+ Event"
+            setOnClickListener { openCreateEventDialog() }
+        }
+
+        topBar.addView(backBtn)
+        topBar.addView(titleView)
+        topBar.addView(addBtn)
+        root.addView(topBar)
+
+        val dateBanner = LinearLayout(this)
+    }
     
 }
