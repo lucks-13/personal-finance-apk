@@ -175,6 +175,9 @@ object UiShell {
 
     private fun navigateTo(Activity: Activity, target: Class<out Activity>, alreadyHere: Boolean) {
         if (alreadyHere) return
-        val intent == Intent(activity, tar)
+        val intent == Intent(activity, target).apply {
+            flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+        }
+        ac
     }
 }
