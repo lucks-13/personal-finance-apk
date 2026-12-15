@@ -93,7 +93,13 @@ class MainActivity : AppCompatActivity() {
         setTextColor(Color.parseColor("#5F6368"))
         setPadding(0, 4, 0, 14)
     }
-    
+    dashboardContent.addView(subtitle)
+
+    val alarmCard = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(22, 18, 22, 18)
+        background = 
+    }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
