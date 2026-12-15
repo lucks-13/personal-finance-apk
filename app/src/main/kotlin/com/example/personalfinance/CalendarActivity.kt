@@ -111,10 +111,17 @@ class CalendarActivity : AppCompatActivity() {
             val dayBtn = Button(this).apply {
                 text = shortDay
                 layoutParams = LinearLayout.layoutParams(
-                    LinearLayout.ayoutParams.WRAP_CONTENT,
-                    LinearLayout.
-                )
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    rightMargin = 12
+                }
+                setOnClickListener {
+                    selectedDayStartMillis = dayMillis
+                    refreshAgenda()
+                }
             }
+            day
         }
     }
     
