@@ -124,9 +124,17 @@ class MainActivity : AppCompatActivity() {
             leftMargin = 8
         }
         setOnClickListener {
-            AlarmReceiver.stopActiveAlarm(this@)
+            AlarmReceiver.stopActiveAlarm(this@MainActivity)
+            Toast.makeText(this@MainActivity, "Alarm stopped", Toast.LENGTH_SHORT).show()
         }
     }
+    btnRow.addView(test30Btn)
+    btnRow.addView(stopBtn)
+    alarmCard.addView(alarmHeader)
+    alarmCard.addView(btnRow)
+    dashboardContent.addView(alarmCard)
+
+    dashboardContent.addView(UiShell.sectionLabel(thi))
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
