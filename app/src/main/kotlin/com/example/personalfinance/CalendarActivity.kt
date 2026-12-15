@@ -170,6 +170,9 @@ class CalendarActivity : AppCompatActivity() {
             setPadding(36, 28, 36, 16)
         }
 
-        var 
+        var titleInput = EditText(this).apply {
+            hint = "Event or reminder title (e.g: Rent Due)"
+        }
+        
     }
 }
