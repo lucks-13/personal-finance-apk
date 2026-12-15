@@ -98,7 +98,10 @@ class MainActivity : AppCompatActivity() {
     val alarmCard = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
         setPadding(22, 18, 22, 18)
-        background = 
+        background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+    }
+    val alarmHeader = TextView(this).apply {
+        text = "Alarm Qh"
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
