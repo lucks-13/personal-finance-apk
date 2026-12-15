@@ -88,8 +88,12 @@ class MainActivity : AppCompatActivity() {
     dashboardContent.addView(title)
 
     val subtitle = TextView(this).apply {
-        text = ""
+        text = "Upcoming events, alarms & pinned notes"
+        textSize = 13f
+        setTextColor(Color.parseColor("#5F6368"))
+        setPadding(0, 4, 0, 14)
     }
+    
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
