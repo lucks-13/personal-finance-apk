@@ -141,4 +141,12 @@ class MainActivity : AppCompatActivity() {
             .filter { it.startAtMillis >= now - 300_000L }
             .take(3)
 
-        if (upcomingEvents.)
+        if (upcomingEvents.isEmpty()) {
+            dashboardContent.addView(emptyCard("No upcoming events scheduled. Tap +  at bottom center to add one."))
+        } else {
+            for (ev in upcomingEvents) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.
+                }
+            }
+        }
