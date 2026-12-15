@@ -153,8 +153,17 @@ object UiShell {
                     0 -> {
                         if (activity is NotesActivity) onQuickCreateNote(false)
                         else activity.startActivity(
-                            Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECK", false)
+                            Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", false)
                         )
+                    }
+                    1 -> {
+                        if (activity is NotesActivity) onQuickCreateNote(true)
+                        else activity.startActivity(
+                            Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", true)
+                        )
+                    }
+                    2 -> {
+                        
                     }
                 }
             }
