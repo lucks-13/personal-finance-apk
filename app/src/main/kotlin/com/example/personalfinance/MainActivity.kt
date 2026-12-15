@@ -83,7 +83,12 @@ class MainActivity : AppCompatActivity() {
             text = "Dashboard"
             textSize = 24f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#"))
+            setTextColor(Color.parseColor("#202124"))
+    }
+    dashboardContent.addView(title)
+
+    val subtitle = TextView(this).apply {
+        text = ""
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
