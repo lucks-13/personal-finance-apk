@@ -79,7 +79,11 @@ class MainActivity : AppCompatActivity() {
     private fun renderDashboardCards() {
         dashboardContent.removeAllViews()
 
-        val title = Text
+        val title = TextView(this).apply {
+            text = "Dashboard"
+            textSize = 24f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#"))
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
