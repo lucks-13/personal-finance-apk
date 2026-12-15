@@ -291,7 +291,18 @@ class CalendarActivity : AppCompatActivity() {
             val headerLine = TextView(this).apply {
                 val alarmBadge = if (event.alarmEnabled) "Alarm ON" else "No Alarm"
                 val tagPart = if (event.amountTag.isNotBlank()) " • ${event.amountTag}" else ""
-                text = "${CalendarStorage}"
+                text = "${CalendarStorage.formatTimeLabel(event.startAtMillis)} $alarmBadge$tagPart"
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#1A73E8"))
+            }
+            card.addView(headerLine)
+
+            val eventTitle = TextView(this).apply {
+                text = event.title
+                textSize = 17f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor())
             }
         }
     }
