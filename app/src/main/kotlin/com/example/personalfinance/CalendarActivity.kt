@@ -124,7 +124,17 @@ class CalendarActivity : AppCompatActivity() {
             dayStripRow.addView(dayBtn)
         }
         dayStripScroll.addView(dayStripRow)
-        root.addView()
+        root.addView(dayStripScroll)
+
+        val scrollView = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.layoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+
+        agendaContainer = LinearLayout()
     }
     
 }
