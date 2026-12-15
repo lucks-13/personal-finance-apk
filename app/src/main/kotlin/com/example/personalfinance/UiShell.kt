@@ -10,4 +10,21 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
-import android.
+import android.widget.PopupMenu
+import android.widget.TextView
+
+enum class AppSection {
+    DASHBOARD,
+    NOTES,
+    CALENDER
+}
+
+object UiShell {
+
+    fun buildBottomNavBar(
+        activity: Activity,
+        currentSection: AppSection,
+        onQuickCreateNote: (Boolean) -> Unit,
+        on
+    )
+}
