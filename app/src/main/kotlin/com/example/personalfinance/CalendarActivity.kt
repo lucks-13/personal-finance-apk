@@ -315,6 +315,19 @@ class CalendarActivity : AppCompatActivity() {
 
         val toggleAlarmBtn = Button(this).apply {
             text = if (event.alarmEnabled) "Alarm Off" else "Alarm On"
+            setOnClickListener {
+                event.alarmEnabled = !event.alarmEnabled
+                CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
+                CalendarAlarmScheduler.scheduleEventAlarm(this@CalendarActivity, event)
+                refreshAgenda()
+            }
+        }
+
+        val deleteBtn = Button(this).apply {
+            text = "Delete"
+            setOnClickListener {
+                Calen
+            }
         }
     }
 }
