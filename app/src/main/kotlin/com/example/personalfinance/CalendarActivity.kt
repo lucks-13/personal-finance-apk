@@ -92,7 +92,14 @@ class CalendarActivity : AppCompatActivity() {
         dateBanner.addView(pickDateBtn)
         root.addView(dateBanner)
 
-        val dayStripScroll = 
+        val dayStripScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 16, 0, 16)
+        }
+        val dayStripRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        val todayStart = Calendar
     }
     
 }
