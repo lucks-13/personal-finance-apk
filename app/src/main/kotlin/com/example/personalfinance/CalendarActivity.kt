@@ -229,6 +229,11 @@ class CalendarActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("New Calendar Event")
             .setView(dialogLayout)
-            .setPo
+            .setPositiveButton("Save") { _, _ ->
+                val cleanTitle = titleInput.text.toString().trim()
+                if (cleanTitle.isEmpty()) {
+                    
+                }
+            }
     }
 }
