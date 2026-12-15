@@ -121,8 +121,10 @@ class CalendarActivity : AppCompatActivity() {
                     refreshAgenda()
                 }
             }
-            day
+            dayStripRow.addView(dayBtn)
         }
+        dayStripScroll.addView(dayStripRow)
+        root.addView()
     }
     
 }
