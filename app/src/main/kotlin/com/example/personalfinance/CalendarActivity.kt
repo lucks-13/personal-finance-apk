@@ -80,8 +80,19 @@ class CalendarActivity : AppCompatActivity() {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#1A73E8"))
-            layoutParams = 
+            layoutParams = LinearLayout.layoutParams(0, LinearLayout.layoutParams.WRAP_CONTENT, 1f)
         }
+
+        val pickDateBtn = Button(this).apply {
+            text = "Pick Date"
+            setOnClickListener { showDatePicker() }
+        }
+
+        dateBanner.addView(selectedDateLabel)
+        dateBanner.addView(pickDateBtn)
+        root.addView(dateBanner)
+
+        val dayStripScroll = 
     }
     
 }
