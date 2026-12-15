@@ -181,6 +181,17 @@ class CalendarActivity : AppCompatActivity() {
         }
         dialogLayout.addView(tagInput)
 
-        val notesInput = EditText()
+        val notesInput = EditText(this).apply {
+            hint = "Details or note..."
+            minLines = 2
+        }
+        dialogLayout.addView(notesInput)
+
+        val defaultCal = Calendar.getInstance().apply {
+            timeInMillis = selectedDayStartMillis
+            val now = Calendar.getInstance()
+            set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY))
+            set(C)
+        }
     }
 }
