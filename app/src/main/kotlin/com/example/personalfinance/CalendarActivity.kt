@@ -104,7 +104,16 @@ class CalendarActivity : AppCompatActivity() {
             val dayMillis = todayStart + (offset * 86_400_000L)
             val cal = Calendar.getInstance().apply { timeInMillis = dayMillis }
             val shortDay = when (offset) {
-                0 -> "
+                0 -> "Today"
+                1 -> "Tomorrow"
+                else -> "${cal.get(Calendar.DAY_OF_MONTH)}/${cal.get(Calendar.MONTH) + 1}"
+            }
+            val dayBtn = Button(this).apply {
+                text = shortDay
+                layoutParams = LinearLayout.layoutParams(
+                    LinearLayout.ayoutParams.WRAP_CONTENT,
+                    LinearLayout.
+                )
             }
         }
     }
