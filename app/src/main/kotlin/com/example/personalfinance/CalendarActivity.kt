@@ -209,8 +209,11 @@ class CalendarActivity : AppCompatActivity() {
                             set(Calendar.MINUTE, minute)
                             set(Calendar.SECOND, 0)
                         }
-                        
-                    }
+                        chosenMillis = updated.timeInMillis
+                        text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+                    },
+                    c.get(Calendar.HOUR_OF_DAY),
+                    c.get(Calendar.M)
                 )
             }
         }
