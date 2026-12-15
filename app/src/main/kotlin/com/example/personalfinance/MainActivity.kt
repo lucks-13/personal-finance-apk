@@ -45,34 +45,22 @@ class MainActivity : AppCompatActivity() {
     }
 
     val scrollView = ScrollView(this).apply {
+        layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            0,
+            1f
+        )
+        setPadding(28, 28, 28, 28)
     }
 
-        val stopAlarmButton = Button(this).apply {
-            text = "Stop Active Alarm"
-            setOnClickListener {
-                AlarmReceiver.stopActiveAlarm(this@MainActivity)
-                Toast.makeText(this@MainActivity, "Alarm stopped", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-            setPadding(48, 48, 48, 48)
-            addView(openNotesButton)
-            addView(setAlarmButton)
-            addView(stopAlarmButton)
-        }
-
-        val openCalenderButton = Button(this).apply {
-            text = "Open Calendar"
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
-            }
-        }
-
-        setContentView(layout)
+    dashboardContent = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL
     }
+
+    scrollView.addView(dashboardContent)
+    root.addView(scrollView)
+
+    val bottomBar = UiShell.buildB
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
