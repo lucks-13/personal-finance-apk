@@ -94,6 +94,25 @@ object UiShell {
             }
         }
 
-        val notes
+        val notesBtn = Button(activity).apply {
+            text = "Notes"
+            textSize = 12f
+            isEnabled = currentSection != AppSection.NOTES
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                if
+            ).apply {
+                leftMargin = 6
+                rightMargin = 4
+            }
+            setOnClickListener {
+                navigateTo(activity, NotesActivity::class.java, false)
+            }
+        }
+
+        val calBtn = Button(activity).apply {
+            text = "Cal"
+        }
     }
 }
