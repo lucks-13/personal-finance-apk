@@ -79,8 +79,21 @@ object UiShell {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = 32f
-                
+                setColor(Color.parseColor("#1A73E8"))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LinearParams.WRAP_CONTENT,
+                0.9f
+            ).apply {
+                leftMargin = 6
+                rightMargin = 6
+            }
+            setOnClickListener {
+                showAddChooser(activity, currentSection, onQuickCreateNote, onQuickCreateEvent)
             }
         }
+
+        val notes
     }
 }
