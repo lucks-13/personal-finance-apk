@@ -266,8 +266,17 @@ class CalendarActivity : AppCompatActivity() {
         if (dayEvents.isEmpty()) {
             val emptyMsg = TextView(this).apply {
                 text = "No events scheduled for this day. Tap '+ Event' to add one."
-                textSize = 14
+                textSize = 14f
+                setTextColor(Color.parseColor("#5F6368"))
+                gravity = Gravity.CENTER
+                setPadding(0, 48, 0, 24)
             }
+            agendaContainer.addView(emptyMsg)
+            return
+        }
+
+        for (event in dayEvents) {
+            val card 
         }
     }
 }
