@@ -326,8 +326,21 @@ class CalendarActivity : AppCompatActivity() {
         val deleteBtn = Button(this).apply {
             text = "Delete"
             setOnClickListener {
-                Calen
+                CalendarAlarmScheduler.cancelEventAlarm(this@CalendarActivity, event.id)
+                allEvents.removeAll { it.id == event.id }
+                CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
+                refreshAgenda()
             }
         }
+
+        actionRow.addView(toggleAlarmBtn)
+        actionRow.addView(deleteBtn)
+        card.addView(actionRow)
+
+        agendaContainer.addView(card)
     }
+}
+
+private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
+    
 }
