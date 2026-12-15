@@ -197,7 +197,18 @@ class CalendarActivity : AppCompatActivity() {
         var chosenMillis = defaultCal.timeInMillis
 
         val timeBtn = Button(this).apply {
-            text = "Time: ${CalendarStorage.formatTimeLabe}"
+            text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+            setOnClickListener {
+                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
+                TimePickerDialog(
+                    this@CalendarActivity,
+                    { _, hourOfDay, minute ->
+                        val updated = Calendar.getInstance().apply {
+                            timeInMillis
+                        }
+                    }
+                )
+            }
         }
     }
 }
