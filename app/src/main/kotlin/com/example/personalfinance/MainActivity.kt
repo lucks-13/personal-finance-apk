@@ -154,8 +154,14 @@ class MainActivity : AppCompatActivity() {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { bottomMargin = 12 }
                     setOnClickListener {
-                        startActivity(Intent(this@MainActivity, CalendarActivity::class))
+                        startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
                     }
+                }
+                val meta = TextView(this).apply {
+                    val alarmText = if (ev.alarmEnabled) "Alarm" else "Event"
+                    text = "$alarmText • ${CalendarStorage.formatDateLabel(ev.startAtMillis)} at ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
+                    textSize = 12f
+                    setTypeface
                 }
             }
         }
