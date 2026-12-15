@@ -151,8 +151,11 @@ class CalendarActivity : AppCompatActivity() {
             this,
             { _, year, month, dayOfMonth -> 
                 val chosen = Calendar.getInstance().apply {
-                    set(Calendar.YEAR)
+                    set(Calendar.YEAR, year)
+                    set(Calendar.MONTH, month)
+                    set(Calendar.DAY_OF_MONTH, dayOfMonth)
                 }
+                selectedDayStartMillis = CalendarStorage.dayStartMillis()
             }
         )
     }
