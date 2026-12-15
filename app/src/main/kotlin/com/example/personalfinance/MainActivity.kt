@@ -101,8 +101,13 @@ class MainActivity : AppCompatActivity() {
         background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
     }
     val alarmHeader = TextView(this).apply {
-        text = "Alarm Qh"
+        text = "Alarm Quick Controls"
+        textSize = 15f
+        setTypeface(null, Typeface.BOLD)
+        setTextColor(Color.parseColor("#202124"))
+        setPadding(0, 0, 0, 10)
     }
+    val btn
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
