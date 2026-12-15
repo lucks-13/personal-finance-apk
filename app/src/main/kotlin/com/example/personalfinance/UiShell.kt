@@ -35,8 +35,10 @@ object UiShell {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 setColor(Color.WHITE)
-                setStroke
+                setStroke(2, Color.parseColor("#E0E3E7"))
             }
         }
+
+        val
     }
 }
