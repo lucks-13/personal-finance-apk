@@ -16,7 +16,7 @@ import android.widget.TextView
 enum class AppSection {
     DASHBOARD,
     NOTES,
-    CALENDER
+    CALENDAR
 }
 
 object UiShell {
@@ -25,8 +25,8 @@ object UiShell {
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
-        onQuickCreateNote: () -> Unit
-    ) : View {
+        onQuickCreateEvent: () -> Unit
+    ): View {
         val bar = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -43,7 +43,7 @@ object UiShell {
             text = when (currentSection) {
                 AppSection.DASHBOARD -> "Home"
                 AppSection.NOTES -> "Notes"
-                AppSection.CALENDER -> "Calendar"
+                AppSection.CALENDAR -> "Calendar"
             }
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
@@ -62,8 +62,8 @@ object UiShell {
                 popup.setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
-                        2 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.Notes)
-                        3 -> navigateTo(activity, CalendarActivity::class.java, currentSection == AppSection.CALENDER)
+                        2 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
+                        3 -> navigateTo(activity, CalendarActivity::class.java, currentSection == AppSection.CALENDAR)
                     }
                     true
                 }
@@ -83,7 +83,7 @@ object UiShell {
             }
             layoutParams = LinearLayout.LayoutParams(
                 0,
-                LinearLayout.LinearParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 0.9f
             ).apply {
                 leftMargin = 6
@@ -101,7 +101,7 @@ object UiShell {
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                if
+                1f
             ).apply {
                 leftMargin = 6
                 rightMargin = 4
@@ -114,7 +114,7 @@ object UiShell {
         val calBtn = Button(activity).apply {
             text = "Cal"
             textSize = 12f
-            isEnabled = currentSection != AppSection.CALENDER
+            isEnabled = currentSection != AppSection.CALENDAR
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -173,9 +173,9 @@ object UiShell {
             .show()
     }
 
-    private fun navigateTo(Activity: Activity, target: Class<out Activity>, alreadyHere: Boolean) {
+    private fun navigateTo(activity: Activity, target: Class<out Activity>, alreadyHere: Boolean) {
         if (alreadyHere) return
-        val intent == Intent(activity, target).apply {
+        val intent = Intent(activity, target).apply {
             flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
         }
         activity.startActivity(intent)
@@ -185,7 +185,18 @@ object UiShell {
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radius
-            setColor(Color.parseColor())
+            setColor(Color.parseColor(bgHex))
+            setStroke(2, Color.parseColor(borderHex))
+        }
+    }
+
+    fun sectionLabel(activity: Activity, text: String): TextView {
+        return TextView(activity).apply {
+            this.text = text
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#5F6368"))
+            setPadding(4, 14, 0, 8)
         }
     }
 }
