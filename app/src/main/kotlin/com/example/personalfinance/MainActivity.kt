@@ -67,24 +67,19 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
         },
         onQuickCreateEvent = {
-            startActivity(Intent(this, C))
+            startActivity(Intent(this, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true))
         }
     )
+    root.addView(bottomBar)
 
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                ActivityCompat.requestPermissions(
-                    this,
-                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                    1001
-                )
-            }
-        }
+    setContentView(root)
+    renderDashboardCards()
+    }
+
+    private fun renderDashboardCards() {
+        dashboardContent.removeAllViews()
+
+        val title = Text
     }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
