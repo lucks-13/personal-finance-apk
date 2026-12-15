@@ -186,7 +186,8 @@ class MainActivity : AppCompatActivity() {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(20, 16, 20, 16)
-                    background = UiShell.card
+                    background = UiShell.cardDrawable(note.colorHex, "DADCE0", 18f)
+                    
                 }
             }
         }
