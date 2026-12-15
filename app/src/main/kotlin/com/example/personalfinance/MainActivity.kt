@@ -187,7 +187,16 @@ class MainActivity : AppCompatActivity() {
                     orientation = LinearLayout.VERTICAL
                     setPadding(20, 16, 20, 16)
                     background = UiShell.cardDrawable(note.colorHex, "DADCE0", 18f)
-                    
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 12 }
+                    setOnClickListener {
+                        setOnClickListener {
+                            startActivity(Intent(this@MainActivity, NotesActivity::class.java))
+                        }
+                    }
+                    val nTitle 
                 }
             }
         }
