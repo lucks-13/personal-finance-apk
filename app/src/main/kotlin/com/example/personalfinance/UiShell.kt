@@ -113,6 +113,20 @@ object UiShell {
 
         val calBtn = Button(activity).apply {
             text = "Cal"
+            textSize = 12f
+            isEnabled = currentSection != AppSection.CALENDER
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                0.9f
+            ).apply {
+                leftMargin = 4
+            }
+            setOnClickListener {
+                navigateTo(activity, CalendarActivity::class.java, false)
+            }
         }
+
+        bar.add
     }
 }
