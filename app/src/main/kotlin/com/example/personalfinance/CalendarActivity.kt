@@ -255,6 +255,11 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun refreshAgenda() {
-        selectedDateLabel.text = CalendarStorage.form
+        selectedDateLabel.text = CalendarStorage.formatDateLabel(selectedDayStartMillis)
+        agendaContainer.removeAllViews()
+
+        val dayEndMillis = selectedDayStartMillis + 86_400_000L
+        val dayEvents = allEvents
+            .filter { it }
     }
 }
