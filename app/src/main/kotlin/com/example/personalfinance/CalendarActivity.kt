@@ -164,5 +164,12 @@ class CalendarActivity : AppCompatActivity() {
         ).show()
     }
     
-    private fun open
+    private fun openCreateEventDialog() {
+        val dialogLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 28, 36, 16)
+        }
+
+        var 
+    }
 }
