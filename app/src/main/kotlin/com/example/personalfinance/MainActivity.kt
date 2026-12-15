@@ -34,22 +34,18 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if(::dashboardContent.isI)
-
-
-        val openNotesButton = Button(this).apply {
-            text = "Open Keep Notes"
-            setOnClickListener {
-                startActivity(Intent(this@MainActivity, NotesActivity::class.java))
-            }
+        if(::dashboardContent.isInitialized) {
+            renderDashboardCards()
         }
+    }
 
-        val setAlarmButton = Button(this).apply {
-            text = "Set 30s Test Alarm"
-            setOnClickListener {
-                scheduleTestAlarm(delayMillis = 30_000L)
-            }
-        }
+    private fun buildScreen() {
+        val root = LinearLayout.VERTICAL
+        setBackgroundColor(Color.parseColor("#F5F6F8"))
+    }
+
+    val scrollView = ScrollView(this).apply {
+    }
 
         val stopAlarmButton = Button(this).apply {
             text = "Stop Active Alarm"
