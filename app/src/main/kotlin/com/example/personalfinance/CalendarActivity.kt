@@ -150,7 +150,9 @@ class CalendarActivity : AppCompatActivity() {
         DatePickerDialog(
             this,
             { _, year, month, dayOfMonth -> 
-                val 
+                val chosen = Calendar.getInstance().apply {
+                    set(Calendar.YEAR)
+                }
             }
         )
     }
