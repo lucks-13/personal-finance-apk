@@ -232,8 +232,14 @@ class CalendarActivity : AppCompatActivity() {
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
                 if (cleanTitle.isEmpty()) {
-                    
+                    Toast.makeText(this, "Enter an event title", Toast.LENGTH_SHORT)
+                    return@setPositiveButton
                 }
+
+                val item = CalendarEventItem(
+                    title = cleanTitle,
+                    notes = notesInput.
+                )
             }
     }
 }
