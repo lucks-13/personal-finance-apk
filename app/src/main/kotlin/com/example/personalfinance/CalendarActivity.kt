@@ -204,8 +204,12 @@ class CalendarActivity : AppCompatActivity() {
                     this@CalendarActivity,
                     { _, hourOfDay, minute ->
                         val updated = Calendar.getInstance().apply {
-                            timeInMillis
+                            timeInMillis = chosenMillis
+                            set(Calendar.HOUR_OF_DAY, hourOfDay)
+                            set(Calendar.MINUTE, minute)
+                            set(Calendar.SECOND, 0)
                         }
+                        
                     }
                 )
             }
