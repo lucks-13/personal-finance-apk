@@ -25,6 +25,18 @@ object UiShell {
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
-        on
-    )
+        onQuickCreateNote: () -> Unit
+    ) : View {
+        val bar = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setBackgroundColor(Color.WHITE)
+            setPadding(16, 12, 16, 16)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                setColor(Color.WHITE)
+                setStroke
+            }
+        }
+    }
 }
