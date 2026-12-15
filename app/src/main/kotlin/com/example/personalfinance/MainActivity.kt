@@ -107,7 +107,17 @@ class MainActivity : AppCompatActivity() {
         setTextColor(Color.parseColor("#202124"))
         setPadding(0, 0, 0, 10)
     }
-    val btn
+    val btnRow = LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+    }
+    val test30Btn = Button(this).apply {
+        text = "30s Test Alarm"
+        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+            rightMargin = 8
+        }
+        setOnClickListener
+    }
 
     private fun scheduleTestAlarm(delayMillis: Long) {
         val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
