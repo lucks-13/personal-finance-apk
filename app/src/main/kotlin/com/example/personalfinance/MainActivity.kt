@@ -146,7 +146,16 @@ class MainActivity : AppCompatActivity() {
         } else {
             for (ev in upcomingEvents) {
                 val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(20, 16, 20, 16)
+                    background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 12 }
+                    setOnClickListener {
+                        startActivity(Intent(this@MainActivity, CalendarActivity::class))
+                    }
                 }
             }
         }
