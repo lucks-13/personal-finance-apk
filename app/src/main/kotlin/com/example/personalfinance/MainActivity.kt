@@ -60,7 +60,16 @@ class MainActivity : AppCompatActivity() {
     scrollView.addView(dashboardContent)
     root.addView(scrollView)
 
-    val bottomBar = UiShell.buildB
+    val bottomBar = UiShell.buildBottomNavBar(
+        activity = this,
+        currentSection = AppSection.DASHBOARD,
+        onQuickCreateNote = { isChecklist ->
+            startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
+        },
+        onQuickCreateEvent = {
+            startActivity(Intent(this, C))
+        }
+    )
 
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
