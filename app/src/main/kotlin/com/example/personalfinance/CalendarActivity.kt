@@ -276,7 +276,21 @@ class CalendarActivity : AppCompatActivity() {
         }
 
         for (event in dayEvents) {
-            val card 
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding(24, 20, 24, 20)
+                background = roundedBg("#FFFFFF", "#DADCE0", 20f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LinearParams.WRAP_CONTENT
+                ).apply {
+                    bottomMargin = 16
+                }
+            }
+
+            val headerLine = TextView(this).apply {
+                val alarmBad
+            }
         }
     }
 }
