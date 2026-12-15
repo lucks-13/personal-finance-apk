@@ -145,6 +145,14 @@ class CalendarActivity : AppCompatActivity() {
         refreshAgenda()
     }
 
-    private fun showDatePicker()
+    private fun showDatePicker() {
+        val cal = Calendar.getInstance().apply { timeInMillis = selectedDayStartMillis }
+        DatePickerDialog(
+            this,
+            { _, year, month, dayOfMonth -> 
+                val 
+            }
+        )
+    }
     
 }
