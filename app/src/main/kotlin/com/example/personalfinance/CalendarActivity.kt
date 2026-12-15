@@ -69,7 +69,14 @@ class CalendarActivity : AppCompatActivity() {
         topBar.addView(addBtn)
         root.addView(topBar)
 
-        val dateBanner = LinearLayout(this)
+        val dateBanner = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(24, 16, 20, 16)
+            background = roundedBg("#FFFFFF", "#DADCE0", 20f)
+        }
+
+        
     }
     
 }
