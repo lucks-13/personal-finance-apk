@@ -238,8 +238,14 @@ class CalendarActivity : AppCompatActivity() {
 
                 val item = CalendarEventItem(
                     title = cleanTitle,
-                    notes = notesInput.
+                    notes = notesInput.text.toString().trim(),
+                    startAtMillis = chosenMillis,
+                    alarmEnabled = alarmCheckBox.isChecked,
+                    amountTag = tagInput.text.toString().trim()
                 )
+                allEvents.add(item)
+                CalendarStorage.saveEvents(this, allEvents)
+                Ca
             }
     }
 }
