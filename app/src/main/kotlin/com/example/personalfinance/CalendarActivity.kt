@@ -260,6 +260,14 @@ class CalendarActivity : AppCompatActivity() {
 
         val dayEndMillis = selectedDayStartMillis + 86_400_000L
         val dayEvents = allEvents
-            .filter { it }
+            .filter { it.startAtMillis in selectedDayStartMillis until dayEndMillis }
+            .sortedBy { it.startAtMillis }
+        
+        if (dayEvents.isEmpty()) {
+            val emptyMsg = TextView(this).apply {
+                text = "No events scheduled for this day. Tap '+ Event' to add one."
+                textSize = 14
+            }
+        }
     }
 }
