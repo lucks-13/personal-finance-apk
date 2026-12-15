@@ -40,7 +40,14 @@ object UiShell {
         }
 
         val switcherBtn = Button(activity).apply {
-            
+            text = when (currentSection) {
+                AppSection.DASHBOARD -> "Home"
+                AppSection.NOTES -> "Notes"
+                AppSection.CALENDER -> "Calendar"
+            }
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            layoutP
         }
     }
 }
