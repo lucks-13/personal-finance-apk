@@ -57,7 +57,15 @@ object UiShell {
             setOnClickListener { view ->
                 val popup = PopupMenu(activity, view)
                 popup.menu.add(0, 1, 0, "Dashboard (Home)")
-                popup.menu.add(0, )
+                popup.menu.add(0, 2, 1, "Keep Notes")
+                popup.menu.add(0, 3, 2, "Calendar & Alarms")
+                popup.setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
+                        2 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.Notes)
+                        3 -> navigateTo(activity, )
+                    }
+                }
             }
         }
     }
