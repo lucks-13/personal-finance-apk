@@ -47,7 +47,18 @@ object UiShell {
             }
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
-            layoutP
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1.2f
+            ).apply {
+                rightMargin = 8
+            }
+            setOnClickListener { view ->
+                val popup = PopupMenu(activity, view)
+                popup.menu.add(0, 1, 0, "Dashboard (Home)")
+                popup.menu.add(0, )
+            }
         }
     }
 }
