@@ -213,9 +213,15 @@ class CalendarActivity : AppCompatActivity() {
                         text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
                     },
                     c.get(Calendar.HOUR_OF_DAY),
-                    c.get(Calendar.M)
-                )
+                    c.get(Calendar.MINUTE),
+                    false
+                ).show()
             }
+        }
+        dialogLayout.addView(timeBtn)
+
+        val alarmCheckBox = CheckBox(this).apply {
+            text = "Trigger real Clock Alarm on An"
         }
     }
 }
