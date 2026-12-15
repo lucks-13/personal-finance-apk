@@ -177,4 +177,16 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        dashboardContent.add
+        dashboardContent.addView(UiShell.sectionLabel(this, "NOTES SNAPSHOT"))
+        val notes = NoteStorage.loadNotes(this).take(3)
+        if (notes.isEmpty()) {
+            dashboardContent.addView(emptyCard("No notes yet. Tap + at bottom center to take a note."))
+        } else {
+            for (note in notes) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(20, 16, 20, 16)
+                    background = UiShell.card
+                }
+            }
+        }
