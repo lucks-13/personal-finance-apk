@@ -245,7 +245,10 @@ class CalendarActivity : AppCompatActivity() {
                 )
                 allEvents.add(item)
                 CalendarStorage.saveEvents(this, allEvents)
-                Ca
+                CalendarAlarmScheduler.scheduleEventAlarm(this, item)
+                selectedDayStartMillis = CalendarStorage.dayStartMillis(item.startAtMillis)
+                refreshAgenda()
+                Toast.makeText(this, "")
             }
     }
 }
