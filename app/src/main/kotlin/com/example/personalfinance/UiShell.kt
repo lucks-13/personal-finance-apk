@@ -148,8 +148,15 @@ object UiShell {
         )
         AlertDialog.Builder(activity)
             .setTitle("Add to ${currentSection.name.lowercase().replaceFirstChar { it.uppercase() }}")
-            .setItems(options) { _
-                when
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        if (activity is NotesActivity) onQuickCreateNote(false)
+                        else activity.startActivity(
+                            Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECK", false)
+                        )
+                    }
+                }
             }
     }
 }
