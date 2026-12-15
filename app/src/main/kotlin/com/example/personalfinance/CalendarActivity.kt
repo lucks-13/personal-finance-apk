@@ -173,6 +173,14 @@ class CalendarActivity : AppCompatActivity() {
         var titleInput = EditText(this).apply {
             hint = "Event or reminder title (e.g: Rent Due)"
         }
-        
+        dialogLayout.addView(titleInput)
+
+        val tagInput = EditText(this).apply {
+            hint = "Tag (e.g: Bill, Savings, Note)"
+            setText("Finance")
+        }
+        dialogLayout.addView(tagInput)
+
+        val notesInput = EditText()
     }
 }
