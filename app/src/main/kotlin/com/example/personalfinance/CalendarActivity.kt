@@ -15,23 +15,21 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import.android.widget.Toast
-import androidx.app.AppCompatActivity
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
 import java.util.Calendar
 
 class CalendarActivity : AppCompatActivity() {
 
-    private var allEvents: MutableList<CalenderEventItem> = MutableListOf()
-    private var selectedDayStartMillis: Long = CalenderStorage.dayStartMillis(System.currentTimeMillis())
+    private var allEvents: MutableList<CalendarEventItem> = mutableListOf()
+    private var selectedDayStartMillis: Long = CalendarStorage.dayStartMillis(System.currentTimeMillis())
     private lateinit var agendaContainer: LinearLayout
     private lateinit var selectedDateLabel: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        allEvents = CalenderStorage.loadEvents(this)
-
-        val root = CalendarStorage.loadEvents(this)
+        allEvents = CalendarStorage.loadEvents(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -56,7 +54,7 @@ class CalendarActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
             setPadding(20, 0, 0, 0)
-            layoutParams = LinearLayout.layoutParams(0, LinearLayout.layoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
         val addBtn = Button(this).apply {
@@ -80,7 +78,7 @@ class CalendarActivity : AppCompatActivity() {
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#1A73E8"))
-            layoutParams = LinearLayout.layoutParams(0, LinearLayout.layoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
         val pickDateBtn = Button(this).apply {
@@ -110,7 +108,7 @@ class CalendarActivity : AppCompatActivity() {
             }
             val dayBtn = Button(this).apply {
                 text = shortDay
-                layoutParams = LinearLayout.layoutParams(
+                layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
@@ -128,7 +126,7 @@ class CalendarActivity : AppCompatActivity() {
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.layoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
@@ -149,7 +147,7 @@ class CalendarActivity : AppCompatActivity() {
         val cal = Calendar.getInstance().apply { timeInMillis = selectedDayStartMillis }
         DatePickerDialog(
             this,
-            { _, year, month, dayOfMonth -> 
+            { _, year, month, dayOfMonth ->
                 val chosen = Calendar.getInstance().apply {
                     set(Calendar.YEAR, year)
                     set(Calendar.MONTH, month)
@@ -163,20 +161,20 @@ class CalendarActivity : AppCompatActivity() {
             cal.get(Calendar.DAY_OF_MONTH)
         ).show()
     }
-    
+
     private fun openCreateEventDialog() {
         val dialogLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
 
-        var titleInput = EditText(this).apply {
-            hint = "Event or reminder title (e.g: Rent Due)"
+        val titleInput = EditText(this).apply {
+            hint = "Event or reminder title (e.g., Rent Due)"
         }
         dialogLayout.addView(titleInput)
 
         val tagInput = EditText(this).apply {
-            hint = "Tag (e.g: Bill, Savings, Note)"
+            hint = "Tag (e.g., Bill, Savings, Note)"
             setText("Finance")
         }
         dialogLayout.addView(tagInput)
@@ -232,7 +230,7 @@ class CalendarActivity : AppCompatActivity() {
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
                 if (cleanTitle.isEmpty()) {
-                    Toast.makeText(this, "Enter an event title", Toast.LENGTH_SHORT)
+                    Toast.makeText(this, "Enter an event title", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
 
@@ -262,7 +260,7 @@ class CalendarActivity : AppCompatActivity() {
         val dayEvents = allEvents
             .filter { it.startAtMillis in selectedDayStartMillis until dayEndMillis }
             .sortedBy { it.startAtMillis }
-        
+
         if (dayEvents.isEmpty()) {
             val emptyMsg = TextView(this).apply {
                 text = "No events scheduled for this day. Tap '+ Event' to add one."
@@ -282,7 +280,7 @@ class CalendarActivity : AppCompatActivity() {
                 background = roundedBg("#FFFFFF", "#DADCE0", 20f)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
-                    LinearLayout.LinearParams.WRAP_CONTENT
+                    LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
                     bottomMargin = 16
                 }
@@ -291,7 +289,7 @@ class CalendarActivity : AppCompatActivity() {
             val headerLine = TextView(this).apply {
                 val alarmBadge = if (event.alarmEnabled) "Alarm ON" else "No Alarm"
                 val tagPart = if (event.amountTag.isNotBlank()) " • ${event.amountTag}" else ""
-                text = "${CalendarStorage.formatTimeLabel(event.startAtMillis)} $alarmBadge$tagPart"
+                text = "${CalendarStorage.formatTimeLabel(event.startAtMillis)}  $alarmBadge$tagPart"
                 textSize = 12f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#1A73E8"))
@@ -305,42 +303,57 @@ class CalendarActivity : AppCompatActivity() {
                 setTextColor(Color.parseColor("#202124"))
                 setPadding(0, 6, 0, 4)
             }
-            card.addView(notesView)
-        }
+            card.addView(eventTitle)
 
-        val actionRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-
-        val toggleAlarmBtn = Button(this).apply {
-            text = if (event.alarmEnabled) "Alarm Off" else "Alarm On"
-            setOnClickListener {
-                event.alarmEnabled = !event.alarmEnabled
-                CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
-                CalendarAlarmScheduler.scheduleEventAlarm(this@CalendarActivity, event)
-                refreshAgenda()
+            if (event.notes.isNotBlank()) {
+                val notesView = TextView(this).apply {
+                    text = event.notes
+                    textSize = 14f
+                    setTextColor(Color.parseColor("#3C4043"))
+                    setPadding(0, 0, 0, 10)
+                }
+                card.addView(notesView)
             }
-        }
 
-        val deleteBtn = Button(this).apply {
-            text = "Delete"
-            setOnClickListener {
-                CalendarAlarmScheduler.cancelEventAlarm(this@CalendarActivity, event.id)
-                allEvents.removeAll { it.id == event.id }
-                CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
-                refreshAgenda()
+            val actionRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
             }
+
+            val toggleAlarmBtn = Button(this).apply {
+                text = if (event.alarmEnabled) "Alarm Off" else "Alarm On"
+                setOnClickListener {
+                    event.alarmEnabled = !event.alarmEnabled
+                    CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
+                    CalendarAlarmScheduler.scheduleEventAlarm(this@CalendarActivity, event)
+                    refreshAgenda()
+                }
+            }
+
+            val deleteBtn = Button(this).apply {
+                text = "Delete"
+                setOnClickListener {
+                    CalendarAlarmScheduler.cancelEventAlarm(this@CalendarActivity, event.id)
+                    allEvents.removeAll { it.id == event.id }
+                    CalendarStorage.saveEvents(this@CalendarActivity, allEvents)
+                    refreshAgenda()
+                }
+            }
+
+            actionRow.addView(toggleAlarmBtn)
+            actionRow.addView(deleteBtn)
+            card.addView(actionRow)
+
+            agendaContainer.addView(card)
         }
-
-        actionRow.addView(toggleAlarmBtn)
-        actionRow.addView(deleteBtn)
-        card.addView(actionRow)
-
-        agendaContainer.addView(card)
     }
-}
 
-private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
-    
+    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx
+            setColor(Color.parseColor(fillHex))
+            setStroke(2, Color.parseColor(strokeHex))
+        }
+    }
 }

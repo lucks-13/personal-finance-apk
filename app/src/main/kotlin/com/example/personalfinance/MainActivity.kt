@@ -56,6 +56,13 @@ class MainActivity : AppCompatActivity() {
             addView(stopAlarmButton)
         }
 
+        val openCalenderButton = Button(this).apply {
+            text = "Open Calendar"
+            setOnClickListener {
+                startActivity
+            }
+        }
+
         setContentView(layout)
     }
 
