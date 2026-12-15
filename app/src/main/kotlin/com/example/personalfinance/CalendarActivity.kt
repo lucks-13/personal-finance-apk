@@ -302,8 +302,19 @@ class CalendarActivity : AppCompatActivity() {
                 text = event.title
                 textSize = 17f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor())
+                setTextColor(Color.parseColor("#202124"))
+                setPadding(0, 6, 0, 4)
             }
+            card.addView(notesView)
+        }
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+
+        val toggleAlarmBtn = Button(this).apply {
+            text = if (event.alarmEnabled) "Alarm Off" else "Alarm On"
         }
     }
 }
