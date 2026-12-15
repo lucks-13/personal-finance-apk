@@ -191,7 +191,13 @@ class CalendarActivity : AppCompatActivity() {
             timeInMillis = selectedDayStartMillis
             val now = Calendar.getInstance()
             set(Calendar.HOUR_OF_DAY, now.get(Calendar.HOUR_OF_DAY))
-            set(C)
+            set(Calendar.MINUTE, now.get(Calendar.MINUTE))
+            add(Calendar.MINUTE, 5)
+        }
+        var chosenMillis = defaultCal.timeInMillis
+
+        val timeBtn = Button(this).apply {
+            text = "Time: ${CalendarStorage.formatTimeLabe}"
         }
     }
 }
