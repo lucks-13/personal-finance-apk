@@ -248,7 +248,13 @@ class CalendarActivity : AppCompatActivity() {
                 CalendarAlarmScheduler.scheduleEventAlarm(this, item)
                 selectedDayStartMillis = CalendarStorage.dayStartMillis(item.startAtMillis)
                 refreshAgenda()
-                Toast.makeText(this, "")
+                Toast.makeText(this, "Event saved", Toast.LENGTH_SHORT).show()
             }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun refreshAgenda() {
+        selectedDateLabel.text = CalendarStorage.form
     }
 }
