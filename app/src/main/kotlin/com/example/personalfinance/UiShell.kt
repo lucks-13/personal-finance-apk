@@ -173,5 +173,8 @@ object UiShell {
             .show()
     }
 
-    pr
+    private fun navigateTo(Activity: Activity, target: Class<out Activity>, alreadyHere: Boolean) {
+        if (alreadyHere) return
+        val intent == Intent(activity, tar)
+    }
 }
