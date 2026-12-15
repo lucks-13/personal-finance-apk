@@ -163,9 +163,15 @@ object UiShell {
                         )
                     }
                     2 -> {
-                        
+                        if (activity is CalendarActivity) onQuickCreateEvent()
+                        else activity.startActivity(
+                            Intent(activity, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true)
+                        )
                     }
                 }
             }
+            .show()
     }
+
+    pr
 }
