@@ -134,7 +134,17 @@ class CalendarActivity : AppCompatActivity() {
             )
         }
 
-        agendaContainer = LinearLayout()
+        agendaContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        scrollView.addView(agendaContainer)
+        root.addView(scrollView)
+
+        setContentView(root)
+        refreshAgenda()
     }
+
+    private fun showDatePicker()
     
 }
