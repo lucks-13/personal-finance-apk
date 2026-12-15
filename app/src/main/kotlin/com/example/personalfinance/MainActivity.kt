@@ -59,7 +59,7 @@ class MainActivity : AppCompatActivity() {
         val openCalenderButton = Button(this).apply {
             text = "Open Calendar"
             setOnClickListener {
-                startActivity
+                startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
             }
         }
 
