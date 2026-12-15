@@ -142,7 +142,14 @@ object UiShell {
         onQuickCreateEvent: () -> Unit
     ) {
         val options = arrayOf(
-            "New Keep "
+            "New Keep Note",
+            "New Checklist Note",
+            "New Calendar Event / Alarm"
         )
+        AlertDialog.Builder(activity)
+            .setTitle("Add to ${currentSection.name.lowercase().replaceFirstChar { it.uppercase() }}")
+            .setItems(options) { _
+                when
+            }
     }
 }
