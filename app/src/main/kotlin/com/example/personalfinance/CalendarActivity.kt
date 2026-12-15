@@ -289,7 +289,9 @@ class CalendarActivity : AppCompatActivity() {
             }
 
             val headerLine = TextView(this).apply {
-                val alarmBad
+                val alarmBadge = if (event.alarmEnabled) "Alarm ON" else "No Alarm"
+                val tagPart = if (event.amountTag.isNotBlank()) " • ${event.amountTag}" else ""
+                text = "${CalendarStorage}"
             }
         }
     }
