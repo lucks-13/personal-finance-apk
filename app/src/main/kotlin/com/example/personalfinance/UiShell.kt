@@ -127,6 +127,22 @@ object UiShell {
             }
         }
 
-        bar.add
+        bar.addView(switcherBtn)
+        bar.addView(addBtn)
+        bar.addView(notesBtn)
+        bar.addView(calBtn)
+
+        return bar
+    }
+
+    private fun showAddChooser(
+        activity: Activity,
+        currentSection: AppSection,
+        onQuickCreateNote: (Boolean) -> Unit,
+        onQuickCreateEvent: () -> Unit
+    ) {
+        val options = arrayOf(
+            "New Keep "
+        )
     }
 }
