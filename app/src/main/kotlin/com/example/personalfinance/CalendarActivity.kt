@@ -76,7 +76,12 @@ class CalendarActivity : AppCompatActivity() {
             background = roundedBg("#FFFFFF", "#DADCE0", 20f)
         }
 
-        
+        selectedDateLabel = TextView(this).apply {
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#1A73E8"))
+            layoutParams = 
+        }
     }
     
 }
