@@ -219,6 +219,16 @@ class MainActivity : AppCompatActivity() {
 
         private fun emptyCard(message: String): TextView {
             return TextView(this).apply {
-                
+                text = message
+                textSize = 13f
+                setTextColor(Color.parseColor("#5F6368"))
+                setPadding(20, 18, 20, 18)
+                background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+            }
+        }
+
+        private fun requestNotificationPermissionIfNeeded() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                val granted = ContextCompat.checkSel
             }
         }
