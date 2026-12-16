@@ -87,7 +87,15 @@ class FinanceActivity : AppCompatActivity() {
             )
         }
         listContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.
+            orientation = LinearLayout.VERTICAL
         }
+        scrollView.addView(listContainer)
+        contentWarp.addView(scrollView)
+        root.addView(contentWarp)
+
+        val bottomBar = UiShell.buildBottomNavBar(
+            activity = this,
+            currentSection = AppSection.FINANCE
+        )
     }
 }
