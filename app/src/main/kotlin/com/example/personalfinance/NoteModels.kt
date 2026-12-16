@@ -32,8 +32,10 @@ data class NoteItem(
     var content: String = "",
     val checklist: MutableList<ChecklistEntry> = mutableListOf(),
     var colorHex: String = "#FFFFFF",
-    var backgroundN
+    var backgroundName: String = "None",
     var pinned: Boolean = false,
+    var archived: Boolean = false,
+    var reminderAtMillis: Long? = null,
     var updatedAt: Long = System.currentTimeMillis()
 )
 
