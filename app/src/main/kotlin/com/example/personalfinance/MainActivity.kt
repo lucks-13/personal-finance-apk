@@ -236,8 +236,13 @@ class MainActivity : AppCompatActivity() {
                 if (!granted) {
                     ActivityCompat.requestPremissions(
                         this,
-                        arrayOf()
+                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                        1001
                     )
                 }
             }
+        }
+
+        private fun scheduleTestAlarm(delayMillis: Long) {
+            val AlarmManager = getSystemService(Context.ALARM_SERVICE)
         }
