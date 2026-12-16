@@ -11,7 +11,13 @@ import java.util.UUID
 enum class NoteSortMode(val label: String) {
     CUSTOM("Custom"),
     DATE_CREATED("Date created")
-    DATE_
+    DATE_MODIFIED("Date modified")
+}
+
+enum class TextStyleMode(val label: String) {
+    H1("H1")
+    H2("H2")
+    BODY("Aa")
 }
 
 data class ChecklistEntry(
@@ -26,6 +32,7 @@ data class NoteItem(
     var content: String = "",
     val checklist: MutableList<ChecklistEntry> = mutableListOf(),
     var colorHex: String = "#FFFFFF",
+    var backgroundN
     var pinned: Boolean = false,
     var updatedAt: Long = System.currentTimeMillis()
 )
