@@ -131,13 +131,21 @@ class NotesActivity : AppCompatActivity() {
             },
             onQuickCreateEvent = {
                 startActivity(
-                    
+                    android.content.Intent(this, CalendarActivity::class.java)
+                        .putExtra("OPEN_NEW_EVENT", true)
                 )
             }
         )
+        root.addView(bottomBar)
 
         setContentView(root)
         renderNotes()
+
+        if (intent?.hasExtra("OPEN_NEW_CHECKLIST") == true) {
+            val asList = intent.getBooleanExtra("OPEN_NEW_CHECKLIST", false)
+            intent.removeExtra("OPEN_NEW_CHECKLIST")
+            openNoteEditor(null, startAsChecklist = asList)
+        }
     }
 
     private fun renderNotes() {
