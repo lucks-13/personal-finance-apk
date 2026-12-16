@@ -135,6 +135,8 @@ class MainActivity : AppCompatActivity() {
         alarmCard.addView(btnRow)
         dashboardContent.addView(alarmCard)
 
+        dashboardContent.addView(UiShell.sectionLabel(this, ""))
+
         dashboardContent.addView(UiShell.sectionLabel(this, "UPCOMING FROM CALENDAR"))
         val now = System.currentTimeMillis()
         val upcomingEvents = CalendarStorage.loadEvents(this)
