@@ -43,7 +43,10 @@ data class NoteItem(
     var isItalic: Boolean = false,
     var isUnderlined: Boolean = false,
     var imageUri: String = "",
-    var audioUri: String = ""
+    var audioUri: String = "",
+    var drawingSummary: String = "",
+    var customOrder: Int = 0,
+    var createdAt
     var updatedAt: Long = System.currentTimeMillis()
 )
 
