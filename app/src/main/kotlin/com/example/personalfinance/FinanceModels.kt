@@ -62,6 +62,17 @@ object FinanceStorage {
         }
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(KEY_ENTRIES, arr)
+            .putString(KEY_ENTRIES, arr.toString())
+            .apply()
+    }
+
+    fun formatDate(millis: Long): String {
+        return SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(millis))
+    }
+
+    private fun seedSampleEntries(context: Context): MutableList<FinanceEntry> {
+        val starter = mutableListOf(
+            title = "Monthly Allow",
+        )
     }
 }
