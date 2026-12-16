@@ -201,7 +201,20 @@ class FinanceActivity : AppCompatActivity() {
         val titleInput = EditText(this).apply { hint = "What was this for? (e.g: Lunch, Rent)" }
         val amountInput = EditText(this).apply {
             hint = "Amount (e.g: 250)"
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
+        val categoryInput = EditText(this).apply {
+            hint = "Category (Food, Bills, Travel, Salary...)"
+            setText("General")
+        }
+        val noteInput = EditText(this).apply { hint = "Why / extra details (optional)" }
+        val incomeCheck = CheckBox(this).apply {
+            text = "This is Income (unchecked = Expense)"
+            isChecked = false
+        }
+
+        layout.addView(titleInput)
+        layout.addView(amountInput)
+        
     }
 }
