@@ -123,6 +123,19 @@ class NotesActivity : AppCompatActivity() {
         scrollView.addView(notesContainer)
         root.addView(scrollView)
 
+        val bottomBar = UiShell.buildBottomNavBar(
+            activity = this,
+            currentSection = AppSection.NOTES,
+            onQuickCreateNote = { isChecklist ->
+                openNoteEditor(null, startAsChecklist = isChecklist)
+            },
+            onQuickCreateEvent = {
+                startActivity(
+                    
+                )
+            }
+        )
+
         setContentView(root)
         renderNotes()
     }
