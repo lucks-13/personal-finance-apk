@@ -174,8 +174,10 @@ class FinanceActivity : AppCompatActivity() {
                 val notePart = if (entry.note.isNotBlank()) " • ${entry.note}" else ""
                 text = "${entry.category} • ${FinanceStorage.formatDate(entry.createdAt)}$notePart"
                 textSize = 12f
-                setTextColor(C)
+                setTextColor(Color.parseColor("#5F6368"))
+                setPadding(0, 6, 0, 8)
             }
+            card.addView(delete)
         }
     }
 }
