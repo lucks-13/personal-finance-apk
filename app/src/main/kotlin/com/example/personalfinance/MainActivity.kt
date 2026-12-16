@@ -229,6 +229,15 @@ class MainActivity : AppCompatActivity() {
 
         private fun requestNotificationPermissionIfNeeded() {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSel
+                val granted = ContextCompat.checkSelfPermission(
+                    this,
+                    Manifest.permission.POST_NOTIFICATIONS
+                ) == PackageManager.PERMISSION_GRANTED
+                if (!granted) {
+                    ActivityCompat.requestPremissions(
+                        this,
+                        arrayOf()
+                    )
+                }
             }
         }
