@@ -32,6 +32,18 @@ class FinanceActivity : AppCompatActivity() {
             setBackgroundColor(Color.parseColor("#F5F6F8"))
         }
 
-        val contentWarp = LinearLayout(this).a
+        val contentWarp = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.layoutParams(
+                LinearLayout.layoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+            setPadding(28, 28, 28, 16)
+        }
+
+        val topBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
     }
 }
