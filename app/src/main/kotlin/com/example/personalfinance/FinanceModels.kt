@@ -14,5 +14,11 @@ data class FinanceEntry(
     var amount: Double = 0.0,
     var isIncome: Boolean = false,
     var category: String = "General",
-    
+    var note: String = "",
+    var createdAt: Long = System.currentTimeMillis()
 )
+
+object FinanceStorage {
+    private const val PREFS_NAME = "personal_finance_prefs"
+    private const val KEY_E
+}
