@@ -22,7 +22,8 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val eventTitle = intent.getStringExtra("EVENT_TITLE")?.takeIf { it.isNotBlank() }
             ?: "PersonalFinance Alarm"
-        val eventNotes = intent
+        val eventNotes = intent.getStringExtra("EVENT_NOTES")?.trim().orEmpty()
+        val eventTag = intent.getStringExtra("")
 
         ensureChannel(context)
         startRingtone(context)
