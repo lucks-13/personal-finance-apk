@@ -54,6 +54,17 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val addBtn = Button()
+        val addBtn = Button(this).apply {
+            text = "+ Entry"
+            setOnClickListener { openAddEntryDialog() }
+        }
+        topBar.addView(titleView)
+        topBar.addView(addBtn)
+        contentWarp.addView(topBar)
+
+        val summaryCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 18, 22, 18)
+        }
     }
 }
