@@ -20,4 +20,11 @@ import java.util.Locale
 class FinanceActivity : AppCompatActivity() {
 
     private var entries: MutableList<FinanceEntry> = mutableListOf()
+    private lateinit var summaryText: TextView
+    private lateinit var listContainer: LinearLayout
+
+    override fun OnCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        entries = Fin
+    }
 }
