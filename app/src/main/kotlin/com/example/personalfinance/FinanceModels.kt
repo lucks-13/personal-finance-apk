@@ -41,9 +41,9 @@ object FinanceStorage {
                 )
             )
         }
-        return result.sortedBy { it.createdAt }.toMutableList()
+        return result.sortedByDescending { it.createdAt }.toMutableList()
     }
-    
+
     fun saveEntries(context: Context, entries: List<FinanceEntry>) {
         val sorted = entries.sortedByDescending { it.createdAt }
         val arr = JSONArray()
@@ -72,17 +72,22 @@ object FinanceStorage {
 
     private fun seedSampleEntries(context: Context): MutableList<FinanceEntry> {
         val starter = mutableListOf(
-            title = "Monthly Allowance / Salary",
-            amount = 25000.0,
-            isIncome = true,
-            category = "Income",
-            note = "Main monthly budget"
-        ),
-        FinanceEntry(
-            title = "Groceries & Essentials",
-            amount = 1450.0,
-            isIncome = false,
-            category = ""
+            FinanceEntry(
+                title = "Monthly Allowance / Salary",
+                amount = 25000.0,
+                isIncome = true,
+                category = "Income",
+                note = "Main monthly budget"
+            ),
+            FinanceEntry(
+                title = "Groceries & Essentials",
+                amount = 1450.0,
+                isIncome = false,
+                category = "Food",
+                note = "Weekly supermarket run"
+            )
         )
+        saveEntries(context, starter)
+        return starter
     }
 }
