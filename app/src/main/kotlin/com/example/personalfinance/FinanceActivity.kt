@@ -143,7 +143,18 @@ class FinanceActivity : AppCompatActivity() {
         for (entry in entries) {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding()
+                setPadding(20, 16, 20, 16)
+                background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 12 }
+            }
+
+            val topLine = LinearLayout(this).apply {
+                text = entry.title
+                textSize = 16f
+                setTypeface
             }
         }
     }
