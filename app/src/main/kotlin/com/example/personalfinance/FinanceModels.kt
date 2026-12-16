@@ -72,7 +72,17 @@ object FinanceStorage {
 
     private fun seedSampleEntries(context: Context): MutableList<FinanceEntry> {
         val starter = mutableListOf(
-            title = "Monthly Allow",
+            title = "Monthly Allowance / Salary",
+            amount = 25000.0,
+            isIncome = true,
+            category = "Income",
+            note = "Main monthly budget"
+        ),
+        FinanceEntry(
+            title = "Groceries & Essentials",
+            amount = 1450.0,
+            isIncome = false,
+            category = ""
         )
     }
 }
