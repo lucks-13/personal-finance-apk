@@ -44,5 +44,7 @@ object FinanceStorage {
         return result.sortedBy { it.createdAt }.toMutableList()
     }
     
-    fun saveEntries(context: Context, entries: List<FinanceEntry>)
+    fun saveEntries(context: Context, entries: List<FinanceEntry>) {
+        
+    }
 }
