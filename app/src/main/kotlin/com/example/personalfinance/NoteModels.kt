@@ -42,7 +42,8 @@ data class NoteItem(
     var isBold: Boolean = false,
     var isItalic: Boolean = false,
     var isUnderlined: Boolean = false,
-    var 
+    var imageUri: String = "",
+    var audioUri: String = ""
     var updatedAt: Long = System.currentTimeMillis()
 )
 
