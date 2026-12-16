@@ -136,7 +136,10 @@ class MainActivity : AppCompatActivity() {
         dashboardContent.addView(alarmCard)
 
         dashboardContent.addView(UiShell.sectionLabel(this, "FINANCE OVERVIEW"))
-        val fin
+        val finEntries = FinanceStorage.loadEntries(this)
+        val income = finEntries.filter { it.isIncome }.sumOf { it.amount }
+        val expense = finEntries.filter { !it.isIncome }.sumOf { it.amount }
+        val financeCard = 
 
         dashboardContent.addView(UiShell.sectionLabel(this, "UPCOMING FROM CALENDAR"))
         val now = System.currentTimeMillis()
