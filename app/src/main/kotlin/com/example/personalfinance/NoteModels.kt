@@ -175,15 +175,16 @@ object NoteStorage {
                     imageUri = obj.optString("imageUri", ""),
                     audioUri = obj.optString("audioUri", ""),
                     drawingSummary = obj.optString("drawingSummary", ""),
-                    customOrder = 
+                    customOrder = obj.optInt("customOrder", i),
+                    createdAt = obj.optLong("createdAt", objLong("updatedAt", System.currentTimeMillis())),
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
         }
-        return sortNotes(result)
+        return sortNotes(result, loadSortMode(context))
     }
 
-    fun saveNotes(context: Context, notes: List<NoteItem>) {
+    fun saveNotes(context: Context, notes: List<NoteItem>, mode: NoteSortMode = NoteSort) {
         val sorted = sortNotes(notes)
         val arr = JSONArray()
         for (note in sorted) {
