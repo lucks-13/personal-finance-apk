@@ -142,7 +142,7 @@ class MainActivity : AppCompatActivity() {
             .take(3)
 
         if (upcomingEvents.isEmpty()) {
-            dashboardContent.addView(emptyCard("No upcoming events scheduled. Tap +  at bottom center to add one."))
+            dashboardContent.addView(emptyCard("No upcoming events scheduled. Tap + at bottom center to add one."))
         } else {
             for (ev in upcomingEvents) {
                 val card = LinearLayout(this).apply {
@@ -186,92 +186,95 @@ class MainActivity : AppCompatActivity() {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     setPadding(20, 16, 20, 16)
-                    background = UiShell.cardDrawable(note.colorHex, "DADCE0", 18f)
+                    background = UiShell.cardDrawable(note.colorHex, "#DADCE0", 18f)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { bottomMargin = 12 }
                     setOnClickListener {
-                        setOnClickListener {
-                            startActivity(Intent(this@MainActivity, NotesActivity::class.java))
-                        }
+                        startActivity(Intent(this@MainActivity, NotesActivity::class.java))
                     }
-                    val nTitle = TextView(this).apply {
-                        val pinPrefix = if (note.pinned) "📌 " else ""
-                        text = "$pinPrefix${note.title.ifBlank { "(Untitled)" }}"
-                        textSize = 15f
-                        setTypeface(null, Typeface.BOLD)
-                        setTextColor(Color.parseColor("#202124"))
-                    }
-                    val nBody = TextView(this).apply {
-                        text = if (note.content.isNotBlank()) note.content
-                        else "${note.Checklist.count { it.checked }}/${note.checklist.size} checklist items done"
-                        textSize = 13f
-                        setTextColor(Color.parseColor("#3C4043"))
-                        setPadding(0, 4, 0, 0)
-                    }
-                    card.addView(nTitle)
-                    card.addView(nBody)
-                    dashboardContent.addView(card)
                 }
+                val nTitle = TextView(this).apply {
+                    val pinPrefix = if (note.pinned) "📌 " else ""
+                    text = "$pinPrefix${note.title.ifBlank { "(Untitled)" }}"
+                    textSize = 15f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(Color.parseColor("#202124"))
+                }
+                val nBody = TextView(this).apply {
+                    text = if (note.content.isNotBlank()) note.content
+                    else "${note.checklist.count { it.checked }}/${note.checklist.size} checklist items done"
+                    textSize = 13f
+                    setTextColor(Color.parseColor("#3C4043"))
+                    setPadding(0, 4, 0, 0)
+                }
+                card.addView(nTitle)
+                card.addView(nBody)
+                dashboardContent.addView(card)
             }
         }
+    }
 
-        private fun emptyCard(message: String): TextView {
-            return TextView(this).apply {
-                text = message
-                textSize = 13f
-                setTextColor(Color.parseColor("#5F6368"))
-                setPadding(20, 18, 20, 18)
-                background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
-            }
+    private fun emptyCard(message: String): TextView {
+        return TextView(this).apply {
+            text = message
+            textSize = 13f
+            setTextColor(Color.parseColor("#5F6368"))
+            setPadding(20, 18, 20, 18)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
         }
+    }
 
-        private fun requestNotificationPermissionIfNeeded() {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                val granted = ContextCompat.checkSelfPermission(
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(
                     this,
-                    Manifest.permission.POST_NOTIFICATIONS
-                ) == PackageManager.PERMISSION_GRANTED
-                if (!granted) {
-                    ActivityCompat.requestPremissions(
-                        this,
-                        arrayOf(Manifest.permission.POST_NOTIFICATIONS),
-                        1001
-                    )
-                }
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
             }
         }
+    }
 
-        private fun scheduleTestAlarm(delayMillis: Long) {
-            val AlarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+    private fun scheduleTestAlarm(delayMillis: Long) {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !AlarmManager.canScheduleExactAlarms()) {
-                Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
-                val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
-                    data = Uri.parse("package:$packageName")
-                }
-                startActivity(intent)
-                return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.parse("package:$packageName")
             }
-
-            val triggerAtMillis = System.currentTimeMillis() + delayMillis
-
-            val receiverIntent = Intent(this, AlarmReceiver::class.java)
-            val alarmPendingIntent = PendingIntent.getBroadcast(
-                this,
-                2001,
-                receiverIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            val showIntent = Intent(this, MainActivity::class.java)
-            val showPendingIntent = PendingIntent.getActivity(
-                this,
-                2002,
-                showIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-
-            val alarmClock
+            startActivity(intent)
+            return
         }
+
+        val triggerAtMillis = System.currentTimeMillis() + delayMillis
+
+        val receiverIntent = Intent(this, AlarmReceiver::class.java)
+        val alarmPendingIntent = PendingIntent.getBroadcast(
+            this,
+            2001,
+            receiverIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val showIntent = Intent(this, MainActivity::class.java)
+        val showPendingIntent = PendingIntent.getActivity(
+            this,
+            2002,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
+        alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
+
+        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
+    }
+}
