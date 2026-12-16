@@ -215,6 +215,17 @@ class FinanceActivity : AppCompatActivity() {
 
         layout.addView(titleInput)
         layout.addView(amountInput)
-        
+        layout.addView(categoryInput)
+        layout.addView(noteInput)
+        layout.addView(incomeCheck)
+
+        AlertDialog.Builder(this)
+            .setTitle("New Finance Entry")
+            .setView(layout)
+            .setPositiveButton("Save") { _, _ ->
+                val cleanTitle = titleInput.text.toString().trim()
+                val amountVal = amountInput.text.toString().trim().toDoubleOrNull()
+                if (cleanTitle.isEmpty() )
+            }
     }
 }
