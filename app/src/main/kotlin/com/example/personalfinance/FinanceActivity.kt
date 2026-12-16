@@ -131,7 +131,19 @@ class FinanceActivity : AppCompatActivity() {
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
             val empty = TextView(this).apply {
-                text = ""
+                text = "No transactions yet. Tap '+ Entry' or '+' below to log income or expense."
+                textSize = 14f
+                setTextColor(Color.parseColor("#5F6368"))
+                setPadding(0, 32, 0, 0)
+            }
+            listContainer.addView(empty)
+            return
+        }
+
+        for (entry in entries) {
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                setPadding()
             }
         }
     }
