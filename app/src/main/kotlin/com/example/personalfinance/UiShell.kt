@@ -15,6 +15,7 @@ import android.widget.TextView
 
 enum class AppSection {
     DASHBOARD,
+    FINANCE,
     NOTES,
     CALENDAR
 }
@@ -26,6 +27,7 @@ object UiShell {
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
         onQuickCreateEvent: () -> Unit
+        onQuickCreateFinance: () -> Unit = {}
     ): View {
         val bar = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -42,6 +44,7 @@ object UiShell {
         val switcherBtn = Button(activity).apply {
             text = when (currentSection) {
                 AppSection.DASHBOARD -> "Home"
+                AppSection.Finance -> "Finance"
                 AppSection.NOTES -> "Notes"
                 AppSection.CALENDAR -> "Calendar"
             }
@@ -57,8 +60,9 @@ object UiShell {
             setOnClickListener { view ->
                 val popup = PopupMenu(activity, view)
                 popup.menu.add(0, 1, 0, "Dashboard (Home)")
-                popup.menu.add(0, 2, 1, "Keep Notes")
-                popup.menu.add(0, 3, 2, "Calendar & Alarms")
+                popup.menu.add(0, 2, 1, "")
+                popup.menu.add(0, 3, 2, "Keep Notes")
+                popup.menu.add(0, 4, 3, "Calendar & Alarms")
                 popup.setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
