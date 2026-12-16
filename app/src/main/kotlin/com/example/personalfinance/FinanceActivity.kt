@@ -11,4 +11,13 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import 
+import android.widget.ScrollView
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import java.util.Locale
+
+class FinanceActivity : AppCompatActivity() {
+
+    private var entries: MutableList<FinanceEntry> = mutableListOf()
+}
