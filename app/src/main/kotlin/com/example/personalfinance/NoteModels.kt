@@ -100,7 +100,12 @@ object NoteStorage {
         "Groceries",
         "Finance",
         "Travel",
+        "Work"
     )
+
+    fun loadSort(context: Context):NoteSortMode {
+        val raw = context.getSharedPreferences()
+    }
 
     fun loadNotes(context: Context): MutableList<NoteItem> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
