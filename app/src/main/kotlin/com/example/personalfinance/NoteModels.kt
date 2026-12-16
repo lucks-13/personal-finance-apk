@@ -70,23 +70,33 @@ data class NoteItem(
             imageUri = imageUri,
             audioUri = audioUri,
             drawingSummary = drawingSummary,
-            custom
+            customOrder = customOrder + 1,
+            createdAt = now,
+            updatedAt = now
         )
     }
 }
 object NoteStorage {
     private const val PREFS_NAME = "keep_notes_prefs"
     private const val KEY_NOTES = "notes_json"
+    private const val KEY_SORT_MODE = "sort_mode"
 
     val KEEP_COLORS = listOf(
         "#FFFFFF" to "Default",
+        "#7C2D36" to "Berry",
+        "#6E3524" to "Terracotta",
+        "#7A5214" to "Amber",
+        "#29543B" to "Sage",
+        "#1E524E" to "Teal",
+        "#244866" to "Cerulean",
+        "#483366" to "Dusk",
+        "#632E52" to "Blossom",
         "#FFF475" to "Yellow",
-        "#CCFF90" to "Green",
-        "#A7FFEB" to "Teal",
-        "#CBF0F8" to "Blue",
-        "#D7AEFB" to "Purple",
-        "#FDCFE8" to "Pink",
-        "#F28B82" to "Coral"
+        "#CBF0F8" to "Sky"
+    )
+
+    val KEEP_BACKGROUNDS = listOf(
+        
     )
 
     fun loadNotes(context: Context): MutableList<NoteItem> {
