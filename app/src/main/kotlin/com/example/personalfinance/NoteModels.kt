@@ -142,7 +142,13 @@ object NoteStorage {
                 if (l.isNotEmpty()) labels.add(l)
             }
             val collaborators = mutableListOf<String>()
-            val collabArr = obj.optJSONArray("collaborators") ?: JSONArray
+            val collabArr = obj.optJSONArray("collaborators") ?: JSONArray()
+            for (j in 0 until collabArr.length()) {
+                val c = collabArr.optString(j, "").trim()
+                if (c.isNotEmpty()) collaborators.add(c)
+            }
+            val styleName = obj.optString("textStyle", TextStyleMode.BODY.name)
+            val style = TextStyleMode.entries.first
             result.add(
                 NoteItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
