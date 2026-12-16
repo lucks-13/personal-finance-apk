@@ -20,5 +20,11 @@ data class FinanceEntry(
 
 object FinanceStorage {
     private const val PREFS_NAME = "personal_finance_prefs"
-    private const val KEY_E
+    private const val KEY_ENTRIES = "finance_entries_json"
+
+    fun loadEntries(context: Context): MutableList<FinanceEntry> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val raw = prefs.getString(KEY_ENTRIES, null) ?: return seedSampleEntries(context)
+        val result = 
+    }
 }
