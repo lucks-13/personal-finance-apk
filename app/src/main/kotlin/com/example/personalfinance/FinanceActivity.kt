@@ -154,7 +154,17 @@ class FinanceActivity : AppCompatActivity() {
             val topLine = LinearLayout(this).apply {
                 text = entry.title
                 textSize = 16f
-                setTypeface
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor("#202124"))
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+
+            val amountLabel = TextView(this).apply {
+                val sign = if (entry.isIncome) "+" else "-"
+                text = String.format(Locale.getDefault(), "%s₹%.2f", sign, entry.amount)
+                textSize = 16f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(Color.parseColor(if (entry)))
             }
         }
     }
