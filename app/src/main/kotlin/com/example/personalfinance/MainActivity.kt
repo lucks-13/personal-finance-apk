@@ -139,7 +139,11 @@ class MainActivity : AppCompatActivity() {
         val finEntries = FinanceStorage.loadEntries(this)
         val income = finEntries.filter { it.isIncome }.sumOf { it.amount }
         val expense = finEntries.filter { !it.isIncome }.sumOf { it.amount }
-        val financeCard = 
+        val financeCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 16, 20, 16)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+        }
 
         dashboardContent.addView(UiShell.sectionLabel(this, "UPCOMING FROM CALENDAR"))
         val now = System.currentTimeMillis()
