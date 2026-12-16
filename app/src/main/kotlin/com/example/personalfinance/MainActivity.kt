@@ -143,7 +143,24 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 16, 20, 16)
             background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, FinanceActivity::Class.java))
+            }
         }
+        val finSummary = TextView(this).apply {
+            text = String.format(
+                java.util.Locale.getDefault(),
+                "Balance: ₹%.2f  (+₹%.0f / -₹%.0f)",
+                income - expense,
+                income,
+                expense
+            )
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#202124"))
+        }
+        financeCard.addView(finSummary)
+        dashboardContent.addView(financeCard)
 
         dashboardContent.addView(UiShell.sectionLabel(this, "UPCOMING FROM CALENDAR"))
         val now = System.currentTimeMillis()
