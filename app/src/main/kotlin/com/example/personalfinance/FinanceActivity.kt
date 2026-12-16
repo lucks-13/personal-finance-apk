@@ -177,7 +177,14 @@ class FinanceActivity : AppCompatActivity() {
                 setTextColor(Color.parseColor("#5F6368"))
                 setPadding(0, 6, 0, 8)
             }
-            card.addView(delete)
+            card.addView(meta)
+            
+            val deleteBtn = Button(this).apply {
+                text = "Delete"
+                setOnClickListener {
+                    entries.removeAll {  }
+                }
+            }
         }
     }
 }
