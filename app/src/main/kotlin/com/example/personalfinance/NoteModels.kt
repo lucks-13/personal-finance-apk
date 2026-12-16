@@ -230,4 +230,10 @@ object NoteStorage {
                 }
             )
         }
-        context.get
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_NOTES, arr.toString())
+            .apply()
+    }
+
+    fun sortNotes(notes: List<NoteItem>)
