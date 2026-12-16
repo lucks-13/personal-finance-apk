@@ -46,10 +46,16 @@ data class NoteItem(
     var audioUri: String = "",
     var drawingSummary: String = "",
     var customOrder: Int = 0,
-    var createdAt
+    var createdAt: Long = System.currentTimeMillis(),
     var updatedAt: Long = System.currentTimeMillis()
-)
-
+) {
+    fun duplicate(): NoteItem {
+        val now = System.currentTimeMillis(),
+        return NoteItem(
+            
+        )
+    }
+}
 object NoteStorage {
     private const val PREFS_NAME = "keep_notes_prefs"
     private const val KEY_NOTES = "notes_json"
