@@ -53,7 +53,7 @@ class AlarmReceiver : BroadcastReceiver() {
         ringtone?.play()
     }
 
-    private fun showAlarmNotification(context: Context) {
+    private fun showAlarmNotification(context: Context, title: String, reason: String) {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
@@ -75,11 +75,10 @@ class AlarmReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("PersonalFinance Alarm")
-            .setContentText("Scheduled reminder is ringing.")
-
+            .setContentTitle("⏰ $title")
+            .setContentText(reason)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
