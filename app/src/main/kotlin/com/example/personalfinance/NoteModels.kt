@@ -236,4 +236,11 @@ object NoteStorage {
             .apply()
     }
 
-    fun sortNotes(notes: List<NoteItem>)
+    fun sortNotes(notes: List<NoteItem>, mode: NoteSortMode = NoteSortMode.CUSTOM): MutableList<NoteItem> {
+        return when (mode) {
+            NoteSortMode.CUSTOM -> notes.sortedWith(
+                compareByDescending<NoteItem> { it.pinned }
+                    .then
+            )
+        }
+    }
