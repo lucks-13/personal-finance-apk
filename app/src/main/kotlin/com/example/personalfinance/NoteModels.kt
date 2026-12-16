@@ -167,7 +167,11 @@ object NoteStorage {
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
                     labels = labels,
-                    
+                    collaborators = collaborators,
+                    textStyle = style,
+                    isBold = obj.optBoolean("isBold", false),
+                    isItalic = obj.optBoolean("isItalic", false),
+                    isUnderlined = 
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
