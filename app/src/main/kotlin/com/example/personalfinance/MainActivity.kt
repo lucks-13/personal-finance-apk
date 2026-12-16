@@ -196,7 +196,10 @@ class MainActivity : AppCompatActivity() {
                             startActivity(Intent(this@MainActivity, NotesActivity::class.java))
                         }
                     }
-                    val nTitle 
+                    val nTitle = TextView(this).apply {
+                        val pinPrefix = if (note.pinned) "📌 " else ""
+                        text = "$"
+                    }
                 }
             }
         }
