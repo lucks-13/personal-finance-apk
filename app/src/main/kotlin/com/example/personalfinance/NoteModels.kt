@@ -39,7 +39,8 @@ data class NoteItem(
     val labels: MutableList<String> = mutableListOf(),
     val collaborators: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
-    
+    var isBold: Boolean = false,
+    var isI
     var updatedAt: Long = System.currentTimeMillis()
 )
 
