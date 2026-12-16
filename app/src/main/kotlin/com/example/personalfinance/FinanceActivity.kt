@@ -122,7 +122,17 @@ class FinanceActivity : AppCompatActivity() {
 
         summaryText.text = String.format(
             Locale.getDefault(),
-            "
+            "Balance: ₹%.2f\nIncome: +₹%.2f   |   Expense: -₹%.2f",
+            balance,
+            totalIncome,
+            totalExpense
         )
+
+        listContainer.removeAllViews()
+        if (entries.isEmpty()) {
+            val empty = TextView(this).apply {
+                text = ""
+            }
+        }
     }
 }
