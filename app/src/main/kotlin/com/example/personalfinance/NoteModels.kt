@@ -218,6 +218,16 @@ object NoteStorage {
                     put("labels", labelsArr)
                     put("collaborators", collabArr)
                     put("textStyle", note.textStyle.name)
-                    put("is")
+                    put("isBold", note.isBold)
+                    put("isItalic", note.isItalic)
+                    put("isUnderlined", note.isUnderlined)
+                    put("imageUri", note.imageUri)
+                    put("audioUri", note.audioUri)
+                    put("drawingSummary", note.drawingSummary)
+                    put("customOrder", note.customOrder)
+                    put("createdAt", note.createdAt)
+                    put("updatedAt", note.updatedAt)
                 }
             )
+        }
+        context.get
