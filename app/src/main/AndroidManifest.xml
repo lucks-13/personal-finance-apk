@@ -27,6 +27,10 @@
             android:name=".CalendarActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".FinanceActivity"
+            android:exported="false" />
+
         <receiver
             android:name=".AlarmReceiver"
             android:exported="false" />

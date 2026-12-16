@@ -23,7 +23,7 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var summaryText: TextView
     private lateinit var listContainer: LinearLayout
 
-    override fun OnCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         entries = FinanceStorage.loadEntries(this)
 
@@ -32,10 +32,10 @@ class FinanceActivity : AppCompatActivity() {
             setBackgroundColor(Color.parseColor("#F5F6F8"))
         }
 
-        val contentWarp = LinearLayout(this).apply {
+        val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.layoutParams(
-                LinearLayout.layoutParams.MATCH_PARENT,
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
@@ -60,7 +60,7 @@ class FinanceActivity : AppCompatActivity() {
         }
         topBar.addView(titleView)
         topBar.addView(addBtn)
-        contentWarp.addView(topBar)
+        contentWrap.addView(topBar)
 
         val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -68,7 +68,7 @@ class FinanceActivity : AppCompatActivity() {
             background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout>LayoutParams.WRAP_CONTENT
+                LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = 16 }
         }
         summaryText = TextView(this).apply {
@@ -77,9 +77,9 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#202124"))
         }
         summaryCard.addView(summaryText)
-        contentWarp.addView(summaryCard)
+        contentWrap.addView(summaryCard)
 
-        val ScrollView = ScrollView(this).apply {
+        val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -90,23 +90,25 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
         }
         scrollView.addView(listContainer)
-        contentWarp.addView(scrollView)
-        root.addView(contentWarp)
+        contentWrap.addView(scrollView)
+        root.addView(contentWrap)
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
             currentSection = AppSection.FINANCE,
             onQuickCreateNote = { isChecklist ->
-                startActivity(Intent(this, NoteActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
+                startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
             },
             onQuickCreateEvent = {
-                startActivity(Intent(this, CalenderActivity::class.java).putExtra("OPEN_NEW_EVENT", true))
+                startActivity(Intent(this, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true))
             },
-            onQuickCreateEvent = {
+            onQuickCreateFinance = {
                 openAddEntryDialog()
             }
         )
-        rootContentView(root)
+        root.addView(bottomBar)
+
+        setContentView(root)
         renderFinance()
 
         if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
@@ -152,13 +154,16 @@ class FinanceActivity : AppCompatActivity() {
             }
 
             val topLine = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val titleLabel = TextView(this).apply {
                 text = entry.title
                 textSize = 16f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#202124"))
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
-
             val amountLabel = TextView(this).apply {
                 val sign = if (entry.isIncome) "+" else "-"
                 text = String.format(Locale.getDefault(), "%s₹%.2f", sign, entry.amount)
@@ -178,7 +183,7 @@ class FinanceActivity : AppCompatActivity() {
                 setPadding(0, 6, 0, 8)
             }
             card.addView(meta)
-            
+
             val deleteBtn = Button(this).apply {
                 text = "Delete"
                 setOnClickListener {
@@ -235,9 +240,15 @@ class FinanceActivity : AppCompatActivity() {
                         title = cleanTitle,
                         amount = amountVal,
                         isIncome = incomeCheck.isChecked,
-                        
+                        category = categoryInput.text.toString().trim().ifEmpty { "General" },
+                        note = noteInput.text.toString().trim()
                     )
                 )
+                FinanceStorage.saveEntries(this, entries)
+                renderFinance()
+                Toast.makeText(this, "Finance entry saved", Toast.LENGTH_SHORT).show()
             }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 }
