@@ -95,7 +95,13 @@ object UiShell {
                 rightMargin = 6
             }
             setOnClickListener {
-                showAddChooser(activity, currentSection, onQuickCreateNote, onQuickCreateEvent)
+                showAddChooser(
+                    activity,
+                    currentSection,
+                    onQuickCreateNote,
+                    onQuickCreateEvent,
+                    onQuickCreateFinance
+                )
             }
         }
 
@@ -144,7 +150,8 @@ object UiShell {
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
-        onQuickCreateEvent: () -> Unit
+        onQuickCreateEvent: () -> Unit,
+        onQuickCreateFinance: () -> Unit
     ) {
         val options = arrayOf(
             "New Finance Entry",
@@ -157,18 +164,24 @@ object UiShell {
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> {
+                        if (activity is FinanceActivity) onQuickCreateFinance()
+                        else activity.startActivity(
+                            Intent(activity, FinanceActivity::class.java).putExtra("OPEN_NEW_FINANCE", true)
+                        )
+                    }
+                    1 -> {
                         if (activity is NotesActivity) onQuickCreateNote(false)
                         else activity.startActivity(
                             Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", false)
                         )
                     }
-                    1 -> {
+                    2 -> {
                         if (activity is NotesActivity) onQuickCreateNote(true)
                         else activity.startActivity(
                             Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", true)
                         )
                     }
-                    2 -> {
+                    3 -> {
                         if (activity is CalendarActivity) onQuickCreateEvent()
                         else activity.startActivity(
                             Intent(activity, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true)
