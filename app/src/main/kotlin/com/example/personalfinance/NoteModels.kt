@@ -190,7 +190,15 @@ object NoteStorage {
         sorted.forEachIndexed { index, note ->
             note.customOrder = index
             val checklistArr = JSONArray()
-            for
+            for (item in note.checklist) {
+                checklistArr.put(
+                    JSONObject().apply {
+                        put("id", item.id)
+                        put("text", item.text)
+                        put("", tem.c)
+                    }
+                )
+            }
         }
         for (note in sorted) {
             val checklistArr = JSONArray()
