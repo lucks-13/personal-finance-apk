@@ -76,6 +76,7 @@ data class NoteItem(
         )
     }
 }
+
 object NoteStorage {
     private const val PREFS_NAME = "keep_notes_prefs"
     private const val KEY_NOTES = "notes_json"
@@ -103,7 +104,7 @@ object NoteStorage {
         "Work"
     )
 
-    fun loadSort(context: Context):NoteSortMode {
+    fun loadSortMode(context: Context): NoteSortMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_SORT_MODE, NoteSortMode.CUSTOM.name)
         return NoteSortMode.entries.firstOrNull { it.name == raw } ?: NoteSortMode.CUSTOM
@@ -148,7 +149,12 @@ object NoteStorage {
                 if (c.isNotEmpty()) collaborators.add(c)
             }
             val styleName = obj.optString("textStyle", TextStyleMode.BODY.name)
-            val style = TextStyleMode.entries.first
+            val style = TextStyleMode.entries.firstOrNull { it.name == styleName } ?: TextStyleMode.BODY
+            val rem = if (obj.has("reminderAtMillis") && !obj.isNull("reminderAtMillis")) {
+                obj.optLong("reminderAtMillis")
+            } else {
+                null
+            }
             result.add(
                 NoteItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
