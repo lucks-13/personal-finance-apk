@@ -37,9 +37,12 @@ object FinanceStorage {
                     isIncome = obj.optBoolean("isIncome", false),
                     category = obj.optString("category", "General"),
                     note = obj.optString("note", ""),
-                    createdAt = obj.optLong("createdAt", System.curr)
+                    createdAt = obj.optLong("createdAt", System.currentTimeMillis())
                 )
             )
         }
+        return result.sortedBy { it.createdAt }.toMutableList()
     }
+    
+    fun saveEntries(context: Context, entries: List<FinanceEntry>)
 }
