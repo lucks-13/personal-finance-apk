@@ -171,7 +171,10 @@ class FinanceActivity : AppCompatActivity() {
             card.addView(topLine)
 
             val meta = TextView(this).apply {
-                val notePart = 
+                val notePart = if (entry.note.isNotBlank()) " • ${entry.note}" else ""
+                text = "${entry.category} • ${FinanceStorage.formatDate(entry.createdAt)}$notePart"
+                textSize = 12f
+                setTextColor(C)
             }
         }
     }
