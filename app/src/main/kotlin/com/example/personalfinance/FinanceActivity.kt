@@ -95,7 +95,11 @@ class FinanceActivity : AppCompatActivity() {
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
-            currentSection = AppSection.FINANCE
+            currentSection = AppSection.FINANCE,
+            onQuickCreateNote = { isChecklist ->
+                startActivity(Intent(this, NoteActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
+            },
+            onQuickCreateNote
         )
     }
 }
