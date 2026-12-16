@@ -240,7 +240,12 @@ object NoteStorage {
         return when (mode) {
             NoteSortMode.CUSTOM -> notes.sortedWith(
                 compareByDescending<NoteItem> { it.pinned }
-                    .then
+                    .thenBy { it.customOrder }
+                    .thenByDescending { it.updatedAt }
             )
-        }
+            NoteSortMode.DATE_CREATED -> notes.sortedWith(
+                compareByDescending<NoteItem> { it.pinned }
+                    .thenByDescending { it.updatedAt }
+            )
+        }.toMutableList()
     }
