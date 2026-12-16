@@ -45,7 +45,18 @@ object FinanceStorage {
     }
     
     fun saveEntries(context: Context, entries: List<FinanceEntry>) {
-        val sorted = entries.sortedByDescending {  }
-        
+        val sorted = entries.sortedByDescending { it.createdAt }
+        val arr = JSONArray()
+        for (item in sorted) {
+            arr.put(
+                JSONObject().apply {
+                    put("id", item.id)
+                    put("title", item.title)
+                    put("amount", item.amount)
+                    put("isIncome", item.isIncome)
+                    put("cat")
+                }
+            )
+        }
     }
 }
