@@ -10,13 +10,13 @@ import java.util.UUID
 
 enum class NoteSortMode(val label: String) {
     CUSTOM("Custom"),
-    DATE_CREATED("Date created")
+    DATE_CREATED("Date created"),
     DATE_MODIFIED("Date modified")
 }
 
 enum class TextStyleMode(val label: String) {
-    H1("H1")
-    H2("H2")
+    H1("H1"),
+    H2("H2"),
     BODY("Aa")
 }
 
@@ -50,7 +50,7 @@ data class NoteItem(
     var updatedAt: Long = System.currentTimeMillis()
 ) {
     fun duplicate(): NoteItem {
-        val now = System.currentTimeMillis(),
+        val now = System.currentTimeMillis()
         return NoteItem(
             id = UUID.randomUUID().toString(),
             title = if (title.isBlank()) "" else "$title (Copy)",
@@ -63,7 +63,14 @@ data class NoteItem(
             reminderAtMillis = null,
             labels = labels.toMutableList(),
             collaborators = collaborators.toMutableList(),
-            text
+            textStyle = textStyle,
+            isBold = isBold,
+            isItalic = isItalic,
+            isUnderlined = isUnderlined,
+            imageUri = imageUri,
+            audioUri = audioUri,
+            drawingSummary = drawingSummary,
+            custom
         )
     }
 }
