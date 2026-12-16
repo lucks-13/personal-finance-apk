@@ -54,9 +54,14 @@ object FinanceStorage {
                     put("title", item.title)
                     put("amount", item.amount)
                     put("isIncome", item.isIncome)
-                    put("cat")
+                    put("category", item.category)
+                    put("note", item.note)
+                    put("createdAt", item.createdAt)
                 }
             )
         }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_ENTRIES, arr)
     }
 }
