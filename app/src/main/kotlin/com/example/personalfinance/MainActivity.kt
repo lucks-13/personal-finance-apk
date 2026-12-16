@@ -144,7 +144,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(20, 16, 20, 16)
             background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
             setOnClickListener {
-                startActivity(Intent(this@MainActivity, FinanceActivity::Class.java))
+                startActivity(Intent(this@MainActivity, FinanceActivity::class.java))
             }
         }
         val finSummary = TextView(this).apply {

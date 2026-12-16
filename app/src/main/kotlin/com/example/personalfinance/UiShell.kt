@@ -26,7 +26,7 @@ object UiShell {
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
-        onQuickCreateEvent: () -> Unit
+        onQuickCreateEvent: () -> Unit,
         onQuickCreateFinance: () -> Unit = {}
     ): View {
         val bar = LinearLayout(activity).apply {
@@ -44,7 +44,7 @@ object UiShell {
         val switcherBtn = Button(activity).apply {
             text = when (currentSection) {
                 AppSection.DASHBOARD -> "Home"
-                AppSection.Finance -> "Finance"
+                AppSection.FINANCE -> "Finance"
                 AppSection.NOTES -> "Notes"
                 AppSection.CALENDAR -> "Calendar"
             }
