@@ -65,6 +65,15 @@ class FinanceActivity : AppCompatActivity() {
         val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout>LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
+        }
+        summaryText = TextView(this).apply {
+            textSize = 15f
+            setTypeface(null, )
         }
     }
 }
