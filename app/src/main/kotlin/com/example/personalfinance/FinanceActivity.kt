@@ -182,9 +182,22 @@ class FinanceActivity : AppCompatActivity() {
             val deleteBtn = Button(this).apply {
                 text = "Delete"
                 setOnClickListener {
-                    entries.removeAll {  }
+                    entries.removeAll { it.id == entry.id }
+                    FinanceStorage.saveEntries(this@FinanceActivity, entries)
+                    renderFinance()
                 }
             }
+            card.addView(deleteBtn)
+
+            listContainer.addView(card)
         }
+    }
+
+    private fun openAddEntryDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 28, 36, 16)
+        }
+        val titleInput = EditText(this)
     }
 }
