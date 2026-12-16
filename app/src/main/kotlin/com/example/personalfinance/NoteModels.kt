@@ -40,7 +40,9 @@ data class NoteItem(
     val collaborators: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
     var isBold: Boolean = false,
-    var isI
+    var isItalic: Boolean = false,
+    var isUnderlined: Boolean = false,
+    var 
     var updatedAt: Long = System.currentTimeMillis()
 )
 
