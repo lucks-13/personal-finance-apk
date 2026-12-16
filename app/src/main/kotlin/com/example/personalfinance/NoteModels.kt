@@ -212,6 +212,12 @@ object NoteStorage {
                     put("colorHex", note.colorHex)
                     put("backgroundName", note.backgroundName)
                     put("pinned", note.pinned)
-                    put("archived", note.arch)
+                    put("archived", note.archived)
+                    if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
+                    else put("reminderAtMillis", JSONObject.NULL)
+                    put("labels", labelsArr)
+                    put("collaborators", collabArr)
+                    put("textStyle", note.textStyle.name)
+                    put("is")
                 }
             )
