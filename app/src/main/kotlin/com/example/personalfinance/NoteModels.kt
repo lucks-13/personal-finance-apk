@@ -104,9 +104,12 @@ object NoteStorage {
     )
 
     fun loadSort(context: Context):NoteSortMode {
-        val raw = context.getSharedPreferences()
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_SORT_MODE, NoteSortMode.CUSTOM.name)
+        return NoteSortMode.entries.firstOrNull { it.name == raw } ?: NoteSortMode.CUSTOM
     }
 
+    fun saveSortMode(context: )
     fun loadNotes(context: Context): MutableList<NoteItem> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_NOTES, null) ?: return seedSampleNotes(context)
