@@ -254,4 +254,7 @@ object NoteStorage {
         val diff = (System.currentTimeMillis() - updatedAt).coerceAtLeast(0L)
         if (diff < 60_000L) return "Edited just now"
         val fmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
+        return "Edited ${fmt.format(Date(updatedAt))}"
     }
+
+    private fun seedSampleNotes
