@@ -207,8 +207,18 @@ class MainActivity : AppCompatActivity() {
                         text = if (note.content.isNotBlank()) note.content
                         else "${note.Checklist.count { it.checked }}/${note.checklist.size} checklist items done"
                         textSize = 13f
-                        setTextColor(Color.parse)
+                        setTextColor(Color.parseColor("#3C4043"))
+                        setPadding(0, 4, 0, 0)
                     }
+                    card.addView(nTitle)
+                    card.addView(nBody)
+                    dashboardContent.addView(card)
                 }
+            }
+        }
+
+        private fun emptyCard(message: String): TextView {
+            return TextView(this).apply {
+                
             }
         }
