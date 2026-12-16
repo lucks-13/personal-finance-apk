@@ -225,7 +225,19 @@ class FinanceActivity : AppCompatActivity() {
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
                 val amountVal = amountInput.text.toString().trim().toDoubleOrNull()
-                if (cleanTitle.isEmpty() )
+                if (cleanTitle.isEmpty() || amountVal == null || amountVal <= 0.0) {
+                    Toast.makeText(this, "Enter a valid title and amount", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                entries.add(
+                    0,
+                    FinanceEntry(
+                        title = cleanTitle,
+                        amount = amountVal,
+                        isIncome = incomeCheck.isChecked,
+                        
+                    )
+                )
             }
     }
 }
