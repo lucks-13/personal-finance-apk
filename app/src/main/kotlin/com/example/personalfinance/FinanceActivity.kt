@@ -116,6 +116,13 @@ class FinanceActivity : AppCompatActivity() {
     }
 
     private fun renderFinance() {
-        val total
+        val totalIncome = entries.filter { it.isIncome }.sumOf { it.amount }
+        val totalExpense = entries.filter { !it.isIncome }.sumOf { it.amount }
+        val balance = totalIncome - totalExpense
+
+        summaryText.text = String.format(
+            Locale.getDefault(),
+            "
+        )
     }
 }
