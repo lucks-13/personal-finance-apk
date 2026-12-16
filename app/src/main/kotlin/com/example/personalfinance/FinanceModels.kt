@@ -31,7 +31,13 @@ object FinanceStorage {
             val obj = arr.getJSONObject(i)
             result.add(
                 FinanceEntry(
-                    id = obj.optString("id", UUID.randomUUID)
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    title = obj.optString("title", ""),
+                    amount = obj.optDouble("amount", 0.0),
+                    isIncome = obj.optBoolean("isIncome", false),
+                    category = obj.optString("category", "General"),
+                    note = obj.optString("note", ""),
+                    createdAt = obj.optLong("createdAt", System.curr)
                 )
             )
         }
