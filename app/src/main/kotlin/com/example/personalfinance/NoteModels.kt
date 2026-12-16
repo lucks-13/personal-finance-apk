@@ -176,7 +176,7 @@ object NoteStorage {
                     audioUri = obj.optString("audioUri", ""),
                     drawingSummary = obj.optString("drawingSummary", ""),
                     customOrder = obj.optInt("customOrder", i),
-                    createdAt = obj.optLong("createdAt", objLong("updatedAt", System.currentTimeMillis())),
+                    createdAt = obj.optLong("createdAt", obj.optLong("updatedAt", System.currentTimeMillis())),
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
@@ -185,22 +185,10 @@ object NoteStorage {
     }
 
     fun saveNotes(context: Context, notes: List<NoteItem>, mode: NoteSortMode = NoteSortMode.CUSTOM) {
-        val sorted = sortNotes(notes)
+        val sorted = sortNotes(notes, mode)
         val arr = JSONArray()
         sorted.forEachIndexed { index, note ->
             note.customOrder = index
-            val checklistArr = JSONArray()
-            for (item in note.checklist) {
-                checklistArr.put(
-                    JSONObject().apply {
-                        put("id", item.id)
-                        put("text", item.text)
-                        put("", tem.c)
-                    }
-                )
-            }
-        }
-        for (note in sorted) {
             val checklistArr = JSONArray()
             for (item in note.checklist) {
                 checklistArr.put(
@@ -211,51 +199,14 @@ object NoteStorage {
                     }
                 )
             }
-            arr.put(
+            val labelsArr = JSONArray()
+            for (label in note.labels) labelsArr.put(label)
+            val collabArr = JSONArray()
+            for (collab in note.collaborators) collabArr.put(collab)
+
+            arr.put (
                 JSONObject().apply {
                     put("id", note.id)
-                    put("title", note.title)
-                    put("content", note.content)
-                    put("checklist", checklistArr)
-                    put("colorHex", note.colorHex)
-                    put("pinned", note.pinned)
-                    put("updatedAt", note.updatedAt)
+                    put("title")
                 }
             )
-        }
-        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(KEY_NOTES, arr.toString())
-            .apply()
-    }
-
-    fun sortNotes(notes: List<NoteItem>): MutableList<NoteItem> {
-        return notes.sortedWith(
-            compareByDescending<NoteItem> { it.pinned }
-                .thenByDescending { it.updatedAt }
-        ).toMutableList()
-    }
-
-    private fun seedSampleNotes(context: Context): MutableList<NoteItem> {
-        val starter = mutableListOf(
-            NoteItem(
-                title = "Monthly Budget Checklist",
-                checklist = mutableListOf(
-                    ChecklistEntry(text = "Pay electricity & internet bills", checked = true),
-                    ChecklistEntry(text = "Transfer 20% to savings", checked = false),
-                    ChecklistEntry(text = "Review UPI subscriptions", checked = false)
-                ),
-                colorHex = "#FFF475",
-                pinned = true
-            ),
-            NoteItem(
-                title = "Quick Finance Idea",
-                content = "Log daily cash expenses right after dinner so nothing gets missed.",
-                colorHex = "#CBF0F8",
-                pinned = false
-            )
-        )
-        saveNotes(context, starter)
-        return starter
-    }
-}
