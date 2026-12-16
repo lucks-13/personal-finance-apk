@@ -107,6 +107,15 @@ class FinanceActivity : AppCompatActivity() {
             }
         )
         rootContentView(root)
-        renderFinance
+        renderFinance()
+
+        if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
+            intent.removeExtra("OPEN_NEW_FINANCE")
+            openAddEntryDialog()
+        }
+    }
+
+    private fun renderFinance() {
+        val total
     }
 }
