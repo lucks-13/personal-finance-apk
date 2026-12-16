@@ -52,7 +52,15 @@ data class NoteItem(
     fun duplicate(): NoteItem {
         val now = System.currentTimeMillis(),
         return NoteItem(
-            
+            id = UUID.randomUUID().toString(),
+            title = if (title.isBlank()) "" else "$title (Copy)",
+            content = content,
+            checklist = checklist.map { it.copy(id = UUID.randomUUID().toString()) }.toMutableList(),
+            colorHex = colorHex,
+            backgroundName = backgroundName,
+            pinned = false,
+            archived = false,
+            reminderAtMillis 
         )
     }
 }
