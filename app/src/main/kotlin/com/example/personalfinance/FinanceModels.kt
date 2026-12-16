@@ -45,6 +45,7 @@ object FinanceStorage {
     }
     
     fun saveEntries(context: Context, entries: List<FinanceEntry>) {
+        val sorted = entries.sortedByDescending {  }
         
     }
 }
