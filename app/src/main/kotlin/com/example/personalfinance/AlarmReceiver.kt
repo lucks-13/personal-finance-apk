@@ -26,12 +26,14 @@ class AlarmReceiver : BroadcastReceiver() {
         val eventTag = intent.getStringExtra("EVENT_TAG")?.trim().orEmpty()
 
         val reasonText = buildString {
-            if (eventTag.is )
+            if (eventTag.isNotEmpty()) append("[$eventTag] ")
+            if (eventNotes.isNotEmpty()) append(eventNotes)
+            else append("Scheduled alarm is ringing.")
         }
 
         ensureChannel(context)
         startRingtone(context)
-        showAlarmNotification(context)
+        showAlarmNotification(context, eventTitle, reasonText)
     }
 
     private fun startRingtone(context: Context) {
@@ -73,9 +75,11 @@ class AlarmReceiver : BroadcastReceiver() {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
+            
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
             .setContentTitle("PersonalFinance Alarm")
             .setContentText("Scheduled reminder is ringing.")
+
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
