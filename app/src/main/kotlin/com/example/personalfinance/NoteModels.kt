@@ -96,7 +96,10 @@ object NoteStorage {
     )
 
     val KEEP_BACKGROUNDS = listOf(
-        
+        "None",
+        "Groceries",
+        "Finance",
+        "Travel",
     )
 
     fun loadNotes(context: Context): MutableList<NoteItem> {
