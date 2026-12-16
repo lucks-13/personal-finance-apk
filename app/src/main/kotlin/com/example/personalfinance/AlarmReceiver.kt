@@ -20,6 +20,8 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
+        val eventTitle = intent.getStringExtra("EVENT_TITLE")?.takeIf { it.isNotBlank() }
+
         ensureChannel(context)
         startRingtone(context)
         showAlarmNotification(context)

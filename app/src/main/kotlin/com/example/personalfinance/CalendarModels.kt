@@ -137,7 +137,7 @@ object CalendarAlarmScheduler {
             putExtra("EVENT_ID", event.id)
             putExtra("EVENT_TITLE", event.title)
             putExtra("EVENT_NOTES", event.notes)
-            putExtra
+            putExtra("EVENT_TAG", event.amountTag)
         }
         val alarmPendingIntent = PendingIntent.getBroadcast(
             context,
