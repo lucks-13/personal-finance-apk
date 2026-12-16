@@ -198,6 +198,10 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
-        val titleInput = EditText(this)
+        val titleInput = EditText(this).apply { hint = "What was this for? (e.g: Lunch, Rent)" }
+        val amountInput = EditText(this).apply {
+            hint = "Amount (e.g: 250)"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG
+        }
     }
 }
