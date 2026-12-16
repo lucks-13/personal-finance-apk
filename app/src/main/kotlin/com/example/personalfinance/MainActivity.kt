@@ -203,6 +203,12 @@ class MainActivity : AppCompatActivity() {
                         setTypeface(null, Typeface.BOLD)
                         setTextColor(Color.parseColor("#202124"))
                     }
+                    val nBody = TextView(this).apply {
+                        text = if (note.content.isNotBlank()) note.content
+                        else "${note.Checklist.count { it.checked }}/${note.checklist.size} checklist items done"
+                        textSize = 13f
+                        setTextColor(Color.parse)
+                    }
                 }
             }
         }
