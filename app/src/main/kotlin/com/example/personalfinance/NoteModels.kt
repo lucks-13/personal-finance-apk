@@ -60,7 +60,10 @@ data class NoteItem(
             backgroundName = backgroundName,
             pinned = false,
             archived = false,
-            reminderAtMillis 
+            reminderAtMillis = null,
+            labels = labels.toMutableList(),
+            collaborators = collaborators.toMutableList(),
+            text
         )
     }
 }
