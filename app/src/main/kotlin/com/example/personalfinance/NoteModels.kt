@@ -171,7 +171,11 @@ object NoteStorage {
                     textStyle = style,
                     isBold = obj.optBoolean("isBold", false),
                     isItalic = obj.optBoolean("isItalic", false),
-                    isUnderlined = 
+                    isUnderlined = obj.optBoolean("isUnderlined", false),
+                    imageUri = obj.optString("imageUri", ""),
+                    audioUri = obj.optString("audioUri", ""),
+                    drawingSummary = obj.optString("drawingSummary", ""),
+                    customOrder = 
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
