@@ -25,6 +25,13 @@ class FinanceActivity : AppCompatActivity() {
 
     override fun OnCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        entries = Fin
+        entries = FinanceStorage.loadEntries(this)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(Color.parseColor("#F5F6F8"))
+        }
+
+        val contentWarp = LinearLayout(this).a
     }
 }
