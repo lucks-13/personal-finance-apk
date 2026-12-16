@@ -164,7 +164,14 @@ class FinanceActivity : AppCompatActivity() {
                 text = String.format(Locale.getDefault(), "%s₹%.2f", sign, entry.amount)
                 textSize = 16f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor(if (entry)))
+                setTextColor(Color.parseColor(if (entry.isIncome) "#137333" else "#C5221F"))
+            }
+            topLine.addView(titleLabel)
+            topLine.addView(amountLabel)
+            card.addView(topLine)
+
+            val meta = TextView(this).apply {
+                val notePart = 
             }
         }
     }
