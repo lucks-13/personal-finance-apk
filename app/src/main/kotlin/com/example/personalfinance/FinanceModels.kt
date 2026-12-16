@@ -25,6 +25,15 @@ object FinanceStorage {
     fun loadEntries(context: Context): MutableList<FinanceEntry> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val raw = prefs.getString(KEY_ENTRIES, null) ?: return seedSampleEntries(context)
-        val result = 
+        val result = mutableListOf<FinanceEntry>()
+        val arr = JSONArray(raw)
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            result.add(
+                FinanceEntry(
+                    id = obj.optString("id", UUID.randomUUID)
+                )
+            )
+        }
     }
 }
