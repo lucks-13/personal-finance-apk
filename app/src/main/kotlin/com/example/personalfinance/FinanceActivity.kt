@@ -73,7 +73,21 @@ class FinanceActivity : AppCompatActivity() {
         }
         summaryText = TextView(this).apply {
             textSize = 15f
-            setTypeface(null, )
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#202124"))
+        }
+        summaryCard.addView(summaryText)
+        contentWarp.addView(summaryCard)
+
+        val ScrollView = ScrollView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
+        }
+        listContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.
         }
     }
 }
