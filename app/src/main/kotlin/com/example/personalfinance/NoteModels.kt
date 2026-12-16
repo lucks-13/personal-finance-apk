@@ -184,9 +184,14 @@ object NoteStorage {
         return sortNotes(result, loadSortMode(context))
     }
 
-    fun saveNotes(context: Context, notes: List<NoteItem>, mode: NoteSortMode = NoteSort) {
+    fun saveNotes(context: Context, notes: List<NoteItem>, mode: NoteSortMode = NoteSortMode.CUSTOM) {
         val sorted = sortNotes(notes)
         val arr = JSONArray()
+        sorted.forEachIndexed { index, note ->
+            note.customOrder = index
+            val checklistArr = JSONArray()
+            for
+        }
         for (note in sorted) {
             val checklistArr = JSONArray()
             for (item in note.checklist) {
