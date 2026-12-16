@@ -3,7 +3,16 @@ package com.example.personalfinance
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.UUID
+
+enum class NoteSortMode(val label: String) {
+    CUSTOM("Custom"),
+    DATE_CREATED("Date created")
+    DATE_
+}
 
 data class ChecklistEntry(
     val id: String = UUID.randomUUID().toString(),
