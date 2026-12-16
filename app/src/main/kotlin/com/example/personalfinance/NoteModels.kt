@@ -162,7 +162,12 @@ object NoteStorage {
                     content = obj.optString("content", ""),
                     checklist = checklist,
                     colorHex = obj.optString("colorHex", "#FFFFFF"),
+                    backgroundName = obj.optString("backgroundName", "None"),
                     pinned = obj.optBoolean("pinned", false),
+                    archived = obj.optBoolean("archived", false),
+                    reminderAtMillis = rem,
+                    labels = labels,
+                    
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
                 )
             )
