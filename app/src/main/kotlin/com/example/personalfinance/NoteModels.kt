@@ -138,8 +138,11 @@ object NoteStorage {
             val labels = mutableListOf<String>()
             val labelsArr = obj.optJSONArray("labels") ?: JSONArray()
             for (j in 0 until labelsArr.length()) {
-                val l = labelsArr
+                val l = labelsArr.optString(j, "").trim()
+                if (l.isNotEmpty()) labels.add(l)
             }
+            val collaborators = mutableListOf<String>()
+            val collabArr = obj.optJSONArray("collaborators") ?: JSONArray
             result.add(
                 NoteItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
