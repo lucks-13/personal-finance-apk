@@ -401,7 +401,13 @@ class NotesActivity : AppCompatActivity() {
 
         val topRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            gravity = Grav
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val titleView = TextView(this).apply {
+            text = note.title.ifBlank { "(Untitled)" }
+            text = 16f
+            setT
         }
     }
 
