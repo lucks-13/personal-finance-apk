@@ -105,7 +105,14 @@ class NotesActivity : AppCompatActivity() {
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
             setPadding(16, 0, 8, 0)
-            layoutParams = 
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        sortModeBtn = Button(this).apply {
+            text = if (showArchivedOnly) "Active" else "Archive"
+            setOnClickListener {
+                showArchivedOnly = !sho
+            }
         }
 
         headerRow.addView(backBtn)
