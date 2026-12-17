@@ -257,4 +257,14 @@ object NoteStorage {
         return "Edited ${fmt.format(Date(updatedAt))}"
     }
 
-    private fun seedSampleNotes
+    private fun seedSampleNotes(context: Context): MutableList<NoteItem> {
+        val now = System.currentTimeMillis()
+        val starter = mutableListOf(
+            NoteItem(
+                title = "Monthly Budget Checklist",
+                checklist = mutableListOf(
+                    ChecklistEntry(text = "Pay electricity & ")
+                ),
+            )
+        )
+    }
