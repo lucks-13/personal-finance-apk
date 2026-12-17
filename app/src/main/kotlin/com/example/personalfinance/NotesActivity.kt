@@ -627,7 +627,19 @@ class NotesActivity : AppCompatActivity() {
         dialogLayout.addView(contentInput)
 
         val checklistSection = LinearLayout(this).apply {
-            orientation =  LinearLayout.VER
+            orientation =  LinearLayout.VERTICAL
+            setPadding(0, 8, 0, 8)
+        }
+
+        fun rebuildChecklistRows() {
+            checklistSection.removeAllViews()
+            workingChecklist.forEachIndexed { idx, item ->
+                val row = LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                }
+                val cb = CheckBox(this)
+            }
         }
     }
 
