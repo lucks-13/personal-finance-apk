@@ -962,6 +962,20 @@ class NotesActivity : AppCompatActivity() {
                     .show()
             }
         }
+        dialogLayout.addView(moreMenuBtn)
+
+        dialogLayout.setBackgroundColor(Color.parseColor(selectedColor))
+
+        val scrollWrapper = ScrollView(this).apply {
+            addView(dialogLayout)
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(if (isNew) "New Note" else "Edit Note")
+            .setView(scrollWrapper)
+            .setPositiveButton("Save") {
+                val
+            }
     }
 
    
