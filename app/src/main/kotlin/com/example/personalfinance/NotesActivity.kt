@@ -600,7 +600,15 @@ class NotesActivity : AppCompatActivity() {
 
         val contentInput = EditText(this).apply {
             hint = "Note"
-            setText(formatNoteSpannable(target, ))
+            setText(formatNoteSpannable(target, target.content))
+            minLines = 3
+            gravity = Gravity.TOP
+            textSize = noteBodySize(textStyle)
+            setTypeface(null, currentTypeface(isBold, isItalic))
+            addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: )
+            })
         }
     }
 
