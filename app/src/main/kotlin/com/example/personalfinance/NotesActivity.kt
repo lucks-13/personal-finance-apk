@@ -531,7 +531,15 @@ class NotesActivity : AppCompatActivity() {
         val target = existing ?: NoteItem()
         var selectedColor = target.colorHex
         var selectedBg = target.backgroundName
-        var is
+        var isPinned = target.pinned
+        var isArchived = target.archived
+        var reminderAtMillis = target.reminderAtMillis
+        var textStyle = target.textStyle
+        var isBold = target.isBold
+        var isItalic = target.isItalic
+        var isUnderlined = target.isUnderlined
+        var imageUriStr = target.imageUri
+        var audioUriStr = target
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
