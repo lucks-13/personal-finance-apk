@@ -324,8 +324,16 @@ class NotesActivity : AppCompatActivity() {
             else {
                 val q = searchQuery.lowercase()
                 note.title.lowercase().contains(q) ||
-                    note.con
+                    note.content.lowercase().contains(q) ||
+                    note.labels.any { it.lowercase().contains(q) } ||
+                    note.collaborators.any { it.lowercase().contains(q) } ||
+                    note.checklist.any { it.text.lowercase().contains(q) }
             }
+            matchesArchive && matchesLabel && matchesQuery
+        }
+
+        if (filtered.isEmpty()) {
+            
         }
 
         if (filtered.isEmpty()) {
