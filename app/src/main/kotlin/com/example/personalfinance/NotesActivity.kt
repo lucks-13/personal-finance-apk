@@ -559,7 +559,14 @@ class NotesActivity : AppCompatActivity() {
             text = if (isPinned) "Pinned" else "Pin"
             setOnClickListener {
                 isPinned = !isPinned
-                text = 
+                text = if (isPinned) "Pinned" else "Pin"
+            }
+        }
+
+        val reinderBtn = Button(this).apply {
+            text = if (reminderAtMillis != null) "Reminder Set" else "Remainder"
+            setOnClickListener {
+                pickRemainderDateTime(remainderMillis) {}
             }
         }
     }
