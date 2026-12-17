@@ -983,7 +983,14 @@ class NotesActivity : AppCompatActivity() {
                 
                 val hasAnything = cleanTitle.isNotEmpty() ||
                     cleanContent.isNotEmpty() ||
-                    cleanChecklist.i
+                    cleanChecklist.isNotEmpty() ||
+                    imageUriStr.isNotBlank() ||
+                    drawingText.isNotBlank() ||
+                    audioUriStr.isNotBlank()
+                
+                if (!hasAnything) {
+                    Toast.makeText(this, "Empty note discarded", Toas)
+                }
             }
     }
 
