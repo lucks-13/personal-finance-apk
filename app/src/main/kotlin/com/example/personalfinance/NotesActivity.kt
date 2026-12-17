@@ -149,9 +149,17 @@ class NotesActivity : AppCompatActivity() {
         }
         labelFilterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
+        }
+        labelScroll.addView(labelFilterRow)
+        contentWrap.addView(labelScroll)
+
+        val quickBar = LinearLayout(this).apply {
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(28, 20, 20, 20)
-            background = roundedBg("#FFFFFF", "#DADCE0", 24f)
+            setPadding(22, 14, 16, 14)
+            background = roundedBg("#FFFFFF", "#DADCE0", 22f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.M
+            )
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
