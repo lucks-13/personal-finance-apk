@@ -539,7 +539,10 @@ class NotesActivity : AppCompatActivity() {
         var isItalic = target.isItalic
         var isUnderlined = target.isUnderlined
         var imageUriStr = target.imageUri
-        var audioUriStr = target
+        var audioUriStr = target.audioUri
+        var drawingText = target.drawingSummary
+        val workingLabels = target.labels.toMutableList()
+        val workingCollabs = tar
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
