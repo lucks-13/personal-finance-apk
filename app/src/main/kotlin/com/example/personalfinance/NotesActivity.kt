@@ -808,7 +808,10 @@ class NotesActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
         }
         for (bgName in NoteStorage.KEEP_BACKGROUNDS) {
-            val bgBtn = Button
+            val bgBtn = Button(this).apply {
+                text = if (bgName == selectedBg) "✓ BG: $bgName" else "BG: $bgName"
+                layoutParams = LinearLayout.LayoutParams()
+            }
         }
     }
 
