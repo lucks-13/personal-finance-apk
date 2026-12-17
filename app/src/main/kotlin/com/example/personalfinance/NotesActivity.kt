@@ -272,7 +272,17 @@ class NotesActivity : AppCompatActivity() {
     private fun refreshLabelChips() {
         labelFilterRow.removeAllViews()
         val allLabels = allNotes
-        .fil
+            .filter { !it.archived }
+            .flatMap { it.labels }
+            .distinct()
+            .sorted()
+        
+        if (allLabels.isEmpty()) {
+            selectedLabelFilter = null
+            return
+        }
+
+        val 
     }
 
     private fun renderNotes() {
