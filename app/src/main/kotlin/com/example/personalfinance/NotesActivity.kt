@@ -154,6 +154,7 @@ class NotesActivity : AppCompatActivity() {
         contentWrap.addView(labelScroll)
 
         val quickBar = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(22, 14, 16, 14)
             background = roundedBg("#FFFFFF", "#DADCE0", 22f)
@@ -165,29 +166,21 @@ class NotesActivity : AppCompatActivity() {
                 bottomMargin = 14
             }
         }
-        
-            val params = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = 20
-                bottomMargin = 24
-            }
-            layoutParams = params
-        }
 
         val takeNoteLabel = TextView(this).apply {
             text = "Take a note..."
-            textSize = 16f
+            textSize = 15f
             setTextColor(Color.parseColor("#5F6368"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setOnClickListener { openNoteEditor(null, startAsChecklist = false) }
+            setOnClickListener { openNoteEditor(null, startMode = false) }
         }
 
-        val newChecklistBtn = Button(this).apply {
+        val newListBtn = Button(this).apply {
             text = "List"
-            setOnClickListener { openNoteEditor(null, startAsChecklist = true) }
+            setOnClickListener { openNoteEditor(null, startMode = true) }
         }
+
+        val newTy
 
         quickBar.addView(takeNoteLabel)
         quickBar.addView(newChecklistBtn)
