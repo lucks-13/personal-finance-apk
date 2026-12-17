@@ -542,7 +542,16 @@ class NotesActivity : AppCompatActivity() {
         var audioUriStr = target.audioUri
         var drawingText = target.drawingSummary
         val workingLabels = target.labels.toMutableList()
-        val workingCollabs = tar
+        val workingCollabs = target.collaborators.toMutableList()
+        val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
+
+        if (startMode == "LIST" && workingChecklist.isEmpty()) {
+            workingChecklist.add(ChecklistEntry(text = ""))
+        }
+
+        val dialogLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.
+        }
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
