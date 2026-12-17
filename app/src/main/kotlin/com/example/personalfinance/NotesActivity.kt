@@ -822,7 +822,12 @@ class NotesActivity : AppCompatActivity() {
             bgRow.addView(bgBtn)
         }
         bgScroll.addView(bgRow)
-        dialogLayout.addView()
+        dialogLayout.addView(bgScroll)
+
+        val insertScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 4, 0, 8)
+        }
+        val insertRow = LinearLayout(thi)
     }
 
    
