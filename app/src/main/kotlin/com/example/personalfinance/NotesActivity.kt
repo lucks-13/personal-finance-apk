@@ -466,7 +466,9 @@ class NotesActivity : AppCompatActivity() {
             card.addView(listContainer)
         }
 
-        val attach
+        val attachments = mutableListOf<String>()
+        if (note.imageUri.isNotBlank()) attachments.add("Image attached")
+        if (note.drawingSummary.i)
 
         return card
     }
