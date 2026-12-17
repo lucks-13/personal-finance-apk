@@ -715,9 +715,22 @@ class NotesActivity : AppCompatActivity() {
             val btn = Button(this).apply {
                 text = styleOpt.label
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.L
-                )
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { rightMargin = 6 }
+                setOnClickListener {
+                    textStyle = styleOpt
+                    applyContentFormat()
+                }
             }
+            formatRow.addView(btn)
+        }
+
+        val boldBtn = Button(this).apply {
+            text = "B"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.Layout
+            )
         }
     }
 
