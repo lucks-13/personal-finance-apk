@@ -318,13 +318,8 @@ class NotesActivity : AppCompatActivity() {
         notesContainer.removeAllViews()
 
         val filtered = allNotes.filter { note ->
-            if (searchQuery.isEmpty()) true
-            else {
-                val q = searchQuery.lowercase()
-                note.title.lowercase().contains(q) ||
-                    note.content.lowercase().contains(q) ||
-                    note.checklist.any { it.text.lowercase().contains(q) }
-            }
+            val matchesArchive note.archived == showArchivedOnly
+            val matchesLabel = selectedLabelFilter == null || note.labels.contains(selectedLabelFilter)
         }
 
         if (filtered.isEmpty()) {
