@@ -378,9 +378,20 @@ class NotesActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
         }
         notes.forEachIndexed { idx, note ->
-            list.addView(buildNoteCard(note, idx, ))
+            list.addView(buildNoteCard(note, idx, notes.size))
         }
         return list
+    }
+
+    private fun buildNoteCard(note: NoteItem, indexInGroup: Int, groupSize: Int): View {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 18, 22, 18)
+            background = roundedBg(note.colorHex, "#DADCE0", 20f)
+            layoutParams = LinearLayout.LayoutParams(
+                
+            )
+        }
     }
 
     private fun buildTwoColumnGrid(notes: List<NoteItem>): LinearLayout {
