@@ -471,8 +471,10 @@ class NotesActivity : AppCompatActivity() {
         if (note.drawingSummary.isNotBlank()) attachments.add("Drawing: ${note.drawingSummary}")
         if (note.audioUri.isNotBlank()) attachments.add("Audio recorded")
         if (note.reminderAtMillis != null) {
-            val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).formate
+            val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
+            attachments.add("Remainder: $remFmt")
         }
+        if (note.backgroundName != "None") 
 
         return card
     }
