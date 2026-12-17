@@ -1024,9 +1024,24 @@ class NotesActivity : AppCompatActivity() {
                 if (remainderMillis != null) {
                     val alarmEvent = CalenderEventItem(
                         id = target.id,
-                        title = cleanTitle.ifBlank { "No" }
+                        title = cleanTitle.ifBlank { "Note Reminder" },
+                        notes = cleanContent.ifBlank { "Keep note remainder" },
+                        startAtMillis = remainderMillis!!,
+                        alarmEnabled = true,
+                        amountTag = "Note"
                     )
+                    CalenderAlarmScheduler.scheduleEventAlarm(this, alarmEvent)
+                } else {
+                    CalenderAlarmScheduler.cancelEventAlarm(this, target.id)
                 }
+
+                persistAndRefresh()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+
+            if (startMode == "IMAGE" && imageUriStr.isBlank()) {
+                
             }
     }
 
