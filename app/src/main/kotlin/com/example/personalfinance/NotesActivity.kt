@@ -671,7 +671,11 @@ class NotesActivity : AppCompatActivity() {
         rebuildChecklistRows()
         dialogLayout.addView(checklistSection)
 
-        val 
+        val mediaStatusView = TextView(this).apply {
+            textSize = 12f
+            setTextColor(Color.parseColor("#202124"))
+            
+        }
     }
 
    
