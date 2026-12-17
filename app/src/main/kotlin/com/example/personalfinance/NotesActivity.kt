@@ -833,9 +833,17 @@ class NotesActivity : AppCompatActivity() {
 
         val addImageBtn = Button(this).apply {
             text = "+ Image"
-            ayoutParams = LinearLayout.LayoutParams(
-
-            )
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 6 }
+            setOnClickListener {
+                pendingImageCallback = {
+                    imageUriStr = uriStr
+                    refreshMediaStatus()
+                }
+                pickImageLauncher.launch(a)
+            }
         }
     }
 
