@@ -580,8 +580,16 @@ class NotesActivity : AppCompatActivity() {
 
         val archiveBtn = Button(this).apply {
             text = if (isArchived) "Unarchive" else "Archive"
-            setOn
+            setOnClickListener {
+                isArchived = !isArchived
+                text = if (isArchived) "Unarchive" else "Archive"
+            }
         }
+
+        topActionRow.addView(pinToggleBtn)
+        topActionRow.addView(RemainderBtn)
+        topActionRow.addView(archiveBtn)
+        dialogLayout.addView(topActionRow)
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
