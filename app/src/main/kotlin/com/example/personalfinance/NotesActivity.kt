@@ -919,7 +919,9 @@ class NotesActivity : AppCompatActivity() {
                             }
                             2 -> {
                                 val shareBody = buildString {
-                                    val t = titleInput
+                                    val t = titleInput.text.toString().trim()
+                                    val c = contentInput.text.toString()
+                                    if (t.isNotEmpty()) append(t)
                                 }
                             }
                         }
