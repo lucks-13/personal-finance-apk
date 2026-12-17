@@ -318,7 +318,7 @@ class NotesActivity : AppCompatActivity() {
         notesContainer.removeAllViews()
 
         val filtered = allNotes.filter { note ->
-            val matchesArchive note.archived == showArchivedOnly
+            val matchesArchive = note.archived == showArchivedOnly
             val matchesLabel = selectedLabelFilter == null || note.labels.contains(selectedLabelFilter)
             val matchesQuery = if (searchQuery.isEmpty()) true
             else {
@@ -353,44 +353,23 @@ class NotesActivity : AppCompatActivity() {
 
         if (pinned.isNotEmpty()) {
             notesContainer.addView(sectionHeader("Pinned"))
-            notesContainer.addView(buildNote)
-        }
-
-        if (filtered.isEmpty()) {
-            val emptyView = TextView(this).apply {
-                text = if (searchQuery.isEmpty()) "No notes yet. Tap 'Take a note...' above!" else "No matching notes."
-                textSize = 15f
-                setTextColor(Color.parseColor("#5F6368"))
-                gravity = Gravity.CENTER
-                setPadding(0, 64, 0, 0)
-            }
-            notesContainer.addView(emptyView)
-            return
-        }
-
-        val pinned = filtered.filter { it.pinned }
-        val others = filtered.filter { !it.pinned }
-
-        if (pinned.isNotEmpty()) {
-            notesContainer.addView(sectionHeader("PINNED"))
-            notesContainer.addView(buildTwoColumnGrid(pinned))
+            notesContainer.addView(buildNoteList(pinned))
         }
 
         if (others.isNotEmpty()) {
-            if (pinned.isNotEmpty()) {
-                notesContainer.addView(sectionHeader("OTHERS"))
-            }
-            notesContainer.addView(buildTwoColumnGrid(others))
+            val label = if (showArchivedOnly) "Archived" else "Others"
+            notesContainer.addView(sectionHeader(label))
+            notesContainer.addView(buildNoteList(others))
         }
     }
 
     private fun sectionHeader(label: String): TextView {
         return TextView(this).apply {
             text = label
-            textSize = 11f
+            textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#5F6368"))
-            setPadding(8, 12, 0, 12)
+            setPadding(6, 12, 0, 10)
         }
     }
 
