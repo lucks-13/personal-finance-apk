@@ -46,7 +46,12 @@ class NotesActivity : AppCompatActivity() {
     private var selectedLabelFilter: String? = null
     private var showArchivedOnly: Boolean = false
     private lateinit var notesContainer : LinearLayout
-    private lateinit var 
+    private lateinit var sortModeBtn: Button
+    private lateinit var archieveToggleBtn: Button
+    private lateinit var labelFilterRow: LinearLayout
+
+    private var pendingImageCallback: ((String) -> Unit)? = null
+    private val pick
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
