@@ -897,7 +897,17 @@ class NotesActivity : AppCompatActivity() {
                     "Collaborator",
                     "Labels"
                 )
-                AlertDialog.Builder(this@No)
+                AlertDialog.Builder(this@NotesActivity)
+                    .setTitle(NoteStorage.formatEditedLabel(target.updatedAt))
+                    .setItems(actions) { _, wich ->
+                        when (which) {
+                            0 -> {
+                                allNotes.removeAll { it.id == target.id }
+                                persistAndRefresh()
+                                Toast.makeText()
+                            }
+                        }
+                    }
             }
         }
     }
