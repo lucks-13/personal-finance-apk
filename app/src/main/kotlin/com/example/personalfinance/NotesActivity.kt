@@ -432,8 +432,8 @@ class NotesActivity : AppCompatActivity() {
                 text = note.content
                 textSize = 14f
                 setTypeface(null, noteTypefaceStyle(note))
-                setTextColor(Color.parseColor("#3C4043"))
-                setPadding(0, 12, 0, 4)
+                setTextColor(Color.parseColor("#202124"))
+                setPadding(0, 8, 0, 4)
                 maxLines = 8
             }
             card.addView(bodyView)
@@ -442,14 +442,14 @@ class NotesActivity : AppCompatActivity() {
         if (note.checklist.isNotEmpty()) {
             val listContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, 10, 0, 0)
+                setPadding(0, 8, 0, 4)
             }
             for (entry in note.checklist) {
                 val cb = CheckBox(this).apply {
                     text = entry.text
                     isChecked = entry.checked
-                    textSize = 13f
-                    setTextColor(if (entry.checked) Color.parseColor("#80868B") else Color.parseColor("#202124"))
+                    textSize = 14f
+                    setTextColor(if (entry.checked) Color.parseColor("#70757A") else Color.parseColor("#202124"))
                     paintFlags = if (entry.checked) {
                         paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
                     } else {
@@ -465,6 +465,8 @@ class NotesActivity : AppCompatActivity() {
             }
             card.addView(listContainer)
         }
+
+        val attach
 
         return card
     }
