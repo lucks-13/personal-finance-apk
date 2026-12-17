@@ -680,7 +680,9 @@ class NotesActivity : AppCompatActivity() {
         fun refreshMediaStatus() {
             val parts = mutableListOf<String>()
             if (workingChecklist.isEmpty()) parts.add("List (${workingChecklist.size} items)")
-            if (imageUriStr.isNotBlank)
+            if (imageUriStr.isNotBlank()) parts.add("Image: $imageUriStr")
+            if (drawingText.isNotBlank()) parts.add("Drawing: $drawingText")
+            if (audioUriStr.isNotBlank()) parts.add("Audio: $audioUriStr")
         }
     }
 
