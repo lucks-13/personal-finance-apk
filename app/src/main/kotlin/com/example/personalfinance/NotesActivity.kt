@@ -926,11 +926,22 @@ class NotesActivity : AppCompatActivity() {
                                     for (chk in workingChecklist) {
                                         if (chk.text.isNotBlank()) {
                                             append(if (chk.checked)) "[x] " else "[ ] ").append(chk.text.trim()).append("\n")
-                                            
                                         }
                                     }
                                 }
+                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                    type = "text/plain"
+                                    putExtra(Intent.EXTRA_TEXT, shareBody.trim())
+                                }
+                                startActivity(Intent.createChooser(sendIntent, "Send note"))
                             }
+                            3 -> {
+                                promptCommaListDialog(
+                                    title = "Collaborator",
+                                    hint = "Names or emails (comma sepe)"
+                                )
+                            }
+
                         }
                     }
             }
