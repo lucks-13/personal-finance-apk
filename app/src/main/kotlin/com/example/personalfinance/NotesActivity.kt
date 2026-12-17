@@ -470,6 +470,9 @@ class NotesActivity : AppCompatActivity() {
         if (note.imageUri.isNotBlank()) attachments.add("Image attached")
         if (note.drawingSummary.isNotBlank()) attachments.add("Drawing: ${note.drawingSummary}")
         if (note.audioUri.isNotBlank()) attachments.add("Audio recorded")
+        if (note.reminderAtMillis != null) {
+            val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).formate
+        }
 
         return card
     }
