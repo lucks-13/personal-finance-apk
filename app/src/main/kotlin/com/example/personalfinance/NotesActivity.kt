@@ -999,7 +999,19 @@ class NotesActivity : AppCompatActivity() {
                 target.checklist.addAll(cleanChecklist)
                 target.colorHex = selectedColor
                 target.backgroundName = selectedBg
-                target.pinned = is
+                target.pinned = isPinned
+                target.archived = isArchived
+                target.reminderAtMillis = reminderMillis
+                target.textStyle = textStyle
+                target.isBold = isBold
+                target.isItalic = isItalic
+                target.isUnderlined = isUnderlined
+                target.imageUri = imageUriStr
+                target.audioUri = audioUriStr
+                target.drawingSummary = drawingText
+                target.labels.clear()
+                target.labels.addAll(workingLabels)
+                target.coll
             }
     }
 
