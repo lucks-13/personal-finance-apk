@@ -51,7 +51,15 @@ class NotesActivity : AppCompatActivity() {
     private lateinit var labelFilterRow: LinearLayout
 
     private var pendingImageCallback: ((String) -> Unit)? = null
-    private val pick
+    private val pickImageLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            try {
+                contentResolver.takePersistableUriP
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
