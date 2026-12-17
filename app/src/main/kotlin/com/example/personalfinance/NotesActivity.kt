@@ -646,7 +646,10 @@ class NotesActivity : AppCompatActivity() {
                     setText(item.text)
                     hint = "Tick box item"
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout, LayoutParams.WRAP_CONTENT, 1f)
-                    addT
+                    addTextChangedListener(object : TextWatcher {
+                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                        override fun onTextChanged()
+                    })
                 }
             }
         }
