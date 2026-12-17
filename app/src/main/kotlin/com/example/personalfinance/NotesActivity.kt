@@ -180,10 +180,14 @@ class NotesActivity : AppCompatActivity() {
             setOnClickListener { openNoteEditor(null, startMode = true) }
         }
 
-        val newTy
+        val newTypeBtn = Button(this).apply {
+            text = "+ Type"
+            setOnClickListener { openCreateTypeChooser() }
+        }
 
         quickBar.addView(takeNoteLabel)
-        quickBar.addView(newChecklistBtn)
+        quickBar.addView(newListBtn)
+        
         root.addView(quickBar)
 
         val scrollView = ScrollView(this).apply {
