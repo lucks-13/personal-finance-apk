@@ -989,8 +989,17 @@ class NotesActivity : AppCompatActivity() {
                     audioUriStr.isNotBlank()
                 
                 if (!hasAnything) {
-                    Toast.makeText(this, "Empty note discarded", Toas)
+                    Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
                 }
+
+                target.title = cleanTitle
+                target.content = cleanContent
+                target.checklist.clear()
+                target.checklist.addAll(cleanChecklist)
+                target.colorHex = selectedColor
+                target.backgroundName = selectedBg
+                target.pinned = is
             }
     }
 
