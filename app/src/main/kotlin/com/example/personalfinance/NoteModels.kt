@@ -270,7 +270,14 @@ object NoteStorage {
                 colorHex = "#FFF475",
                 backgroundName = "Finance",
                 pinned = true,
-                labels = m
+                labels = mutableListOf("Budget"),
+                customOrder = 0,
+                createdAt = now,
+                updatedAt = now
+            ),
+            NoteItem(
+                title = "Quick Finance Ideea",
+                content = "Log daily cash expenses right after dinner so
             )
         )
     }
