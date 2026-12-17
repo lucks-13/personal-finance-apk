@@ -475,7 +475,16 @@ class NotesActivity : AppCompatActivity() {
             attachments.add("Remainder: $remFmt")
         }
         if (note.backgroundName != "None") attachments.add("BG: ${note.backgroundName}")
-        if (note.labels.isNotEmpty()) attachments.add(note.labels.joinToString(" ") )
+        if (note.labels.isNotEmpty()) attachments.add(note.labels.joinToString(" ") { "#$it" })
+        if (note.collaborators.isNotEmpty()) attachments.add("With: ${note.collaborators.joinToString(", ")}")
+
+        if (attachments.isNotEmpty()) {
+            val metaView = TextView(this).apply {
+                text = attachments.joinToString("  •  ")
+                textSize = 12f
+                setTextColor(Color)
+            }
+        }
 
         return card
     }
