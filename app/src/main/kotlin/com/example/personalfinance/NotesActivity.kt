@@ -788,10 +788,20 @@ class NotesActivity : AppCompatActivity() {
                 text = if (hex == selectedColor) "✓" else ""
                 contentDescription = name
                 background = roundedBg(hex, "#5F6368", 36f)
-                layoutParams = LinearLayout.LayoutParams(84, )
+                layoutParams = LinearLayout.LayoutParams(84, 84).apply {
+                    rightMargin = 10
+                }
+                setOnClickListener {
+                    selectedColor = hex
+                    dialogLayout.setBackgroundColor(Color.parseColor(hex))
+                }
             }
+            colorRow.addView(swatch)
         }
+        colorScroll.addView(colorRow)
+        dialogLayout.addView(colorScroll)
 
+        val bgScroll = HorizontalScrollView(this).apply 
     }
 
    
