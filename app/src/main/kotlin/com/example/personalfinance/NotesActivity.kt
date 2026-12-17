@@ -45,9 +45,9 @@ class NotesActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private var selectedLabelFilter: String? = null
     private var showArchivedOnly: Boolean = false
-    private lateinit var notesContainer : LinearLayout
+    private lateinit var notesContainer: LinearLayout
     private lateinit var sortModeBtn: Button
-    private lateinit var archieveToggleBtn: Button
+    private lateinit var archiveToggleBtn: Button
     private lateinit var labelFilterRow: LinearLayout
 
     private var pendingImageCallback: ((String) -> Unit)? = null
@@ -56,13 +56,22 @@ class NotesActivity : AppCompatActivity() {
     ) { uri: Uri? ->
         if (uri != null) {
             try {
-                contentResolver.takePersistableUriP
+                contentResolver.takePersistableUriPermission(
+                    uri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            } catch (_: SecurityException) {
             }
+            pendingImageCallback?.invoke(uri.toString())
         }
+        pendingImageCallback = null
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        sortMode = NoteStorage.loadSortMode(this)
+        allNotes = NoteStorage.load
 
         allNotes = NoteStorage.loadNotes(this)
 
