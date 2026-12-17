@@ -801,7 +801,15 @@ class NotesActivity : AppCompatActivity() {
         colorScroll.addView(colorRow)
         dialogLayout.addView(colorScroll)
 
-        val bgScroll = HorizontalScrollView(this).apply 
+        val bgScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 4, 0, 8)
+        }
+        val bgRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        for (bgName in NoteStorage.KEEP_BACKGROUNDS) {
+            val bgBtn = Button
+        }
     }
 
    
