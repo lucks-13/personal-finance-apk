@@ -773,7 +773,16 @@ class NotesActivity : AppCompatActivity() {
         formatRow.addView(boldBtn)
         formatRow.addView(italicBtn)
         formatRow.addView(underlineBtn)
-        formatRow.addView
+        formatRow.addView(clearFmtBtn)
+        formatRowScroll.addView(formatRow)
+        dialogLayout.addView(formatRowScroll)
+
+        val colorScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 8, 0, 6)
+        }
+        val colorRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
 
     }
 
