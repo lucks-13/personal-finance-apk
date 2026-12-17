@@ -158,8 +158,14 @@ class NotesActivity : AppCompatActivity() {
             setPadding(22, 14, 16, 14)
             background = roundedBg("#FFFFFF", "#DADCE0", 22f)
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.M
-            )
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 12
+                bottomMargin = 14
+            }
+        }
+        
             val params = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
