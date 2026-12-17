@@ -234,7 +234,7 @@ class NotesActivity : AppCompatActivity() {
         if (intent?.hasExtra("OPEN_NEW_CHECKLIST") == true) {
             val asList = intent.getBooleanExtra("OPEN_NEW_CHECKLIST", false)
             intent.removeExtra("OPEN_NEW_CHECKLIST")
-            openNoteEditor(null, startMode = if (asList) LIST" else "TEXT")
+            openNoteEditor(null, startMode = if (asList) "LIST" else "TEXT")
         }
     }
 
@@ -259,7 +259,7 @@ class NotesActivity : AppCompatActivity() {
         val currentIdx = NoteSortMode.entries.indexOf(sortMode).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle("Sort by")
-            .setSingleChoiceItem(labels, currentIdx) { dialog, which ->
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                 sortMode = NoteSortMode.entries[which]
                 NoteStorage.saveSortMode(this, sortMode)
                 sortModeBtn.text = "Sort: ${sortMode.label}"
@@ -276,7 +276,7 @@ class NotesActivity : AppCompatActivity() {
             .flatMap { it.labels }
             .distinct()
             .sorted()
-        
+
         if (allLabels.isEmpty()) {
             selectedLabelFilter = null
             return
@@ -300,8 +300,17 @@ class NotesActivity : AppCompatActivity() {
             val active = selectedLabelFilter == lbl
             val chip = Button(this).apply {
                 text = if (active) "✓ #$lbl" else "#$lbl"
-                layoutParams = LinearLayout.Layou
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { rightMargin = 8 }
+                setOnClickListener {
+                    selectedLabelFilter = if (active) null else lbl
+                    refreshLabelChips()
+                    renderNotes()
+                }
             }
+            labelFilterRow.addView(chip)
         }
     }
 
