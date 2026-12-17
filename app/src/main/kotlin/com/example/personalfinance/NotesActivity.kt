@@ -322,7 +322,9 @@ class NotesActivity : AppCompatActivity() {
             val matchesLabel = selectedLabelFilter == null || note.labels.contains(selectedLabelFilter)
             val matchesQuery = if (searchQuery.isEmpty()) true
             else {
-                val q = se
+                val q = searchQuery.lowercase()
+                note.title.lowercase().contains(q) ||
+                    note.con
             }
         }
 
