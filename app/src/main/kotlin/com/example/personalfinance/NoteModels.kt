@@ -204,11 +204,12 @@ object NoteStorage {
             val collabArr = JSONArray()
             for (collab in note.collaborators) collabArr.put(collab)
 
-            arr.put (
+            arr.put(
                 JSONObject().apply {
                     put("id", note.id)
                     put("title", note.title)
                     put("content", note.content)
+                    put("checklist", checklistArr)
                     put("colorHex", note.colorHex)
                     put("backgroundName", note.backgroundName)
                     put("pinned", note.pinned)
@@ -245,6 +246,10 @@ object NoteStorage {
             )
             NoteSortMode.DATE_CREATED -> notes.sortedWith(
                 compareByDescending<NoteItem> { it.pinned }
+                    .thenByDescending { it.createdAt }
+            )
+            NoteSortMode.DATE_MODIFIED -> notes.sortedWith(
+                compareByDescending<NoteItem> { it.pinned }
                     .thenByDescending { it.updatedAt }
             )
         }.toMutableList()
@@ -276,8 +281,17 @@ object NoteStorage {
                 updatedAt = now
             ),
             NoteItem(
-                title = "Quick Finance Ideea",
-                content = "Log daily cash expenses right after dinner so
+                title = "Quick Finance Idea",
+                content = "Log daily cash expenses right after dinner so nothing gets missed.",
+                colorHex = "#CBF0F8",
+                backgroundName = "None",
+                pinned = false,
+                customOrder = 1,
+                createdAt = now,
+                updatedAt = now
             )
         )
+        saveNotes(context, starter, NoteSortMode.CUSTOM)
+        return starter
     }
+}
