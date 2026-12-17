@@ -494,7 +494,17 @@ class NotesActivity : AppCompatActivity() {
         }
 
         if (indexInGroup > 0) {
-            
+            val upBtn = Button(this).apply {
+                text = "↑"
+                setOnClickListener { swapOrderInGroup(note, -1) }
+            }
+            orderRow.addView(upBtn)
+        }
+        if (indexInGroup < groupSize - 1) {
+            val downBtn = Button(this).apply {
+                text = "↓"
+                
+            }
         }
 
         return card
