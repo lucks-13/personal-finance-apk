@@ -482,8 +482,19 @@ class NotesActivity : AppCompatActivity() {
             val metaView = TextView(this).apply {
                 text = attachments.joinToString("  •  ")
                 textSize = 12f
-                setTextColor(Color)
+                setTextColor(Color.parseColor("#3C4043"))
+                setPadding(0, 8, 0, 4)
             }
+            card.addView(metaView)
+        }
+
+        if (sortMode == NoteSortMode.CUSTOM && groupSize > 1) {
+            val orderRow = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+        }
+
+        if (indexInGroup > 0) {
+            
         }
 
         return card
