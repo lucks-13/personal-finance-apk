@@ -842,8 +842,16 @@ class NotesActivity : AppCompatActivity() {
                     imageUriStr = uriStr
                     refreshMediaStatus()
                 }
-                pickImageLauncher.launch(a)
+                pickImageLauncher.launch(arrayOf("image/*"))
             }
+        }
+        val addDrawingBtn = Button(this).apply {
+            text = "+ Drawing"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 6 }
+            setOnC
         }
     }
 
