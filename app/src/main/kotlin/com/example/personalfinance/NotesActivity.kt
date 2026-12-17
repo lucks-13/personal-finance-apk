@@ -109,6 +109,11 @@ class NotesActivity : AppCompatActivity() {
         }
 
         sortModeBtn = Button(this).apply {
+            text = "Sort: ${sortMode.label}"
+            setOnClickListener { openSortChooser() }
+        }
+
+        archiveToggleBtn = Button(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
             setOnClickListener {
                 showArchivedOnly = !showArchivedOnly
@@ -121,13 +126,13 @@ class NotesActivity : AppCompatActivity() {
         headerRow.addView(headerTitle)
         headerRow.addView(sortModeBtn)
         headerRow.addView(archiveToggleBtn)
-        root.addView(headerRow)
+        contentWrap.addView(headerRow)
 
         val searchInput = EditText(this).apply {
-            hint = "Search your notes, labels, checklists..."
+            hint = "Search notes, labels, checklists..."
             setSingleLine(true)
             setPadding(28, 20, 28, 20)
-            background = roundedBg("#FFFFFF", "#DADCE0", 28f)
+            background = roundedBg("#FFFFFF", "#DADCE0", 24f)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -137,9 +142,12 @@ class NotesActivity : AppCompatActivity() {
                 override fun afterTextChanged(s: Editable?) {}
             })
         }
-        root.addView(searchInput)
+        contentWrap.addView(searchInput)
 
-        val quickBar = LinearLayout(this).apply {
+        val labelScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 10, 0, 4)
+        }
+        labelFilterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(28, 20, 20, 20)
