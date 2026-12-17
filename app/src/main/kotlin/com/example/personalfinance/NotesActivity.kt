@@ -827,7 +827,7 @@ class NotesActivity : AppCompatActivity() {
         val insertScroll = HorizontalScrollView(this).apply {
             setPadding(0, 4, 0, 8)
         }
-        val insertRow = LinearLayout(this).apply{
+        val insertRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
 
@@ -838,7 +838,7 @@ class NotesActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = 6 }
             setOnClickListener {
-                pendingImageCallback = {
+                pendingImageCallback = { uriStr ->
                     imageUriStr = uriStr
                     refreshMediaStatus()
                 }
@@ -899,7 +899,7 @@ class NotesActivity : AppCompatActivity() {
                 )
                 AlertDialog.Builder(this@NotesActivity)
                     .setTitle(NoteStorage.formatEditedLabel(target.updatedAt))
-                    .setItems(actions) { _, wich ->
+                    .setItems(actions) { _, which ->
                         when (which) {
                             0 -> {
                                 allNotes.removeAll { it.id == target.id }
@@ -909,7 +909,7 @@ class NotesActivity : AppCompatActivity() {
                             1 -> {
                                 val copyItem = target.duplicate().apply {
                                     title = titleInput.text.toString().trim().let {
-                                        if (it.ifBlank()) "" else "$it (Copy)"
+                                        if (it.isBlank()) "" else "$it (Copy)"
                                     }
                                     content = contentInput.text.toString().trim()
                                 }
@@ -920,12 +920,12 @@ class NotesActivity : AppCompatActivity() {
                             2 -> {
                                 val shareBody = buildString {
                                     val t = titleInput.text.toString().trim()
-                                    val c = contentInput.text.toString()
+                                    val c = contentInput.text.toString().trim()
                                     if (t.isNotEmpty()) append(t).append("\n\n")
                                     if (c.isNotEmpty()) append(c).append("\n")
                                     for (chk in workingChecklist) {
                                         if (chk.text.isNotBlank()) {
-                                            append(if (chk.checked)) "[x] " else "[ ] ").append(chk.text.trim()).append("\n")
+                                            append(if (chk.checked) "[x] " else "[ ] ").append(chk.text.trim()).append("\n")
                                         }
                                     }
                                 }
@@ -980,14 +980,14 @@ class NotesActivity : AppCompatActivity() {
                     .map { it.copy(text = it.text.trim()) }
                     .filter { it.text.isNotEmpty() }
                     .toMutableList()
-                
+
                 val hasAnything = cleanTitle.isNotEmpty() ||
                     cleanContent.isNotEmpty() ||
                     cleanChecklist.isNotEmpty() ||
                     imageUriStr.isNotBlank() ||
                     drawingText.isNotBlank() ||
                     audioUriStr.isNotBlank()
-                
+
                 if (!hasAnything) {
                     Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
@@ -1011,7 +1011,22 @@ class NotesActivity : AppCompatActivity() {
                 target.drawingSummary = drawingText
                 target.labels.clear()
                 target.labels.addAll(workingLabels)
-                target.coll
+                target.collaborators.clear()
+                target.collaborators.addAll(workingCollabs)
+                target.updatedAt = System.currentTimeMillis()
+
+                if (isNew) {
+                    target.createdAt = target.updatedAt
+                    target.customOrder = allNotes.size
+                    allNotes.add(target)
+                }
+
+                if (remainderMillis != null) {
+                    val alarmEvent = CalenderEventItem(
+                        id = target.id,
+                        title = cleanTitle.ifBlank { "No" }
+                    )
+                }
             }
     }
 
