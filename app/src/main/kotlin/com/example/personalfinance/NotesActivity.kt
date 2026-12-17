@@ -816,10 +816,13 @@ class NotesActivity : AppCompatActivity() {
                 ).apply { rightMargin = 8 }
                 setOnClickListener {
                     selectedBg = bgName
-                    Toast.makeText(this@NotesActivity, "Background: $bgName", Toast.)
+                    Toast.makeText(this@NotesActivity, "Background: $bgName", Toast.LENGTH_SHORT).show()
                 }
             }
+            bgRow.addView(bgBtn)
         }
+        bgScroll.addView(bgRow)
+        dialogLayout.addView()
     }
 
    
