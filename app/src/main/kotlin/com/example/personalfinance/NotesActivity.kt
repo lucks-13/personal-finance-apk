@@ -627,7 +627,7 @@ class NotesActivity : AppCompatActivity() {
         dialogLayout.addView(contentInput)
 
         val checklistSection = LinearLayout(this).apply {
-            orientation =  LinearLayout.VERTICAL
+            orientation = LinearLayout.VERTICAL
             setPadding(0, 8, 0, 8)
         }
 
@@ -640,12 +640,12 @@ class NotesActivity : AppCompatActivity() {
                 }
                 val cb = CheckBox(this).apply {
                     isChecked = item.checked
-                    setOnCheckedChangeListener { _, checked = checked }
+                    setOnCheckedChangeListener { _, checked -> item.checked = checked }
                 }
                 val itemInput = EditText(this).apply {
                     setText(item.text)
                     hint = "Tick box item"
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout, LayoutParams.WRAP_CONTENT, 1f)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     addTextChangedListener(object : TextWatcher {
                         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                         override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -679,14 +679,14 @@ class NotesActivity : AppCompatActivity() {
 
         fun refreshMediaStatus() {
             val parts = mutableListOf<String>()
-            if (workingChecklist.isEmpty()) parts.add("List (${workingChecklist.size} items)")
+            if (workingChecklist.isNotEmpty()) parts.add("List (${workingChecklist.size} items)")
             if (imageUriStr.isNotBlank()) parts.add("Image: $imageUriStr")
             if (drawingText.isNotBlank()) parts.add("Drawing: $drawingText")
             if (audioUriStr.isNotBlank()) parts.add("Audio: $audioUriStr")
             if (workingLabels.isNotEmpty()) parts.add("Labels: ${workingLabels.joinToString(", ")}")
             if (workingCollabs.isNotEmpty()) parts.add("Collaborators: ${workingCollabs.joinToString(", ")}")
             mediaStatusView.text = parts.joinToString("\n")
-            mediaStatusView.visibility = if (parts.isEmpty()) View.Gone else View.VISIBLE
+            mediaStatusView.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
         }
         refreshMediaStatus()
         dialogLayout.addView(mediaStatusView)
@@ -761,7 +761,20 @@ class NotesActivity : AppCompatActivity() {
         }
         val clearFmtBtn = Button(this).apply {
             text = "Clear"
+            setOnClickListener {
+                textStyle = TextStyleMode.BODY
+                isBold = false
+                isItalic = false
+                isUnderlined = false
+                applyContentFormat()
+            }
         }
+
+        formatRow.addView(boldBtn)
+        formatRow.addView(italicBtn)
+        formatRow.addView(underlineBtn)
+        formatRow.addView
+
     }
 
    
