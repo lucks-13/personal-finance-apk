@@ -373,6 +373,16 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
+    private fun buildNoteList(notes: List<NoteItem>): LinearLayout {
+        val list = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        notes.forEachIndexed { idx, note ->
+            list.addView(buildNoteCard(note, idx, ))
+        }
+        return list
+    }
+
     private fun buildTwoColumnGrid(notes: List<NoteItem>): LinearLayout {
         val columnsWrapper = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
