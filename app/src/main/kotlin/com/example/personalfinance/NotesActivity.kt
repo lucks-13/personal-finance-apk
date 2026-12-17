@@ -827,7 +827,16 @@ class NotesActivity : AppCompatActivity() {
         val insertScroll = HorizontalScrollView(this).apply {
             setPadding(0, 4, 0, 8)
         }
-        val insertRow = LinearLayout(thi)
+        val insertRow = LinearLayout(this).apply{
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        val addImageBtn = Button(this).apply {
+            text = "+ Image"
+            ayoutParams = LinearLayout.LayoutParams(
+
+            )
+        }
     }
 
    
