@@ -474,7 +474,8 @@ class NotesActivity : AppCompatActivity() {
             val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
             attachments.add("Remainder: $remFmt")
         }
-        if (note.backgroundName != "None") 
+        if (note.backgroundName != "None") attachments.add("BG: ${note.backgroundName}")
+        if (note.labels.isNotEmpty()) attachments.add(note.labels.joinToString(" ") )
 
         return card
     }
