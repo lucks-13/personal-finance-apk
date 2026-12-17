@@ -333,7 +333,15 @@ class NotesActivity : AppCompatActivity() {
         }
 
         if (filtered.isEmpty()) {
-            
+            val emptyView = TextView(this).apply {
+                text = when {
+                    showArchivedOnly -> "No archived notes."
+                    searchQuery.isNotEmpty() -> "No matching notes."
+                    else -> "No notes yet. Tap 'Take a note...' above!"
+                }
+                textSize = 15f
+                set
+            }
         }
 
         if (filtered.isEmpty()) {
