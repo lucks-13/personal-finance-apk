@@ -43,8 +43,10 @@ class NotesActivity : AppCompatActivity() {
     private var allNotes: MutableList<NoteItem> = mutableListOf()
     private var sortMode: NoteSortMode = NoteSortMode.CUSTOM
     private var searchQuery: String = ""
-    private var 
+    private var selectedLabelFilter: String? = null
+    private var showArchivedOnly: Boolean = false
     private lateinit var notesContainer : LinearLayout
+    private lateinit var 
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
