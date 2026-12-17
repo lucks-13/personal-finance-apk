@@ -261,8 +261,18 @@ class NotesActivity : AppCompatActivity() {
             .setTitle("Sort by")
             .setSingleChoiceItem(labels, currentIdx) { dialog, which ->
                 sortMode = NoteSortMode.entries[which]
-                No
+                NoteStorage.saveSortMode(this, sortMode)
+                sortModeBtn.text = "Sort: ${sortMode.label}"
+                persistAndRefresh()
+                dialog.dismiss()
             }
+            .show()
+    }
+
+    private fun refreshLabelChips() {
+        labelFilterRow.removeAllViews()
+        val allLabels = allNotes
+        .fil
     }
 
     private fun renderNotes() {
