@@ -911,7 +911,15 @@ class NotesActivity : AppCompatActivity() {
                                     title = titleInput.text.toString().trim().let {
                                         if (it.ifBlank()) "" else "$it (Copy)"
                                     }
-                                    content = 
+                                    content = contentInput.text.toString().trim()
+                                }
+                                allNotes.add(copyItem)
+                                persistAndRefresh()
+                                Toast.makeText(this@NotesActivity, "Copied", Toast.LENGTH_SHORT).show()
+                            }
+                            2 -> {
+                                val shareBody = buildString {
+                                    val t = titleInput
                                 }
                             }
                         }
