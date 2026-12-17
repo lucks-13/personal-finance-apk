@@ -244,9 +244,18 @@ class NotesActivity : AppCompatActivity() {
             .setTitle("Create Note Type")
             .setItems(types) { _, which ->
                 when (which) {
-                    0 -> openNoteEditor(null, startMode = )
+                    0 -> openNoteEditor(null, startMode = "TEXT")
+                    1 -> openNoteEditor(null, startMode = "LIST")
+                    2 -> openNoteEditor(null, startMode = "IMAGE")
+                    3 -> openNoteEditor(null, startMode = "DRAWING")
+                    4 -> openNoteEditor(null, startMode = "AUDIO")
                 }
             }
+            .show()
+    }
+
+    private fun openSortChooser() {
+        val labels = NoteSortMode.entries.map { it.label }.toLa
     }
 
     private fun renderNotes() {
