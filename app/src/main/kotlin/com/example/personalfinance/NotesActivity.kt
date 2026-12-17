@@ -865,9 +865,25 @@ class NotesActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = 6 }
             setOnClickListener {
-                reco
+                recordAudioClip(target.id) { path ->
+                    audioUriStr = path
+                    refreshMediaStatus()
+                }
             }
         }
+        val addTickBtn = Button(this).apply {
+            text = "+ Tick box"
+            setOnClickListener {
+                workingChecklist.add(ChecklistEntry(text = ""))
+                rebuildChecklistRows()
+                refreshMediaStatus()
+            }
+        }
+
+        insertRow.addView(addImageBtn)
+        insertRow.addView(addDrawingBtn)
+        insertRow.addView(addAudioBtn)
+        insertRow.
     }
 
    
