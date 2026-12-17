@@ -406,7 +406,7 @@ class NotesActivity : AppCompatActivity() {
 
         val titleView = TextView(this).apply {
             text = note.title.ifBlank { "(Untitled)" }
-            text = 16f
+            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -429,8 +429,8 @@ class NotesActivity : AppCompatActivity() {
 
         if (note.content.isNotBlank()) {
             val bodyView = TextView(this).apply {
-                text = note.content
-                textSize = 14f
+                text = formatNoteSpannable(note, note.content)
+                textSize = noteBodySize(note.textStyle)
                 setTypeface(null, noteTypefaceStyle(note))
                 setTextColor(Color.parseColor("#202124"))
                 setPadding(0, 8, 0, 4)
@@ -472,7 +472,7 @@ class NotesActivity : AppCompatActivity() {
         if (note.audioUri.isNotBlank()) attachments.add("Audio recorded")
         if (note.reminderAtMillis != null) {
             val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
-            attachments.add("Remainder: $remFmt")
+            attachments.add("Reminder: $remFmt")
         }
         if (note.backgroundName != "None") attachments.add("BG: ${note.backgroundName}")
         if (note.labels.isNotEmpty()) attachments.add(note.labels.joinToString(" ") { "#$it" })
@@ -489,25 +489,32 @@ class NotesActivity : AppCompatActivity() {
         }
 
         if (sortMode == NoteSortMode.CUSTOM && groupSize > 1) {
-            val orderRow = LinearLayout.HORIZONTAL
-            gravity = Gravity.END
-        }
-
-        if (indexInGroup > 0) {
-            val upBtn = Button(this).apply {
-                text = "↑"
-                setOnClickListener { swapOrderInGroup(note, -1) }
+            val orderRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.END
             }
-            orderRow.addView(upBtn)
-        }
-        if (indexInGroup < groupSize - 1) {
-            val downBtn = Button(this).apply {
-                text = "↓"
-                
+            if (indexInGroup > 0) {
+                val upBtn = Button(this).apply {
+                    text = "↑"
+                    setOnClickListener { swapOrderInGroup(note, -1) }
+                }
+                orderRow.addView(upBtn)
             }
+            if (indexInGroup < groupSize - 1) {
+                val downBtn = Button(this).apply {
+                    text = "↓"
+                    setOnClickListener { swapOrderInGroup(note, 1) }
+                }
+                orderRow.addView(downBtn)
+            }
+            card.addView(orderRow)
         }
 
         return card
+    }
+
+    private fun swapOrderInGroup(note: NoteItem, delta: Int) {
+        val sorted = NoteStorage.sortNotes(allNotes, )
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
