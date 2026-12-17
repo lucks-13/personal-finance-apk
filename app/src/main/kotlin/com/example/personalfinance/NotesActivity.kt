@@ -851,7 +851,22 @@ class NotesActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = 6 }
-            setOnC
+            setOnClickListener {
+                promptDrawingNote(drawingText) { desc ->
+                    drawingText = desc
+                    refreshMediaStatus()
+                }
+            }
+        }
+        val addAudioBtn = Button(this).apply {
+            text = "+ Audio"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 6 }
+            setOnClickListener {
+                reco
+            }
         }
     }
 
