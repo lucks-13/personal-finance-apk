@@ -590,6 +590,10 @@ class NotesActivity : AppCompatActivity() {
         topActionRow.addView(RemainderBtn)
         topActionRow.addView(archiveBtn)
         dialogLayout.addView(topActionRow)
+
+        val titleInput = EditText(this).apply {
+            hint
+        }
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
