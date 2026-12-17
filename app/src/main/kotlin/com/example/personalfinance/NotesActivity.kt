@@ -783,6 +783,14 @@ class NotesActivity : AppCompatActivity() {
         val colorRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
+        for ((hex, name) in NoteStorage.KEEP_COLORS) {
+            val swatch = Button(this).apply {
+                text = if (hex == selectedColor) "✓" else ""
+                contentDescription = name
+                background = roundedBg(hex, "#5F6368", 36f)
+                layoutParams = LinearLayout.LayoutParams(84, )
+            }
+        }
 
     }
 
