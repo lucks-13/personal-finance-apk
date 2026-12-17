@@ -904,7 +904,15 @@ class NotesActivity : AppCompatActivity() {
                             0 -> {
                                 allNotes.removeAll { it.id == target.id }
                                 persistAndRefresh()
-                                Toast.makeText()
+                                Toast.makeText(this@NotesActivity, "Deleted", Toast.LENGTH_SHORT).show()
+                            }
+                            1 -> {
+                                val copyItem = target.duplicate().apply {
+                                    title = titleInput.text.toString().trim().let {
+                                        if (it.ifBlank()) "" else "$it (Copy)"
+                                    }
+                                    content = 
+                                }
                             }
                         }
                     }
