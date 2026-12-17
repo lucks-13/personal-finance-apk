@@ -638,7 +638,16 @@ class NotesActivity : AppCompatActivity() {
                     orientation = LinearLayout.HORIZONTAL
                     gravity = Gravity.CENTER_VERTICAL
                 }
-                val cb = CheckBox(this)
+                val cb = CheckBox(this).apply {
+                    isChecked = item.checked
+                    setOnCheckedChangeListener { _, checked = checked }
+                }
+                val itemInput = EditText(this).apply {
+                    setText(item.text)
+                    hint = "Tick box item"
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout, LayoutParams.WRAP_CONTENT, 1f)
+                    addT
+                }
             }
         }
     }
