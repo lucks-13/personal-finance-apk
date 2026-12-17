@@ -431,6 +431,7 @@ class NotesActivity : AppCompatActivity() {
             val bodyView = TextView(this).apply {
                 text = note.content
                 textSize = 14f
+                setTypeface(null, noteTypefaceStyle(note))
                 setTextColor(Color.parseColor("#3C4043"))
                 setPadding(0, 12, 0, 4)
                 maxLines = 8
