@@ -221,20 +221,25 @@ class NotesActivity : AppCompatActivity() {
             onQuickCreateFinance = {
                 startActivity(
                     Intent(this, FinanceActivity::class.java)
-                    
+                        .putExtra("OPEN_NEW_FINANCE", true)
                 )
             }
         )
         root.addView(bottomBar)
 
         setContentView(root)
+        refreshLabelChips()
         renderNotes()
 
         if (intent?.hasExtra("OPEN_NEW_CHECKLIST") == true) {
             val asList = intent.getBooleanExtra("OPEN_NEW_CHECKLIST", false)
             intent.removeExtra("OPEN_NEW_CHECKLIST")
-            openNoteEditor(null, startAsChecklist = asList)
+            openNoteEditor(null, startMode = if (asList) LIST" else "TEXT")
         }
+    }
+
+    private fun openCreateTypeChooser() {
+        val types = arrayOf("Text", "List", "Image", "Drawing", "Audio")
     }
 
     private fun renderNotes() {
