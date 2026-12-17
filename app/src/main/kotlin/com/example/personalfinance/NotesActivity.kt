@@ -657,11 +657,21 @@ class NotesActivity : AppCompatActivity() {
                 val removeBtn = Button(this).apply {
                     text = "✕"
                     setOnClickListener {
-                        workingChecklist
+                        workingChecklist.removeAt(idx)
+                        rebuildChecklistRows()
                     }
                 }
+                row.addView(cb)
+                row.addView(itemInput)
+                row.addView(removeBtn)
+                checklistSection.addView(row)
             }
         }
+
+        rebuildChecklistRows()
+        dialogLayout.addView(checklistSection)
+
+        val 
     }
 
    
