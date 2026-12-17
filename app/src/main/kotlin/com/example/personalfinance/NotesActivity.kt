@@ -320,6 +320,10 @@ class NotesActivity : AppCompatActivity() {
         val filtered = allNotes.filter { note ->
             val matchesArchive note.archived == showArchivedOnly
             val matchesLabel = selectedLabelFilter == null || note.labels.contains(selectedLabelFilter)
+            val matchesQuery = if (searchQuery.isEmpty()) true
+            else {
+                val q = se
+            }
         }
 
         if (filtered.isEmpty()) {
