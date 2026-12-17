@@ -703,7 +703,20 @@ class NotesActivity : AppCompatActivity() {
             contentInput.textSize = noteBodySize(textStyle)
             contentInput.setTypeface(null, currentTypeface(isBold, isItalic))
             if (isUnderlined) {
-                val sp = SpannableString(), 
+                val sp = SpannableString(rawText)
+                sp.setSpan(UnderlineSpan(), 0, sp.length, 0)
+                contentInput.setText(sp)
+            } else {
+                contentInput.setText(rawText)
+            }
+        }
+
+        for (styleOpt in TextStyleMode.entries) {
+            val btn = Button(this).apply {
+                text = styleOpt.label
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.L
+                )
             }
         }
     }
