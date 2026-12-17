@@ -172,12 +172,12 @@ class NotesActivity : AppCompatActivity() {
             textSize = 15f
             setTextColor(Color.parseColor("#5F6368"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setOnClickListener { openNoteEditor(null, startMode = false) }
+            setOnClickListener { openNoteEditor(null, startMode = "TEXT") }
         }
 
         val newListBtn = Button(this).apply {
             text = "List"
-            setOnClickListener { openNoteEditor(null, startMode = true) }
+            setOnClickListener { openNoteEditor(null, startMode = "LIST") }
         }
 
         val newTypeBtn = Button(this).apply {
@@ -187,8 +187,8 @@ class NotesActivity : AppCompatActivity() {
 
         quickBar.addView(takeNoteLabel)
         quickBar.addView(newListBtn)
-        
-        root.addView(quickBar)
+        quickBar.addView(newTypeBtn)
+        contentWrap.addView(quickBar)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -203,18 +203,25 @@ class NotesActivity : AppCompatActivity() {
         }
 
         scrollView.addView(notesContainer)
-        root.addView(scrollView)
+        contentWrap.addView(scrollView)
+        root.addView(contentWrap)
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
             currentSection = AppSection.NOTES,
             onQuickCreateNote = { isChecklist ->
-                openNoteEditor(null, startAsChecklist = isChecklist)
+                openNoteEditor(null, startMode = if (isChecklist) "LIST" else "TEXT")
             },
             onQuickCreateEvent = {
                 startActivity(
-                    android.content.Intent(this, CalendarActivity::class.java)
+                    Intent(this, CalendarActivity::class.java)
                         .putExtra("OPEN_NEW_EVENT", true)
+                )
+            },
+            onQuickCreateFinance = {
+                startActivity(
+                    Intent(this, FinanceActivity::class.java)
+                    
                 )
             }
         )
