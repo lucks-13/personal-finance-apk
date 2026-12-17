@@ -938,12 +938,28 @@ class NotesActivity : AppCompatActivity() {
                             3 -> {
                                 promptCommaListDialog(
                                     title = "Collaborator",
-                                    hint = "Names or emails (comma sepe)"
-                                )
+                                    hint = "Names or emails (comma separated)",
+                                    initial = workingCollabs.joinToString(", ")
+                                ) { updated ->
+                                    workingCollabs.clear()
+                                    workingCollabs.addAll(updated)
+                                    refreshMediaStatus()
+                                }
                             }
-
+                            4 -> {
+                                promptCommaListDialog(
+                                    title = "Labels",
+                                    hint = "Labels (comma separated)",
+                                    initial = workingLabels.joinToString(", ")
+                                ) { updated ->
+                                    workingLabels.clear()
+                                    workingLabels.addAll(updated)
+                                    refreshMediaStatus()
+                                }
+                            }
                         }
                     }
+                    .show()
             }
         }
     }
