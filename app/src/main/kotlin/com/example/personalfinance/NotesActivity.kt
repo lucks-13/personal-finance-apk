@@ -701,6 +701,10 @@ class NotesActivity : AppCompatActivity() {
         fun applyContentFormat() {
             val rawText = contentInput.text.toString()
             contentInput.textSize = noteBodySize(textStyle)
+            contentInput.setTypeface(null, currentTypeface(isBold, isItalic))
+            if (isUnderlined) {
+                val sp = SpannableString(), 
+            }
         }
     }
 
