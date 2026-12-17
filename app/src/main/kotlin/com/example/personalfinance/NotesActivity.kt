@@ -407,64 +407,6 @@ class NotesActivity : AppCompatActivity() {
         val titleView = TextView(this).apply {
             text = note.title.ifBlank { "(Untitled)" }
             text = 16f
-            setT
-        }
-    }
-
-    private fun buildTwoColumnGrid(notes: List<NoteItem>): LinearLayout {
-        val columnsWrapper = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            weightSum = 2f
-        }
-
-        val leftCol = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                rightMargin = 10
-            }
-        }
-
-        val rightCol = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                leftMargin = 10
-            }
-        }
-
-        notes.forEachIndexed { index, note ->
-            val card = buildNoteCard(note)
-            if (index % 2 == 0) leftCol.addView(card) else rightCol.addView(card)
-        }
-
-        columnsWrapper.addView(leftCol)
-        columnsWrapper.addView(rightCol)
-        return columnsWrapper
-    }
-
-    private fun buildNoteCard(note: NoteItem): View {
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(24, 24, 24, 24)
-            background = roundedBg(note.colorHex, "#DADCE0", 20f)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                bottomMargin = 20
-            }
-            setOnClickListener {
-                openNoteEditor(note, startAsChecklist = note.checklist.isNotEmpty())
-            }
-        }
-
-        val topRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-
-        val titleView = TextView(this).apply {
-            text = note.title.ifBlank { "(Untitled)" }
-            textSize = 16f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
