@@ -533,7 +533,7 @@ class NotesActivity : AppCompatActivity() {
         var selectedBg = target.backgroundName
         var isPinned = target.pinned
         var isArchived = target.archived
-        var reminderAtMillis = target.reminderAtMillis
+        var reminderMillis = target.reminderAtMillis
         var textStyle = target.textStyle
         var isBold = target.isBold
         var isItalic = target.isItalic
@@ -550,9 +550,14 @@ class NotesActivity : AppCompatActivity() {
         }
 
         val dialogLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 22, 28, 16)
+        }
+
+        val topActionRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.END
-            setPadding(0, 0, 0, 18)
+            setPadding(0, 0, 0, 10)
         }
 
         val pinToggleBtn = Button(this).apply {
@@ -563,15 +568,15 @@ class NotesActivity : AppCompatActivity() {
             }
         }
 
-        val reinderBtn = Button(this).apply {
-            text = if (reminderAtMillis != null) "Reminder Set" else "Remainder"
+        val reminderBtn = Button(this).apply {
+            text = if (reminderMillis != null) "Reminder Set" else "Reminder"
             setOnClickListener {
-                pickRemainderDateTime(remainderMillis) { picked ->
-                    reminderMillis = ppicked
-                    text = if (remainderMillis != null) "Remainder Set" else "Remainder"
+                pickReminderDateTime(reminderMillis) { picked ->
+                    reminderMillis = picked
+                    text = if (reminderMillis != null) "Reminder Set" else "Reminder"
                     Toast.makeText(
                         this@NotesActivity,
-                        if (picked != null) "Remainder scheduled" else "Remainder cleared"
+                        if (picked != null) "Reminder scheduled" else "Reminder cleared",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -587,13 +592,14 @@ class NotesActivity : AppCompatActivity() {
         }
 
         topActionRow.addView(pinToggleBtn)
-        topActionRow.addView(RemainderBtn)
+        topActionRow.addView(reminderBtn)
         topActionRow.addView(archiveBtn)
         dialogLayout.addView(topActionRow)
 
         val titleInput = EditText(this).apply {
             hint = "Title"
             setText(target.title)
+            textSize = 18f
             setTypeface(null, Typeface.BOLD)
         }
         dialogLayout.addView(titleInput)
@@ -612,189 +618,17 @@ class NotesActivity : AppCompatActivity() {
                     if (isUnderlined && s != null) {
                         val spans = s.getSpans(0, s.length, UnderlineSpan::class.java)
                         if (spans.isEmpty() && s.isNotEmpty()) {
-                            
+                            s.setSpan(UnderlineSpan(), 0, s.length, 0)
                         }
                     }
                 }
             })
         }
-    }
-
-    private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
-        val isNew = existing == null
-        val target = existing ?: NoteItem()
-        var selectedColor = target.colorHex
-        var isPinned = target.pinned
-        val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
-
-        val dialogLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 28, 36, 16)
-        }
-
-        val titleInput = EditText(this).apply {
-            hint = "Title"
-            setText(target.title)
-            textSize = 18f
-            setTypeface(null, Typeface.BOLD)
-        }
-        dialogLayout.addView(titleInput)
-
-        val contentInput = EditText(this).apply {
-            hint = "Note..."
-            setText(target.content)
-            minLines = 3
-            gravity = Gravity.TOP
-            visibility = if (startAsChecklist && workingChecklist.isNotEmpty() && target.content.isBlank()) {
-                View.GONE
-            } else {
-                View.VISIBLE
-            }
-        }
         dialogLayout.addView(contentInput)
 
         val checklistSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 12, 0, 12)
-        }
-
-        fun rebuildChecklistRows() {
-            checklistSection.removeAllViews()
-            workingChecklist.forEachIndexed { idx, item ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
-                val cb = CheckBox(this).apply {
-                    isChecked = item.checked
-                    setOnCheckedChangeListener { _, checked -> item.checked = checked }
-                }
-                val itemInput = EditText(this).apply {
-                    setText(item.text)
-                    hint = "List item"
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                    addTextChangedListener(object : TextWatcher {
-                        override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                            item.text = s?.toString().orEmpty()
-                        }
-                        override fun afterTextChanged(s: Editable?) {}
-                    })
-                }
-                val removeBtn = Button(this).apply {
-                    text = "✕"
-                    setOnClickListener {
-                        workingChecklist.removeAt(idx)
-                        rebuildChecklistRows()
-                    }
-                }
-                row.addView(cb)
-                row.addView(itemInput)
-                row.addView(removeBtn)
-                checklistSection.addView(row)
-            }
-        }
-
-        if (startAsChecklist && workingChecklist.isEmpty()) {
-            workingChecklist.add(ChecklistEntry(text = ""))
-        }
-        rebuildChecklistRows()
-        dialogLayout.addView(checklistSection)
-
-        val addChecklistItemBtn = Button(this).apply {
-            text = "+ Add checklist item"
-            setOnClickListener {
-                workingChecklist.add(ChecklistEntry(text = ""))
-                rebuildChecklistRows()
-            }
-        }
-        dialogLayout.addView(addChecklistItemBtn)
-
-        val colorScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 16, 0, 8)
-        }
-        val colorRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
-        for ((hex, name) in NoteStorage.KEEP_COLORS) {
-            val swatch = Button(this).apply {
-                text = if (hex == selectedColor) "✓" else ""
-                contentDescription = name
-                background = roundedBg(hex, "#5F6368", 40f)
-                layoutParams = LinearLayout.LayoutParams(96, 96).apply {
-                    rightMargin = 14
-                }
-                setOnClickListener {
-                    selectedColor = hex
-                    dialogLayout.setBackgroundColor(Color.parseColor(hex))
-                    Toast.makeText(this@NotesActivity, "Color: $name", Toast.LENGTH_SHORT).show()
-                }
-            }
-            colorRow.addView(swatch)
-        }
-        colorScroll.addView(colorRow)
-        dialogLayout.addView(colorScroll)
-
-        dialogLayout.setBackgroundColor(Color.parseColor(selectedColor))
-
-        val scrollWrapper = ScrollView(this).apply {
-            addView(dialogLayout)
-        }
-
-        val builder = AlertDialog.Builder(this)
-            .setTitle(if (isNew) "New Note" else "Edit Note")
-            .setView(scrollWrapper)
-            .setPositiveButton("Save") { _, _ ->
-                val cleanTitle = titleInput.text.toString().trim()
-                val cleanContent = contentInput.text.toString().trim()
-                val cleanChecklist = workingChecklist
-                    .map { it.copy(text = it.text.trim()) }
-                    .filter { it.text.isNotEmpty() }
-                    .toMutableList()
-
-                if (cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty()) {
-                    Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-
-                target.title = cleanTitle
-                target.content = cleanContent
-                target.checklist.clear()
-                target.checklist.addAll(cleanChecklist)
-                target.colorHex = selectedColor
-                target.pinned = isPinned
-                target.updatedAt = System.currentTimeMillis()
-
-                if (isNew) {
-                    allNotes.add(target)
-                }
-                persistAndRefresh()
-            }
-            .setNegativeButton("Cancel", null)
-
-        if (!isNew) {
-            builder.setNeutralButton("Delete") { _, _ ->
-                allNotes.removeAll { it.id == target.id }
-                persistAndRefresh()
-                Toast.makeText(this, "Note deleted", Toast.LENGTH_SHORT).show()
-            }
-        }
-
-        builder.show()
-    }
-
-    private fun persistAndRefresh() {
-        allNotes = NoteStorage.sortNotes(allNotes)
-        NoteStorage.saveNotes(this, allNotes)
-        renderNotes()
-    }
-
-    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radiusPx
-            setColor(Color.parseColor(fillHex))
-            setStroke(2, Color.parseColor(strokeHex))
+            orientation =  LinearLayout.VER
         }
     }
-}
+
+   
