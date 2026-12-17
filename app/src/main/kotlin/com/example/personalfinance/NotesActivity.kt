@@ -688,6 +688,15 @@ class NotesActivity : AppCompatActivity() {
             mediaStatusView.text = parts.joinToString("\n")
             mediaStatusView.visibility = if (parts.isEmpty()) View.Gone else View.VISIBLE
         }
+        refreshMediaStatus()
+        dialogLayout.addView(mediaStatusView)
+
+        val formatRowScroll = HorizontalScrollView(this).apply {
+            setPadding(0, 8, 0, 8)
+        }
+        val formatRow = LinearLayout(this).apply {
+            orientation
+        }
     }
 
    
