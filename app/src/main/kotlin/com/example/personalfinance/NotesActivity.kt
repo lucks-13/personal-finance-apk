@@ -33,12 +33,17 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import java.io.File
-
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class NotesActivity : AppCompatActivity() {
 
-    private var allNotes : MutableList<NoteItem> = mutableListOf()
-    private var searchQuery : String = ""
+    private var allNotes: MutableList<NoteItem> = mutableListOf()
+    private var sortMode: NoteSortMode = NoteSortMode.CUSTOM
+    private var searchQuery: String = ""
+    private var 
     private lateinit var notesContainer : LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
