@@ -240,6 +240,13 @@ class NotesActivity : AppCompatActivity() {
 
     private fun openCreateTypeChooser() {
         val types = arrayOf("Text", "List", "Image", "Drawing", "Audio")
+        AlertDialog.Builder(this)
+            .setTitle("Create Note Type")
+            .setItems(types) { _, which ->
+                when (which) {
+                    0 -> openNoteEditor(null, startMode = )
+                }
+            }
     }
 
     private fun renderNotes() {
