@@ -255,7 +255,14 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun openSortChooser() {
-        val labels = NoteSortMode.entries.map { it.label }.toLa
+        val labels = NoteSortMode.entries.map { it.label }.toTypedArray()
+        val currentIdx = NoteSortMode.entries.indexOf(sortMode).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle("Sort by")
+            .setSingleChoiceItem(labels, currentIdx) { dialog, which ->
+                sortMode = NoteSortMode.entries[which]
+                No
+            }
     }
 
     private fun renderNotes() {
