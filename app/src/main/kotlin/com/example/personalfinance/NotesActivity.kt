@@ -468,7 +468,8 @@ class NotesActivity : AppCompatActivity() {
 
         val attachments = mutableListOf<String>()
         if (note.imageUri.isNotBlank()) attachments.add("Image attached")
-        if (note.drawingSummary.i)
+        if (note.drawingSummary.isNotBlank()) attachments.add("Drawing: ${note.drawingSummary}")
+        if (note.audioUri.isNotBlank()) attachments.add("Audio recorded")
 
         return card
     }
