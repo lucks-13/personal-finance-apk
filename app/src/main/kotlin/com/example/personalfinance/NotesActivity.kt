@@ -555,7 +555,13 @@ class NotesActivity : AppCompatActivity() {
             setPadding(0, 0, 0, 18)
         }
 
-        val pinToggleBtn = Butt
+        val pinToggleBtn = Button(this).apply {
+            text = if (isPinned) "Pinned" else "Pin"
+            setOnClickListener {
+                isPinned = !isPinned
+                text = 
+            }
+        }
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
