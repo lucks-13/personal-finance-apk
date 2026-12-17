@@ -973,8 +973,17 @@ class NotesActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle(if (isNew) "New Note" else "Edit Note")
             .setView(scrollWrapper)
-            .setPositiveButton("Save") {
-                val
+            .setPositiveButton("Save") { _, _ ->
+                val cleanTitle = titleInput.text.toString().trim()
+                val cleanContent = contentInput.text.toString().trim()
+                val cleanChecklist = workingChecklist
+                    .map { it.copy(text = it.text.trim()) }
+                    .filter { it.text.isNotEmpty() }
+                    .toMutableList()
+                
+                val hasAnything = cleanTitle.isNotEmpty() ||
+                    cleanContent.isNotEmpty() ||
+                    cleanChecklist.i
             }
     }
 
