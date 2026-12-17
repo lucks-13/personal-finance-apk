@@ -592,8 +592,11 @@ class NotesActivity : AppCompatActivity() {
         dialogLayout.addView(topActionRow)
 
         val titleInput = EditText(this).apply {
-            hint
+            hint = "Title"
+            setText(target.title)
+            setTypeface(null, Typeface.BOLD)
         }
+        dialogLayout.addV
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
