@@ -810,7 +810,14 @@ class NotesActivity : AppCompatActivity() {
         for (bgName in NoteStorage.KEEP_BACKGROUNDS) {
             val bgBtn = Button(this).apply {
                 text = if (bgName == selectedBg) "✓ BG: $bgName" else "BG: $bgName"
-                layoutParams = LinearLayout.LayoutParams()
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { rightMargin = 8 }
+                setOnClickListener {
+                    selectedBg = bgName
+                    Toast.makeText(this@NotesActivity, "Background: $bgName", Toast.)
+                }
             }
         }
     }
