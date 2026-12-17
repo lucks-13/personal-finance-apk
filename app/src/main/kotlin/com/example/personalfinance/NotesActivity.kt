@@ -737,7 +737,23 @@ class NotesActivity : AppCompatActivity() {
                 applyContentFormat()
             }
         }
-        val italicBtn = 
+        val italicBtn = Button(this).apply {
+            text = "I"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 6 }
+            setOnClickListener {
+                isItalic = !isItalic
+                applyContentFormat()
+            }
+        }
+        val underlineBtn = Button(this).apply {
+            text = "U"
+            layoutParams = LinearLayout.LayoutParams(
+                
+            )
+        }
     }
 
    
