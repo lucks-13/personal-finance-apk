@@ -282,7 +282,14 @@ class NotesActivity : AppCompatActivity() {
             return
         }
 
-        val 
+        val allBtn = Button(this).apply {
+            text = if (selectedLabelFilter == null) "✓ All" else "All"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 8 }
+            setO
+        }
     }
 
     private fun renderNotes() {
