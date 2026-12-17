@@ -522,7 +522,16 @@ class NotesActivity : AppCompatActivity() {
         sorted.add(targetIdx, item)
         sorted.forEachIndexed { i, n -> n.customOrder = i }
         allNotes = sorted
-        NoteStorage.save
+        NoteStorage.saveNotes(this, allNotes, sortMode)
+        renderNotes()
+    }
+
+    private fun openNoteEditor(existing: NoteItem?, startMode: String) {
+        val isNew = existing == null
+        val target = existing ?: NoteItem()
+        var selectedColor = target.colorHex
+        var selectedBg = target.backgroundName
+        var is
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
