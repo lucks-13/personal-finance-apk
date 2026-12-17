@@ -566,7 +566,14 @@ class NotesActivity : AppCompatActivity() {
         val reinderBtn = Button(this).apply {
             text = if (reminderAtMillis != null) "Reminder Set" else "Remainder"
             setOnClickListener {
-                pickRemainderDateTime(remainderMillis) {}
+                pickRemainderDateTime(remainderMillis) { picked ->
+                    reminderMillis = ppicked
+                    text = if (remainderMillis != null) "Remainder Set" else "Remainder"
+                    Toast.makeText(
+                        this@NotesActivity,
+                        if (picked != null) "Rem"
+                    )
+                }
             }
         }
     }
