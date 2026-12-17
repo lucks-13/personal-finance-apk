@@ -550,8 +550,12 @@ class NotesActivity : AppCompatActivity() {
         }
 
         val dialogLayout = LinearLayout(this).apply {
-            orientation = LinearLayout.
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.END
+            setPadding(0, 0, 0, 18)
         }
+
+        val pinToggleBtn = Butt
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
