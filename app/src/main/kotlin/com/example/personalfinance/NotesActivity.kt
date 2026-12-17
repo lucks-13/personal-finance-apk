@@ -751,8 +751,16 @@ class NotesActivity : AppCompatActivity() {
         val underlineBtn = Button(this).apply {
             text = "U"
             layoutParams = LinearLayout.LayoutParams(
-                
-            )
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 6 }
+            setOnClickListener {
+                isUnderlined = !isUnderlined
+                applyContentFormat()
+            }
+        }
+        val clearFmtBtn = Button(this).apply {
+            text = "Clear"
         }
     }
 
