@@ -514,7 +514,15 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun swapOrderInGroup(note: NoteItem, delta: Int) {
-        val sorted = NoteStorage.sortNotes(allNotes, )
+        val sorted = NoteStorage.sortNotes(allNotes, NoteSortMode.CUSTOM)
+        val idx = sorted.indexOfFirst { it.id == note.id }
+        val targetIdx = idx + delta
+        if (idx < 0 || targetIdx !in sorted.indices) return
+        val item = sorted.removeAt(idx)
+        sorted.add(targetIdx, item)
+        sorted.forEachIndexed { i, n -> n.customOrder = i }
+        allNotes = sorted
+        NoteStorage.save
     }
 
     private fun openNoteEditor(existing: NoteItem?, startAsChecklist: Boolean) {
