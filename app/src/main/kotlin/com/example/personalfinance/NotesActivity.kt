@@ -1021,18 +1021,18 @@ class NotesActivity : AppCompatActivity() {
                     allNotes.add(target)
                 }
 
-                if (remainderMillis != null) {
-                    val alarmEvent = CalenderEventItem(
+                if (reminderMillis != null) {
+                    val alarmEvent = CalendarEventItem(
                         id = target.id,
                         title = cleanTitle.ifBlank { "Note Reminder" },
-                        notes = cleanContent.ifBlank { "Keep note remainder" },
-                        startAtMillis = remainderMillis!!,
+                        notes = cleanContent.ifBlank { "Keep note reminder" },
+                        startAtMillis = reminderMillis!!,
                         alarmEnabled = true,
                         amountTag = "Note"
                     )
-                    CalenderAlarmScheduler.scheduleEventAlarm(this, alarmEvent)
+                    CalendarAlarmScheduler.scheduleEventAlarm(this, alarmEvent)
                 } else {
-                    CalenderAlarmScheduler.cancelEventAlarm(this, target.id)
+                    CalendarAlarmScheduler.cancelEventAlarm(this, target.id)
                 }
 
                 persistAndRefresh()
@@ -1040,9 +1040,23 @@ class NotesActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .show()
 
-            if (startMode == "IMAGE" && imageUriStr.isBlank()) {
-                
+        if (startMode == "IMAGE" && imageUriStr.isBlank()) {
+            pendingImageCallback = { uriStr ->
+                imageUriStr = uriStr
+                refreshMediaStatus()
             }
+            pickImageLauncher.launch(arrayOf("image/*"))
+        } else if (startMode == "DRAWING" && drawingText.isBlank()) {
+            promptDrawingNote("") { desc ->
+                drawingText = desc
+                refreshMediaStatus()
+            }
+        } else if (startMode == "AUDIO" && audioUriStr.isBlank()) {
+            recordAudioClip(target.id) { path ->
+                audioUriStr = path
+                refreshMediaStatus()
+            }
+        }
     }
 
-   
+    private fun pickReminderDateTime
