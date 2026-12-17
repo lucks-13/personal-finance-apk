@@ -883,7 +883,23 @@ class NotesActivity : AppCompatActivity() {
         insertRow.addView(addImageBtn)
         insertRow.addView(addDrawingBtn)
         insertRow.addView(addAudioBtn)
-        insertRow.
+        insertRow.addView(addTickBtn)
+        insertScroll.addView(insertRow)
+        dialogLayout.addView(insertScroll)
+
+        val moreMenuBtn = Button(this).apply {
+            text = "More options (${NoteStorage.formatEditedLabel(target.updatedAt)})"
+            setOnClickListener {
+                val actions = arrayOf(
+                    "Delete",
+                    "Make a copy",
+                    "Send",
+                    "Collaborator",
+                    "Labels"
+                )
+                AlertDialog.Builder(this@No)
+            }
+        }
     }
 
    
