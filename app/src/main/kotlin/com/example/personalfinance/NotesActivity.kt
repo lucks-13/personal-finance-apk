@@ -111,18 +111,22 @@ class NotesActivity : AppCompatActivity() {
         sortModeBtn = Button(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
             setOnClickListener {
-                showArchivedOnly = !sho
+                showArchivedOnly = !showArchivedOnly
+                text = if (showArchivedOnly) "Active" else "Archive"
+                renderNotes()
             }
         }
 
         headerRow.addView(backBtn)
         headerRow.addView(headerTitle)
+        headerRow.addView(sortModeBtn)
+        headerRow.addView(archiveToggleBtn)
         root.addView(headerRow)
 
         val searchInput = EditText(this).apply {
-            hint = "Search your notes..."
+            hint = "Search your notes, labels, checklists..."
             setSingleLine(true)
-            setPadding(32, 24, 32, 24)
+            setPadding(28, 20, 28, 20)
             background = roundedBg("#FFFFFF", "#DADCE0", 28f)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
