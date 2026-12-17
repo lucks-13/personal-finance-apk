@@ -695,7 +695,12 @@ class NotesActivity : AppCompatActivity() {
             setPadding(0, 8, 0, 8)
         }
         val formatRow = LinearLayout(this).apply {
-            orientation
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        fun applyContentFormat() {
+            val rawText = contentInput.text.toString()
+            contentInput.textSize = noteBodySize(textStyle)
         }
     }
 
