@@ -921,7 +921,14 @@ class NotesActivity : AppCompatActivity() {
                                 val shareBody = buildString {
                                     val t = titleInput.text.toString().trim()
                                     val c = contentInput.text.toString()
-                                    if (t.isNotEmpty()) append(t)
+                                    if (t.isNotEmpty()) append(t).append("\n\n")
+                                    if (c.isNotEmpty()) append(c).append("\n")
+                                    for (chk in workingChecklist) {
+                                        if (chk.text.isNotBlank()) {
+                                            append(if (chk.checked)) "[x] " else "[ ] ").append(chk.text.trim()).append("\n")
+                                            
+                                        }
+                                    }
                                 }
                             }
                         }
