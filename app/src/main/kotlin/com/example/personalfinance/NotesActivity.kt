@@ -685,7 +685,8 @@ class NotesActivity : AppCompatActivity() {
             if (audioUriStr.isNotBlank()) parts.add("Audio: $audioUriStr")
             if (workingLabels.isNotEmpty()) parts.add("Labels: ${workingLabels.joinToString(", ")}")
             if (workingCollabs.isNotEmpty()) parts.add("Collaborators: ${workingCollabs.joinToString(", ")}")
-            mediaStatus
+            mediaStatusView.text = parts.joinToString("\n")
+            mediaStatusView.visibility = if (parts.isEmpty()) View.Gone else View.VISIBLE
         }
     }
 
