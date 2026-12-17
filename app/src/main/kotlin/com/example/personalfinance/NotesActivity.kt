@@ -571,10 +571,16 @@ class NotesActivity : AppCompatActivity() {
                     text = if (remainderMillis != null) "Remainder Set" else "Remainder"
                     Toast.makeText(
                         this@NotesActivity,
-                        if (picked != null) "Rem"
-                    )
+                        if (picked != null) "Remainder scheduled" else "Remainder cleared"
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
+        }
+
+        val archiveBtn = Button(this).apply {
+            text = if (isArchived) "Unarchive" else "Archive"
+            setOn
         }
     }
 
