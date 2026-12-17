@@ -263,8 +263,14 @@ object NoteStorage {
             NoteItem(
                 title = "Monthly Budget Checklist",
                 checklist = mutableListOf(
-                    ChecklistEntry(text = "Pay electricity & ")
+                    ChecklistEntry(text = "Pay electricity & internet bills", checked = true),
+                    ChecklistEntry(text = "Transfer 20% to savings", checked = false),
+                    ChecklistEntry(text = "Review UPI subscriptions", checked = false)
                 ),
+                colorHex = "#FFF475",
+                backgroundName = "Finance",
+                pinned = true,
+                labels = m
             )
         )
     }
