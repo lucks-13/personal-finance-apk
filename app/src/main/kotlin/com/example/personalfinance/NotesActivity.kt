@@ -71,20 +71,27 @@ class NotesActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         sortMode = NoteStorage.loadSortMode(this)
-        allNotes = NoteStorage.load
-
         allNotes = NoteStorage.loadNotes(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#F5F6F8"))
-            setPadding(32, 32, 32, 32)
+            setPadding(28, 28, 28, 16)
+        }
+
+        val contentWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                0,
+                1f
+            )
         }
 
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, 20)
+            setPadding(0, 0, 0, 14)
         }
 
         val backBtn = Button(this).apply {
@@ -97,7 +104,8 @@ class NotesActivity : AppCompatActivity() {
             textSize = 22f
             setTypeface(null, Typeface.BOLD)
             setTextColor(Color.parseColor("#202124"))
-            setPadding(24, 0, 0, 0)
+            setPadding(16, 0, 8, 0)
+            layoutParams = 
         }
 
         headerRow.addView(backBtn)
