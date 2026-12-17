@@ -674,7 +674,13 @@ class NotesActivity : AppCompatActivity() {
         val mediaStatusView = TextView(this).apply {
             textSize = 12f
             setTextColor(Color.parseColor("#202124"))
-            
+            setPadding(0, 6, 0, 6)
+        }
+
+        fun refreshMediaStatus() {
+            val parts = mutableListOf<String>()
+            if (workingChecklist.isEmpty()) parts.add("List (${workingChecklist.size} items)")
+            if (imageUriStr.isNotBlank)
         }
     }
 
