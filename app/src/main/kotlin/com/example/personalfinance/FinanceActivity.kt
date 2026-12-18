@@ -103,8 +103,16 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
             background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
-            layout
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
         }
+        val splitHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val splitTitle = Text
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
