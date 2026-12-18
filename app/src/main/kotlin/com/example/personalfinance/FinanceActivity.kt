@@ -168,8 +168,21 @@ class FinanceActivity : AppCompatActivity() {
             setOnClickListener { openAddFundDialog() }
         }
         investHeader.addView(investTitle)
-        investHeader.addView
+        investHeader.addView(addFundBtn)
+        investCard.addView(investHeader)
 
+        investmentPieChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                420
+            )
+        }
+        investCard.addView(investmentPieChart)
+
+        investmentLegendText = TextView(this).apply {
+            textSize = 13f
+            set
+        }
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
