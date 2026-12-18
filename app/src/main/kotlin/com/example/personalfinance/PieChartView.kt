@@ -42,6 +42,14 @@ class PieChartView(context: Context) : View(context) {
         val size = minOf(width, height) * 0.85f
         val left = (width - size) / 2f
         val top = (height - size) / 2f
-        oval.set(left, top, left + si)
+        oval.set(left, top, left + size, top + size)
+
+        var startAngle = -90f
+        for (slice in slices) {
+            val sweep = (slice.value / total) * 360f
+            paint.color = Color.parseColor(slice.colorHex)
+            canvas.drawArc(oval, startAngle, sweep, true, paint)
+            startAngle += sweep
+        }
     }
 }
