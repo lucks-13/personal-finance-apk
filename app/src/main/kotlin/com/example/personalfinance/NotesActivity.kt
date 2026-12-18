@@ -1192,8 +1192,15 @@ class NotesActivity : AppCompatActivity() {
         return when {
             bold && italic -> Typeface.BOLD_ITALIC
             bold -> Typeface.BOLD
-            italic -> 
+            italic -> Typeface.ITALIC
+            else -> Typeface.NORMAL
         }
     }
+
+    private fun noteTypefaceStyle(note: NoteItem): Int {
+        allNotes = NoteStorage.sortNotes(allNotes, sortMode)
+    }
+
+
 
 
