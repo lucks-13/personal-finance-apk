@@ -44,7 +44,7 @@ class CalendarActivity : AppCompatActivity() {
         }
 
         val backBtn = Button(this).apply {
-            text = "← Back"
+            text = "Back"
             setOnClickListener { finish() }
         }
 

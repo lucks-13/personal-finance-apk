@@ -21,7 +21,7 @@ class AlarmReceiver : BroadcastReceiver() {
         }
 
         val eventTitle = intent.getStringExtra("EVENT_TITLE")?.takeIf { it.isNotBlank() }
-            ?: "PersonalFinance Alarm"
+            ?: "Personal Finance Alarm"
         val eventNotes = intent.getStringExtra("EVENT_NOTES")?.trim().orEmpty()
         val eventTag = intent.getStringExtra("EVENT_TAG")?.trim().orEmpty()
 
@@ -76,7 +76,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-            .setContentTitle("⏰ $title")
+            .setContentTitle(title)
             .setContentText(reason)
             .setStyle(NotificationCompat.BigTextStyle().bigText(reason))
             .setPriority(NotificationCompat.PRIORITY_HIGH)

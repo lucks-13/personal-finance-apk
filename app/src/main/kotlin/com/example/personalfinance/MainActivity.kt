@@ -223,7 +223,7 @@ class MainActivity : AppCompatActivity() {
                     }
                 }
                 val nTitle = TextView(this).apply {
-                    val pinPrefix = if (note.pinned) "📌 " else ""
+                    val pinPrefix = if (note.pinned) "[Pinned] " else ""
                     text = "$pinPrefix${note.title.ifBlank { "(Untitled)" }}"
                     textSize = 15f
                     setTypeface(null, Typeface.BOLD)
