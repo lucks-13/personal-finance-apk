@@ -106,7 +106,20 @@ object FinanceStorage {
 
     fun loadFunds(context: Context): MutableList<InvestmentFund> {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .get
+            .getString(KEY_FUNDS, null) ?: return seedSampleFunds(context)
+        val result = mutableListOf<InvestmentFund>()
+        val arr = JSONArray(raw)
+        for (i in 0 until arr.length()) {
+            val obj = arr.getJSONObject(i)
+            result.add(
+                InvestmentFund(
+                    id = obj.optString("id", UUID.randomUUID().toString()),
+                    name = obj.optString("name", "")
+
+                )
+            )
+        }
+        return result
     }
 
     fun formatDate(millis: Long): String {
