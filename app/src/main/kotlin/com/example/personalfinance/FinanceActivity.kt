@@ -41,21 +41,25 @@ class FinanceActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         entries = FinanceStorage.loadEntries(this)
-        splitConfig = FinanceStorage.load
+        splitConfig = FinanceStorage.loadIncomeSplit(this)
+        funds = FinanceStorage.loadFunds(this)
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.parseColor("#F5F6F8"))
         }
 
-        val contentWrap = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
-            setPadding(28, 28, 28, 16)
+        }
+
+        val contentWrap = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(28, 28, 28, 20)
         }
 
         val topBar = LinearLayout(this).apply {
