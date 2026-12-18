@@ -1198,9 +1198,22 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun noteTypefaceStyle(note: NoteItem): Int {
-        allNotes = NoteStorage.sortNotes(allNotes, sortMode)
+        return currentTypeface(note.isBold, note.isItalic)
     }
 
+    private fun persistAndRefresh() {
+        allNotes = NoteStorage.sortNotes(allNotes, sortMode)
+        NoteStorage.saveNotes(this, allNotes, sortMode)
+        refreshLabelChips()
+        renderNotes()
+    }
+
+    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            corner
+        }
+    }
 
 
 
