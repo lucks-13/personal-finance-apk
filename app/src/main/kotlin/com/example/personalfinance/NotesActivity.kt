@@ -1100,5 +1100,14 @@ class NotesActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Drawing")
             .setView(input)
-            .setPos
+            .setPositiveButton("Save") { _, _ ->
+                onSaved(input.text.toString().trim().ifEmpty { "Sketch note" })
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
+
+    private fun recordAudioClip(noteId: String, onSaved: (String) -> Unit) {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != P)
+    }
+
