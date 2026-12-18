@@ -1071,10 +1071,17 @@ class NotesActivity : AppCompatActivity() {
                     val choosen = Calender.getInstance().apply {
                         set(Calendar.YEAR, year)
                         set(Calendar.MONTH, month)
-                        set(Calender.DAY_OF_)
+                        set(Calender.DAY_OF_MONTH, day)
+                        set(Calendar.HOUR_OF_DAY, hour)
+                        set(Calendar.MINUTE, minute)
+                        set(Calendar.SECOND, 0)
                     }
-                }
-            
-            }
-        )
-    }
+                    onPicked(choosen.timeInMillis)
+                },
+                cal.get(Calendar.HOUR_OF_DAY),
+                cal.get(Calendar.MINUTE),
+                false
+            ).apply {
+                setButton(AlertDialog.BUTTON)
+            }.show()
+        }
