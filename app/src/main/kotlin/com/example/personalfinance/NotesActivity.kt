@@ -1180,6 +1180,14 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun note
+    private fun noteBodySize(style: TextStyleMode): Float {
+        return when (style) {
+            TextStyleMode.H1 -> 22f
+            TextStyleMode.H2 -> 18f
+            TextStyleMode.BODY -> 14f
+        }
+    }
+
+    private fun currentTypeface()
 
 
