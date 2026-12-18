@@ -2,7 +2,7 @@
 
 Hello everyone! This is my pesonal finance android app built with kotlin to bring expense tracking, google keep style note and calender events with real alarm. everything in 1 place
 
-I will continue it from V2
+I will continue it from V2.
 
 # Ai Disclosure
 
