@@ -1122,7 +1122,8 @@ class NotesActivity : AppCompatActivity() {
         }
         try {
             recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
-            recorder.setOutputFormat(MediaRecorder.setOutputFormat.MPEG_4)
+            recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
+            recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             recorder.setOutputFile(outFile.absolutePath)
             recorder.prepare()
             recorder.start()
@@ -1138,7 +1139,21 @@ class NotesActivity : AppCompatActivity() {
             .setPositiveButton("Stop") { _, _ ->
                 try {
                     recorder.stop()
-                } catch ()
+                } catch (_: RuntimeException) {
+                } finally {
+                    recorder.release()
+                }
+                onSaved(outFile.absolutePath)
             }
+            .show()
+    }
+
+    private fun promptCommaListDialog(
+        title: String,
+        hint: String,
+        initial: String,
+        onSaved: (List<String>) -> Unit
+    ) {
+        val input = EditText(this) 
     }
 
