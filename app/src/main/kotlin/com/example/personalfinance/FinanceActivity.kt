@@ -192,7 +192,17 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
-        contentWrap.addView(UiShell.se)
+        contentWrap.addView(UiShell.sectionLabel(this, "TRANSACTIONS"))
+
+        listContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+        contentWrap.addView(listContainer)
+
+        scrollView.addView(contentWrap)
+        root.addView(scrollView)
+
+        val bottomBar
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
