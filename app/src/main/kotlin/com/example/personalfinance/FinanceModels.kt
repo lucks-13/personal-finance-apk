@@ -95,8 +95,18 @@ object FinanceStorage {
     fun saveIncomeSplit(context: Context, config: IncomeSplitConfig) {
         val obj = JSONObject().apply {
             put("survivalPercent", config.survivalPercent)
-            put("investmentPercent")
+            put("investmentPercent", config.investmentPercent)
+            put("lifestylePercent", config.lifestylePercent)
         }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_SPLIT, obj.toString())
+            .apply()
+    }
+
+    fun loadFunds(context: Context): MutableList<InvestmentFund> {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .get
     }
 
     fun formatDate(millis: Long): String {
