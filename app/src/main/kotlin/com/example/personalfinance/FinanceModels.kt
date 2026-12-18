@@ -20,7 +20,14 @@ data class FinanceEntry(
 
 data class IncomeSplitConfig(
     var survivalPercent: Double = 50.0,
-    var investmentPerce
+    var investmentPercent: Double = 30.0,
+    var lifestylePercent: Double = 20.0
+)
+
+data class InvestmentFund(
+    val id: String = UUID.randomUUID().toString(),
+    var name: String = "",
+    var market: 
 )
 
 object FinanceStorage {
