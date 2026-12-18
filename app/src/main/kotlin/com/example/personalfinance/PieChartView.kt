@@ -13,4 +13,10 @@ data class ChartSlice(
     val colorHex: String
 )
 
-class PieChartView()
+class PieChartView(context: Context) : View(context) {
+
+    private var slices: List<ChartSlice> = emptyList()
+    private val paint = Paint(Paint.ANTI_ALIAS).apply {
+
+    }
+}
