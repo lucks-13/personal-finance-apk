@@ -30,11 +30,18 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var splitLegendText: TextView
     private lateinit var splitPieChart: PieChartView
     private lateinit var investmentLegendText: TextView
+    private lateinit var investmentPieChart: PieChartView
+    private lateinit var fundsListContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
+
+    private val fundPalette = listOf(
+        "#1A73E8", "#34A853", "#FBBC04", "#EA4335", "#9334E6", "#00ACC1", "#F4511E", "#5F6368"
+    )
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         entries = FinanceStorage.loadEntries(this)
+        splitConfig = FinanceStorage.load
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
