@@ -16,7 +16,13 @@ data class ChartSlice(
 class PieChartView(context: Context) : View(context) {
 
     private var slices: List<ChartSlice> = emptyList()
-    private val paint = Paint(Paint.ANTI_ALIAS).apply {
-
+    private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.FILL
     }
+    private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#5F6368")
+        textSize = 32f
+        textAlign = Paint.Align.CENTER
+    }
+    private val oval = RectF
 }
