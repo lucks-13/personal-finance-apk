@@ -140,6 +140,17 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#3C4043"))
             setPadding(0, 8, 0, 0)
         }
+        splitCard.addView(splitLegendText)
+        contentWrap.addView(splitCard)
+
+        val investCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 18, 22, 18)
+            background =UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams
+            )
+        }
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
