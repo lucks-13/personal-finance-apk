@@ -129,10 +129,16 @@ object FinanceStorage {
             arr.put(
                 JSONObject().apply {
                     put("id", fund.id)
-                    put
+                    put("name", fund.name)
+                    put("market", fund.market)
+                    put("allocationPercent", fund.allocationPercent)
                 }
             )
         }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_FUNDS, arr.toString())
+            .apply()
     }
 
     fun formatDate(millis: Long): String {
@@ -159,4 +165,6 @@ object FinanceStorage {
         saveEntries(context, starter)
         return starter
     }
+
+    private fun seedSampleFunds(name = "Nifty 50 Index Fund", market = "")
 }
