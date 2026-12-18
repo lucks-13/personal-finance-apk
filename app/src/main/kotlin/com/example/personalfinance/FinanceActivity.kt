@@ -23,9 +23,13 @@ import kotlin.math.abs
 class FinanceActivity : AppCompatActivity() {
 
     private var entries: MutableList<FinanceEntry> = mutableListOf()
-    private var splitConfig: IncomeSplitConfig = IncomeSplitConfig
+    private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
+    private var funds: MutableList<InvestmentFund> = mutableListOf()
 
     private lateinit var summaryText: TextView
+    private lateinit var splitLegendText: TextView
+    private lateinit var splitPieChart: PieChartView
+    private lateinit var investmentLegendText: TextView
     private lateinit var listContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
