@@ -1211,9 +1211,9 @@ class NotesActivity : AppCompatActivity() {
     private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
-            corner
+            cornerRadius = radiusPx
+            setColor(Color.parseColor(fillHex))
+            setStroke(2, Color.parseColor(strokeHex))
         }
     }
-
-
-
+}
