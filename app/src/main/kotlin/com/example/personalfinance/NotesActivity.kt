@@ -1127,7 +1127,18 @@ class NotesActivity : AppCompatActivity() {
             recorder.prepare()
             recorder.start()
         } catch (e: Exception) {
-            Toast.makeText(this)
+            Toast.makeText(this, "Unable to start recording", Toast.LENGTH_SHORT).show()
+            return
         }
+
+        AlertDialog.Builder(this)
+            .setTitle("Recording Audio...")
+            .setMessage("Tap Stop to save recording.")
+            .setCancelable(false)
+            .setPositiveButton("Stop") { _, _ ->
+                try {
+                    recorder.stop()
+                } catch ()
+            }
     }
 
