@@ -247,9 +247,19 @@ class FinanceActivity : AppCompatActivity() {
             listOf(
                 ChartSlice("Survival", splitConfig.survivalPercent.toFloat(), "#1A73E8"),
                 ChartSlice("Investment", splitConfig.investmentPercent.toFloat(), "#34A853"),
-                ChartSlice("Lifestyle", split)
+                ChartSlice("Lifestyle", splitConfig.lifestylePercent.toFloat(), "#FBBC04")
             )
         )
+
+        splitLegendText.text = String.format(
+            Locale.getDefault(),
+            "Blue - Survival: %.1f%% (₹%.0f)\nGreen - Investment: %.1f%% (₹%.0f)\nYellow - Lifestyle: %.1f%% (₹%.0f)",
+            splitConfig.survivalPercent, survivalAmt,
+            splitConfig.investmentPercent, investAmt,
+            splitConfig.lifestylePercent, lifestyleAmt
+        )
+
+        val funSlices
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
