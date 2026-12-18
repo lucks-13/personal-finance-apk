@@ -24,5 +24,18 @@ class PieChartView(context: Context) : View(context) {
         textSize = 32f
         textAlign = Paint.Align.CENTER
     }
-    private val oval = RectF
+    private val oval = RectF()
+
+    fun setData(data: List<ChartSlice>) {
+        slices = data.filter { it.value > 0f }
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val total = slices.sumOf { it.value.toDouble() }.toFloat()
+        if (total <= 0f) {
+            cn
+        }
+    }
 }
