@@ -1118,7 +1118,16 @@ class NotesActivity : AppCompatActivity() {
             MediaRecorder(this)
         } else {
             @Suppress("DEPRECATION")
-            Med
+            MediaRecorder()
+        }
+        try {
+            recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
+            recorder.setOutputFormat(MediaRecorder.setOutputFormat.MPEG_4)
+            recorder.setOutputFile(outFile.absolutePath)
+            recorder.prepare()
+            recorder.start()
+        } catch (e: Exception) {
+            Toast.makeText(this)
         }
     }
 
