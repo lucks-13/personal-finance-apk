@@ -146,7 +146,7 @@ class FinanceActivity : AppCompatActivity() {
         val investCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
-            background =UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -160,7 +160,7 @@ class FinanceActivity : AppCompatActivity() {
             text = "Investment Allocation"
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#202124")) 
+            setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val addFundBtn = Button(this).apply {
@@ -202,8 +202,6 @@ class FinanceActivity : AppCompatActivity() {
         scrollView.addView(contentWrap)
         root.addView(scrollView)
 
-        val bottomBar
-
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
             currentSection = AppSection.FINANCE,
@@ -240,6 +238,10 @@ class FinanceActivity : AppCompatActivity() {
             totalIncome,
             totalExpense
         )
+
+        val survivalAmt = totalIncome * (splitConfig.survivalPercent / 100.0)
+        val investAmt = totalIncome * (splitConfig.investmentPercent / 100.0)
+        val lifestyleAmt = totalIncome * ()
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
