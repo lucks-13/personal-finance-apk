@@ -27,12 +27,15 @@ data class IncomeSplitConfig(
 data class InvestmentFund(
     val id: String = UUID.randomUUID().toString(),
     var name: String = "",
-    var market: 
+    var market: String = "India",
+    var allocationPercent: Double = 0.0
 )
 
 object FinanceStorage {
     private const val PREFS_NAME = "personal_finance_prefs"
     private const val KEY_ENTRIES = "finance_entries_json"
+    private const val KEY_SPLIT = "income_split_json"
+    private const val KEY_FUNDS = "investment_funds_json"
 
     fun loadEntries(context: Context): MutableList<FinanceEntry> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -77,6 +80,8 @@ object FinanceStorage {
             .putString(KEY_ENTRIES, arr.toString())
             .apply()
     }
+
+    fun loadIncomeSplit
 
     fun formatDate(millis: Long): String {
         return SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(millis))
