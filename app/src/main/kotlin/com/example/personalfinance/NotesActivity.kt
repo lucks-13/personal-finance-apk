@@ -1110,7 +1110,15 @@ class NotesActivity : AppCompatActivity() {
     private fun recordAudioClip(noteId: String, onSaved: (String) -> Unit) {
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 2001)
-            Toast.makeText(this, "Grant micro")
+            Toast.makeText(this, "Grant microphone permission and tap Audio again", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val outFile = File(filesDir, "note_audio_$noteId.m4a")
+        val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            MediaRecorder(this)
+        } else {
+            @Suppress("DEPRECATION")
+            Med
         }
     }
 
