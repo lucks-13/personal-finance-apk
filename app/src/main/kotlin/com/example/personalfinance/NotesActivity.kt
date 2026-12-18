@@ -1185,10 +1185,6 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun noteTypefaceStyle(note: NoteItem): Int {
-        return currentTypeface(note.isBold, note.isItalic)
-    }
-
     private fun persistAndRefresh() {
         allNotes = NoteStorage.sortNotes(allNotes, sortMode)
         NoteStorage.saveNotes(this, allNotes, sortMode)
