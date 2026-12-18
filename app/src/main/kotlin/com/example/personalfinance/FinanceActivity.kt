@@ -127,7 +127,19 @@ class FinanceActivity : AppCompatActivity() {
         splitHeader.addView(editSplitBtn)
         splitCard.addView(splitHeader)
 
-        split
+        splitPieChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                420
+            )
+        }
+        splitCard.addView(splitPieChart)
+
+        splitLegendText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(Color.parseColor("#3C4043"))
+            setPadding(0, 8, 0, 0)
+        }
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
