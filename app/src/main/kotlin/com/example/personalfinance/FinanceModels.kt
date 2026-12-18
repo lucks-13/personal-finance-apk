@@ -166,5 +166,11 @@ object FinanceStorage {
         return starter
     }
 
-    private fun seedSampleFunds(name = "Nifty 50 Index Fund", market = "")
+    private fun seedSampleFunds(context: ) {
+        val starter = mutableListOf(
+            InvestmentFund(name = "Nifty 50 Index Fund", market = "India", allocationPercent = 50.0),
+            InvestmentFund(name = "Parag Parikh Flexi Fund", market = "India", allocationPercent = 20.0),
+            InvestmentFund(name = "S&P 500 / Nasdaq 100 ETF", market = "Global", allocationPercent = 30.0)
+        )
+    }
 }
