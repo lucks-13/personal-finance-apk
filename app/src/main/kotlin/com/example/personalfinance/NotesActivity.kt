@@ -643,7 +643,7 @@ class NotesActivity : AppCompatActivity() {
                     })
                 }
                 val removeBtn = Button(this).apply {
-                    text = "✕"
+                    text = "Remove"
                     setOnClickListener {
                         workingChecklist.removeAt(idx)
                         rebuildChecklistRows()
@@ -773,7 +773,7 @@ class NotesActivity : AppCompatActivity() {
         }
         for ((hex, name) in NoteStorage.KEEP_COLORS) {
             val swatch = Button(this).apply {
-                text = if (hex == selectedColor) "✓" else ""
+                text = if (hex == selectedColor) "Selected" else ""
                 contentDescription = name
                 background = roundedBg(hex, "#5F6368", 36f)
                 layoutParams = LinearLayout.LayoutParams(84, 84).apply {
@@ -797,7 +797,7 @@ class NotesActivity : AppCompatActivity() {
         }
         for (bgName in NoteStorage.KEEP_BACKGROUNDS) {
             val bgBtn = Button(this).apply {
-                text = if (bgName == selectedBg) "✓ BG: $bgName" else "BG: $bgName"
+                text = if (bgName == selectedBg) "[x] BG: $bgName" else "BG: $bgName"
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
