@@ -99,6 +99,13 @@ class FinanceActivity : AppCompatActivity() {
         summaryCard.addView(summaryText)
         contentWrap.addView(summaryCard)
 
+        val splitCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(22, 18, 22, 18)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            layout
+        }
+
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
