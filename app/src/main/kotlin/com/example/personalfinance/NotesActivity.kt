@@ -1188,6 +1188,12 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun currentTypeface()
+    private fun currentTypeface(bold: Boolean, italic: Boolean): Int {
+        return when {
+            bold && italic -> Typeface.BOLD_ITALIC
+            bold -> Typeface.BOLD
+            italic -> 
+        }
+    }
 
 
