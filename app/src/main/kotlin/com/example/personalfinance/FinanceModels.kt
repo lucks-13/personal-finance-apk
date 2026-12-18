@@ -88,8 +88,15 @@ object FinanceStorage {
         return IncomeSplitConfig(
             survivalPercent = obj.optDouble("survivalPercent", 50.0),
             investmentPercent = obj.optDouble("investmentPercent", 30.0),
-            lifestylePercent = obj.optDouble
+            lifestylePercent = obj.optDouble("lifestylePercent", 20.0)
         )
+    }
+
+    fun saveIncomeSplit(context: Context, config: IncomeSplitConfig) {
+        val obj = JSONObject().apply {
+            put("survivalPercent", config.survivalPercent)
+            put("investmentPercent")
+        }
     }
 
     fun formatDate(millis: Long): String {
