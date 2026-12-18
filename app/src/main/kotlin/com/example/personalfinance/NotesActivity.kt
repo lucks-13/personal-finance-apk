@@ -1060,5 +1060,21 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun pickReminderDateTime(currentTimeMillis: Long?, onPicked: (Long?) -> Unit) {
-        val cal = Calender
+        val cal = Calender.getInstance().apply {
+            timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
+        }
+        DatePickerDialog(
+            this,
+            { _, year, month, day ->
+                this,
+                { _, hour, minute ->
+                    val choosen = Calender.getInstance().apply {
+                        set(Calendar.YEAR, year)
+                        set(Calendar.MONTH, month)
+                        set(Calender.DAY_OF_)
+                    }
+                }
+            
+            }
+        )
     }
