@@ -112,7 +112,14 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val splitTitle = Text
+        val splitTitle = TextView(this).apply {
+            text = "Income Split (100%)"
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor("#202124"))
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val 
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
