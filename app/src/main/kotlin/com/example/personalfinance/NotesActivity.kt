@@ -1059,29 +1059,46 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun pickReminderDateTime(currentTimeMillis: Long?, onPicked: (Long?) -> Unit) {
-        val cal = Calender.getInstance().apply {
+    private fun pickReminderDateTime(currentMillis: Long?, onPicked: (Long?) -> Unit) {
+        val cal = Calendar.getInstance().apply {
             timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
         }
         DatePickerDialog(
             this,
             { _, year, month, day ->
-                this,
-                { _, hour, minute ->
-                    val choosen = Calender.getInstance().apply {
-                        set(Calendar.YEAR, year)
-                        set(Calendar.MONTH, month)
-                        set(Calender.DAY_OF_MONTH, day)
-                        set(Calendar.HOUR_OF_DAY, hour)
-                        set(Calendar.MINUTE, minute)
-                        set(Calendar.SECOND, 0)
-                    }
-                    onPicked(choosen.timeInMillis)
-                },
-                cal.get(Calendar.HOUR_OF_DAY),
-                cal.get(Calendar.MINUTE),
-                false
-            ).apply {
-                setButton(AlertDialog.BUTTON)
-            }.show()
+                TimePickerDialog(
+                    this,
+                    { _, hour, minute ->
+                        val chosen = Calendar.getInstance().apply {
+                            set(Calendar.YEAR, year)
+                            set(Calendar.MONTH, month)
+                            set(Calendar.DAY_OF_MONTH, day)
+                            set(Calendar.HOUR_OF_DAY, hour)
+                            set(Calendar.MINUTE, minute)
+                            set(Calendar.SECOND, 0)
+                        }
+                        onPicked(chosen.timeInMillis)
+                    },
+                    cal.get(Calendar.HOUR_OF_DAY),
+                    cal.get(Calendar.MINUTE),
+                    false
+                ).show()
+            },
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH),
+            cal.get(Calendar.DAY_OF_MONTH)
+        ).apply {
+            setButton(AlertDialog.BUTTON_NEUTRAL, "Clear") { _, _ -> onPicked(null) }
+        }.show()
+    }
+
+    private fun promptDrawingNote(initial: String, onSaved: (String) -> Unit) {
+        val input = EditText(this).apply {
+            hint = "Sketch / drawing description"
+            setText(initial)
         }
+        AlertDialog.Builder(this)
+            .setTitle("Drawing")
+            .setView(input)
+            .setPos
+    }
