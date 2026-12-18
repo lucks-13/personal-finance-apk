@@ -181,21 +181,18 @@ class FinanceActivity : AppCompatActivity() {
 
         investmentLegendText = TextView(this).apply {
             textSize = 13f
-            set
+            setTextColor(Color.parseColor("#3C4043"))
+            setPadding(0, 8, 0, 10)
         }
-        val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
-            )
-        }
-        listContainer = LinearLayout(this).apply {
+        investCard.addView(investmentLegendText)
+
+        fundsListContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        scrollView.addView(listContainer)
-        contentWrap.addView(scrollView)
-        root.addView(contentWrap)
+        investCard.addView(fundsListContainer)
+        contentWrap.addView(investCard)
+
+        contentWrap.addView(UiShell.se)
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
