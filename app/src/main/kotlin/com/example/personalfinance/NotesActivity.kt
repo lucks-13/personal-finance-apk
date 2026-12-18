@@ -1108,6 +1108,9 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun recordAudioClip(noteId: String, onSaved: (String) -> Unit) {
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != P)
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, arrayOf(Manifest.permission.RECORD_AUDIO), 2001)
+            Toast.makeText(this, "Grant micro")
+        }
     }
 
