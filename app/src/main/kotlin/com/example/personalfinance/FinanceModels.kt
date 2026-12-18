@@ -81,7 +81,16 @@ object FinanceStorage {
             .apply()
     }
 
-    fun loadIncomeSplit
+    fun loadIncomeSplit(context: Context): IncomeSplitConfig {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_SPLIT, null) ?: return IncomeSplitConfig()
+        val obj = JSONObject(raw)
+        return IncomeSplitConfig(
+            survivalPercent = obj.optDouble("survivalPercent", 50.0),
+            investmentPercent = obj.optDouble("investmentPercent", 30.0),
+            lifestylePercent = obj.optDouble
+        )
+    }
 
     fun formatDate(millis: Long): String {
         return SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(millis))
