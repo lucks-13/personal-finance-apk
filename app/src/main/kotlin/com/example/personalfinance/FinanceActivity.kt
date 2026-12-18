@@ -241,7 +241,15 @@ class FinanceActivity : AppCompatActivity() {
 
         val survivalAmt = totalIncome * (splitConfig.survivalPercent / 100.0)
         val investAmt = totalIncome * (splitConfig.investmentPercent / 100.0)
-        val lifestyleAmt = totalIncome * ()
+        val lifestyleAmt = totalIncome * (splitConfig.lifestylePercent / 100.0)
+
+        splitPieChart.setData(
+            listOf(
+                ChartSlice("Survival", splitConfig.survivalPercent.toFloat(), "#1A73E8"),
+                ChartSlice("Investment", splitConfig.investmentPercent.toFloat(), "#34A853"),
+                ChartSlice("Lifestyle", split)
+            )
+        )
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
