@@ -114,8 +114,8 @@ object FinanceStorage {
             result.add(
                 InvestmentFund(
                     id = obj.optString("id", UUID.randomUUID().toString()),
-                    name = obj.optString("name", "")
-                    market = obj.optString("market", "India")
+                    name = obj.optString("name", ""),
+                    market = obj.optString("market", "India"),
                     allocationPercent = obj.optDouble("allocationPercent", 0.0)
                 )
             )
@@ -158,7 +158,7 @@ object FinanceStorage {
                 title = "Groceries & Essentials",
                 amount = 1450.0,
                 isIncome = false,
-                category = "Food",
+                category = "Survival",
                 note = "Weekly supermarket run"
             )
         )
@@ -166,11 +166,13 @@ object FinanceStorage {
         return starter
     }
 
-    private fun seedSampleFunds(context: ) {
+    private fun seedSampleFunds(context: Context): MutableList<InvestmentFund> {
         val starter = mutableListOf(
             InvestmentFund(name = "Nifty 50 Index Fund", market = "India", allocationPercent = 50.0),
-            InvestmentFund(name = "Parag Parikh Flexi Fund", market = "India", allocationPercent = 20.0),
+            InvestmentFund(name = "Parag Parikh Flexi Cap", market = "India", allocationPercent = 20.0),
             InvestmentFund(name = "S&P 500 / Nasdaq 100 ETF", market = "Global", allocationPercent = 30.0)
         )
+        saveFunds(context, starter)
+        return starter
     }
 }
