@@ -18,6 +18,11 @@ data class FinanceEntry(
     var createdAt: Long = System.currentTimeMillis()
 )
 
+data class IncomeSplitConfig(
+    var survivalPercent: Double = 50.0,
+    var investmentPerce
+)
+
 object FinanceStorage {
     private const val PREFS_NAME = "personal_finance_prefs"
     private const val KEY_ENTRIES = "finance_entries_json"
