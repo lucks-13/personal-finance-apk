@@ -160,8 +160,15 @@ class FinanceActivity : AppCompatActivity() {
             text = "Investment Allocation"
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            set 
+            setTextColor(Color.parseColor("#202124")) 
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        val addFundBtn = Button(this).apply {
+            text = "+ Fund"
+            setOnClickListener { openAddFundDialog() }
+        }
+        investHeader.addView(investTitle)
+        investHeader.addView
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
