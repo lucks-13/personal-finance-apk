@@ -283,7 +283,7 @@ class NotesActivity : AppCompatActivity() {
         }
 
         val allBtn = Button(this).apply {
-            text = if (selectedLabelFilter == null) "✓ All" else "All"
+            text = if (selectedLabelFilter == null) "[x] All" else "All"
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -299,7 +299,7 @@ class NotesActivity : AppCompatActivity() {
         for (lbl in allLabels) {
             val active = selectedLabelFilter == lbl
             val chip = Button(this).apply {
-                text = if (active) "✓ #$lbl" else "#$lbl"
+                text = if (active) "[x] #$lbl" else "#$lbl"
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -413,7 +413,7 @@ class NotesActivity : AppCompatActivity() {
         }
 
         val pinBtn = TextView(this).apply {
-            text = if (note.pinned) "📌" else "📍"
+            text = if (note.pinned) "Pinned" else "Pin"
             textSize = 16f
             setPadding(12, 4, 4, 4)
             setOnClickListener {
@@ -431,7 +431,7 @@ class NotesActivity : AppCompatActivity() {
             val bodyView = TextView(this).apply {
                 text = formatNoteSpannable(note, note.content)
                 textSize = noteBodySize(note.textStyle)
-                setTypeface(null, noteTypefaceStyle(note))
+                setTypeface(null, currentTypeface(note.isBold, note.isItalic))
                 setTextColor(Color.parseColor("#202124"))
                 setPadding(0, 8, 0, 4)
                 maxLines = 8
@@ -495,14 +495,14 @@ class NotesActivity : AppCompatActivity() {
             }
             if (indexInGroup > 0) {
                 val upBtn = Button(this).apply {
-                    text = "↑"
+                    text = "Up"
                     setOnClickListener { swapOrderInGroup(note, -1) }
                 }
                 orderRow.addView(upBtn)
             }
             if (indexInGroup < groupSize - 1) {
                 val downBtn = Button(this).apply {
-                    text = "↓"
+                    text = "Down"
                     setOnClickListener { swapOrderInGroup(note, 1) }
                 }
                 orderRow.addView(downBtn)
@@ -611,18 +611,6 @@ class NotesActivity : AppCompatActivity() {
             gravity = Gravity.TOP
             textSize = noteBodySize(textStyle)
             setTypeface(null, currentTypeface(isBold, isItalic))
-            addTextChangedListener(object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
-                override fun afterTextChanged(s: Editable?) {
-                    if (isUnderlined && s != null) {
-                        val spans = s.getSpans(0, s.length, UnderlineSpan::class.java)
-                        if (spans.isEmpty() && s.isNotEmpty()) {
-                            s.setSpan(UnderlineSpan(), 0, s.length, 0)
-                        }
-                    }
-                }
-            })
         }
         dialogLayout.addView(contentInput)
 
