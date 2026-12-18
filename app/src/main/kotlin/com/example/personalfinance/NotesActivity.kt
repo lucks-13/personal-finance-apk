@@ -1154,6 +1154,19 @@ class NotesActivity : AppCompatActivity() {
         initial: String,
         onSaved: (List<String>) -> Unit
     ) {
-        val input = EditText(this) 
+        val input = EditText(this).apply {
+            this.hint = hint
+            setText(initial)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(input)
+            .setPositiveButton("Save") { _, _ ->
+                val list = input.text.toString()
+                    .split(",")
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    
+            }
     }
 
