@@ -119,7 +119,15 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val 
+        val editSplitBtn = Button(this).apply {
+            text = "Edit Split"
+            setOnClickListener { openEditSplitDialog() }
+        }
+        splitHeader.addView(splitTitle)
+        splitHeader.addView(editSplitBtn)
+        splitCard.addView(splitHeader)
+
+        split
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
