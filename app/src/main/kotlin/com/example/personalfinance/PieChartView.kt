@@ -35,7 +35,13 @@ class PieChartView(context: Context) : View(context) {
         super.onDraw(canvas)
         val total = slices.sumOf { it.value.toDouble() }.toFloat()
         if (total <= 0f) {
-            cn
+            canvas.drawText("No data yet", width / 2f, height / 2f, textPaint)
+            return
         }
+
+        val size = minOf(width, height) * 0.85f
+        val left = (width - size) / 2f
+        val top = (height - size) / 2f
+        oval.set(left, top, left + si)
     }
 }
