@@ -148,8 +148,19 @@ class FinanceActivity : AppCompatActivity() {
             setPadding(22, 18, 22, 18)
             background =UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams
-            )
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
+        }
+        val investHeader = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        val investTitle = TextView(this).apply {
+            text = "Investment Allocation"
+            textSize = 16f
+            setTypeface(null, Typeface.BOLD)
+            set 
         }
 
         val scrollView = ScrollView(this).apply {
