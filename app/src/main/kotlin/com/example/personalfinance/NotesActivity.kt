@@ -1166,7 +1166,20 @@ class NotesActivity : AppCompatActivity() {
                     .split(",")
                     .map { it.trim() }
                     .filter { it.isNotEmpty() }
-                    
+                    .distinct()
+                onSaved(list)
             }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
+
+    private fun formatNoteSpannable(note: NoteItem, raw: String): CharSequence {
+        if (!note.isUnderlined) return raw
+        return SpannableString(raw).apply {
+            setSpan(UnderlineSpan(), 0, length, 0)
+        }
+    }
+
+    private fun note
+
 
