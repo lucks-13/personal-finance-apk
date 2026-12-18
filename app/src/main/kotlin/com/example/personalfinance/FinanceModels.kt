@@ -115,11 +115,24 @@ object FinanceStorage {
                 InvestmentFund(
                     id = obj.optString("id", UUID.randomUUID().toString()),
                     name = obj.optString("name", "")
-
+                    market = obj.optString("market", "India")
+                    allocationPercent = obj.optDouble("allocationPercent", 0.0)
                 )
             )
         }
         return result
+    }
+
+    fun saveFunds(context: Context, funds: List<InvestmentFund>) {
+        val arr = JSONArray()
+        for (fund in funds) {
+            arr.put(
+                JSONObject().apply {
+                    put("id", fund.id)
+                    put
+                }
+            )
+        }
     }
 
     fun formatDate(millis: Long): String {
