@@ -1059,4 +1059,6 @@ class NotesActivity : AppCompatActivity() {
         }
     }
 
-    private fun pickReminderDateTime
+    private fun pickReminderDateTime(currentTimeMillis: Long?, onPicked: (Long?) -> Unit) {
+        val cal = Calender
+    }
