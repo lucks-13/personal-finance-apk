@@ -19,8 +19,12 @@ object MarketDataClient {
         return when {
             "nifty" in lower -> "^NSEI"
             "sensex" in lower -> "^BSESN"
-            "nasdaq" in lower || "500" in lower -> "^GSPC"
-            
+            "nasdaq" in lower -> "^IXIC"
+            "s&p" in lower || "500" in lower -> "^GSPC"
+            fund.market.equals("Global", ignoreCase = true) -> "SPY"
+            else -> "^NSEI"
         }
     }
+
+    fun 
 }
