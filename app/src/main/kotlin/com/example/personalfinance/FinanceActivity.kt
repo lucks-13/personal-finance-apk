@@ -163,6 +163,14 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
+        val refrshPricesBtn = Button(this).apply {
+            text = "Refresh"
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 8 }
+            setOnClickListener { refreshMarketPrices }
+        }
         val addFundBtn = Button(this).apply {
             text = "+ Fund"
             setOnClickListener { openAddFundDialog() }
