@@ -259,7 +259,12 @@ class FinanceActivity : AppCompatActivity() {
             splitConfig.lifestylePercent, lifestyleAmt
         )
 
-        val funSlices d
+        val fundSlices = funds.mapIndexed { idx, f ->
+            ChartSlice(f.name, f.allocationPercent.toFloat(), fundPalette[idx % fundPalette.size])
+        }
+        investmentPieChart.setData(fundSlices)
+
+        val totalFundPct = 
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
