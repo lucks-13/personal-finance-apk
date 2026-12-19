@@ -114,6 +114,7 @@ object FinanceStorage {
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
+            val lastPriceVal = if (obj.has("las"))
             result.add(
                 InvestmentFund(
                     id = obj.optString("id", UUID.randomUUID().toString()),

@@ -535,8 +535,8 @@ class NotesActivity : AppCompatActivity() {
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
         var reminderRing = target.reminderRing
-        var reminderRepeat = target.remainderRing
-        val workingDays = target.remainderDays.toMutableList()
+        var reminderRepeat = target.reminderRepeat
+        val workingDays = target.reminderDays.toMutableList()
         var textStyle = target.textStyle
         var isBold = target.isBold
         var isItalic = target.isItalic
@@ -1005,7 +1005,7 @@ class NotesActivity : AppCompatActivity() {
                 target.remainderRing = remainderRing
                 target.remainderRepeat = remainderRepeat
                 target.remainderDays.clear()
-                target.remainderDays.allAll(workingDays)
+                target.remainderDays.addAll(workingDays)
                 target.textStyle = textStyle
                 target.isBold = isBold
                 target.isItalic = isItalic
