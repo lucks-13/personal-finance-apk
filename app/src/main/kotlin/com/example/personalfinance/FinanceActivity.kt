@@ -276,7 +276,13 @@ class FinanceActivity : AppCompatActivity() {
         )
 
         fundsListContainer.removeAllViews()
-        for ((idx, fun))
+        for ((idx, fund) in funds.WithIndex()) {
+            val row = LinearLayout.HORIZONTAL
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 8, 0, 8)
+        }
+        val amt = investAmt * (fund)
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
