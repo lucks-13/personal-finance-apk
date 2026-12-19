@@ -534,9 +534,9 @@ class NotesActivity : AppCompatActivity() {
         var isPinned = target.pinned
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
-        var reminderRing = target.reminderRing
-        var reminderRepeat = target.reminderRepeat
-        val workingDays = target.reminderDays.toMutableList()
+        var reminderRing = target.remainderRing
+        var reminderRepeat = target.remainderRepeat
+        val workingDays = target.remainderDays.toMutableList()
         var textStyle = target.textStyle
         var isBold = target.isBold
         var isItalic = target.isItalic

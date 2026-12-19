@@ -65,7 +65,8 @@ data class NoteItem(
             archived = false,
             reminderAtMillis = null,
             remainderRing = true,
-            reminderDays = mutableListOf(),
+            remainderRepeat = false,
+            remainderDays = mutableListOf(),
             labels = labels.toMutableList(),
             collaborators = collaborators.toMutableList(),
             textStyle = textStyle,
@@ -231,8 +232,8 @@ object NoteStorage {
                     for (d in note.reminderDays) remDaysArr.put(d)
                     if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
                     else put("reminderAtMillis", JSONObject.NULL)
-                    put("reminderRing", note.reminderRing)
-                    put("reminderRepeat", note.reminderRepeat)
+                    put("reminderRing", note.remainderRing)
+                    put("reminderRepeat", note.remainderRepeat)
                     put("reminderDays", remDaysArr)
                     put("labels", labelsArr)
                     put("collaborators", collabArr)
