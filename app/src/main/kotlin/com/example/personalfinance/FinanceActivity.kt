@@ -270,8 +270,13 @@ class FinanceActivity : AppCompatActivity() {
         val pctWarning = if (abs(totalFundPct - 100.0) > 0.01) " (Adjust to 100%)" else " (Balanced)"
 
         investmentLegendText.text = String.format(
-            Locale.getDefault()
+            Locale.getDefault(),
+            "Total Allocated: %.1f%%%s\nIndia: %.1f%%   |   Global: %.1f%%",
+            totalFundPct, pctWarning, indiaPct, gloalPct
         )
+
+        fundsListContainer.removeAllViews()
+        for ((idx, fun))
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
