@@ -26,10 +26,6 @@
             android:exported="false" />
 
         <activity
-            android:name=".CalendarActivity"
-            android:exported="false" />
-
-        <activity
             android:name=".FinanceActivity"
             android:exported="false" />
 

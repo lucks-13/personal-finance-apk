@@ -155,9 +155,7 @@ object UiShell {
     ) {
         val options = arrayOf(
             "New Finance Entry",
-            "New Keep Note",
-            "New Checklist Note",
-            "New Calendar Event / Alarm"
+            "Create Note"
         )
         AlertDialog.Builder(activity)
             .setTitle("Add to ${currentSection.name.lowercase().replaceFirstChar { it.uppercase() }}")

@@ -445,15 +445,18 @@ class FinanceActivity : AppCompatActivity() {
             hint = "Allocation % (e.g: 25)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
-        val marketGroup = RadioGroup(this).apply {
-            orientation = RadioGroup.HORIZONTAL
-        }
-        val indiaRadio = RadioButton(this).apply {
+        val indiaCheck = CheckBox(this).apply {
             text = "India"
             isChecked = true
         }
-        val globalRadio = RadioButton(this).apply {
+        val globalCheck = CheckBox(this).apply {
             text = "Global"
+            isChecked = false
+        }
+        val marketRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            addView(indiaCheck)
+            addView(globalCheck)
         }
         marketGroup.addView(indiaRadio)
         marketGroup.addView(globalRadio)
@@ -472,10 +475,12 @@ class FinanceActivity : AppCompatActivity() {
                     Toast.makeText(this, "Enter a valid fund name and %", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                val market = if (globalRadio.isChecked) "Global" else "India"
-                funds.add(InvestmentFund(name = cleanName, market = market, allocationPercent = pct))
-                FinanceStorage.saveFunds(this, funds)
-                renderFinance()
+                val market = when {
+                    indiaCheck.isChecked && globalCheck.isChecked -> "India + Global"   
+                    globalCheck.isChecked -> "Global"   
+                    indiaCheck.isChecked -> "India"
+                    else -> "Unassigned"
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()
