@@ -540,10 +540,10 @@ class FinanceActivity : AppCompatActivity() {
             Toast.makeText(this, "Add a fund first", Toast.LENGTH_SHORT).show()
             return
         }
-        val symbolMap = funds.associateWith { MarketDataClient.defaultSymbolFor(it)
+        val symbolMap = funds.associateWith { MarketDataClient.defaultSymbolFor(it) }
         button.isEnabled = false
         button.text = "..."
-        MarketDataClient.fetchQuotes(symbolMap.values.toList()) {
+        MarketDataClient.fetchQuotes(symbolMap.values.toList()) { quotes, error ->
             runOnUiThread {
                 button.isEnabled = true
                 button.text = "Refresh"
@@ -558,10 +558,13 @@ class FinanceActivity : AppCompatActivity() {
                     }
                 }
                 if (updatedCount > 0) {
-                    FinanceStorage.sa
+                    FinanceStorage.saveFunds(this, funds)
+                    renderFinance()
+                    Toast.makeText(this, "Updated $updatedCount fund price(s)", Toast.LENGTH_SHORT).show()
+                } else {
+                    Toast.makeText(this, error ?: "No quotes updated", Toast.LENGTH_LONG).show()
                 }
             }
-        }
         }
     }
 }
