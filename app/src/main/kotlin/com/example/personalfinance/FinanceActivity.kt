@@ -446,8 +446,14 @@ class FinanceActivity : AppCompatActivity() {
         AlertDialog.Builder(this)
             .setTitle("Add InvestmentFund")
             .setView(layout)
-            .setPositiveButton("Add") {
-                val
+            .setPositiveButton("Add") { _, _ ->
+                val cleanName = nameInput.text.toString().trim()
+                val pct = pctInput.text.toString().toDoubleOrNull()
+                if (cleanName.isEmpty() || pct == null || pct <= 0.0 || pct > 100.0) {
+                    Toast.makeText(this, "Enter a valid fund name and %", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                val market = if ()
             }
     }
 
