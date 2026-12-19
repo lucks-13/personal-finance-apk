@@ -380,7 +380,15 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
-        val survivalInput 
+        val survivalInput = EditText() {
+            hint = "Survival %"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(splitConfig.survivalPercent.toString())
+        }
+        val investInput = EditText(this).apply {
+            hint = "Investment %"
+            inputType = In
+        }
     }
 
     private fun openAddEntryDialog() {
