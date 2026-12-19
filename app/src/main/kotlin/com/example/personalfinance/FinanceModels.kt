@@ -142,6 +142,7 @@ object FinanceStorage {
                     put("allocationPercent", fund.allocationPercent)
                     put("symbol", fund.symbol)
                     if (fund.lastPrice != null) put("lastPrice", fund.lastPrice) else put("lastPrice", JSONObject.NULL)
+                    if (fund.lastUpdatedAt != null) put("lastUpdatedAt", fund.lastUpdatedAt) else put("lastUpdatedAt", JSONObject.NULL)
                 }
             )
         }
