@@ -436,7 +436,19 @@ class FinanceActivity : AppCompatActivity() {
         val globalRadio = RadioButton(this).apply {
             text = "Global"
         }
-        
+        marketGroup.addView(indiaRadio)
+        marketGroup.addView(globalRadio)
+
+        layout.addView(nameInput)
+        layout.addView(pctInput)
+        layout.addView(marketGroup)
+
+        AlertDialog.Builder(this)
+            .setTitle("Add InvestmentFund")
+            .setView(layout)
+            .setPositiveButton("Add") {
+                val
+            }
     }
 
     private fun openAddEntryDialog() {
