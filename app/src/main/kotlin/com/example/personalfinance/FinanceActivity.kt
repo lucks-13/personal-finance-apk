@@ -380,13 +380,18 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
-        val survivalInput = EditText() {
+        val survivalInput = EditText(this).apply {
             hint = "Survival %"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(splitConfig.survivalPercent.toString())
         }
         val investInput = EditText(this).apply {
             hint = "Investment %"
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(splitConfig.investmentPercent.toString())
+        }
+        val lifestyleInput = EditText(this).apply {
+            hint = "Lifestyle %"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(splitConfig.lifestylePercent.toString())
         }
@@ -395,23 +400,23 @@ class FinanceActivity : AppCompatActivity() {
         layout.addView(lifestyleInput)
 
         AlertDialog.Builder(this)
-        .setTitle("Edit Income Split (Must = 100%)")
-        .setView(layout)
-        .setPositiveButton("Save") { _, _ ->
-            val s = survivalInput.text.toString().toDoubleOrNull() ?: 0.0
-            val i = investInput.text.toString().toDoubleOrNull() ?: 0.0
-            val l = lifestyleInput.text.toString().toDoubleOrNull() ?: 0.0
-            val sum = s + i + l
-            if (s < 0 || i < 0 || l < 0 || abs(sum - 100.0) > 0.01) {
-                Toast.makeText(this, "Total must equal 100% (currently $sum%)", Toast.LENGTH_LONG).show()
-                return@setPositiveButton
+            .setTitle("Edit Income Split (Must = 100%)")
+            .setView(layout)
+            .setPositiveButton("Save") { _, _ ->
+                val s = survivalInput.text.toString().toDoubleOrNull() ?: 0.0
+                val i = investInput.text.toString().toDoubleOrNull() ?: 0.0
+                val l = lifestyleInput.text.toString().toDoubleOrNull() ?: 0.0
+                val sum = s + i + l
+                if (s < 0 || i < 0 || l < 0 || abs(sum - 100.0) > 0.01) {
+                    Toast.makeText(this, "Total must equal 100% (currently $sum%)", Toast.LENGTH_LONG).show()
+                    return@setPositiveButton
+                }
+                splitConfig = IncomeSplitConfig(s, i, l)
+                FinanceStorage.saveIncomeSplit(this, splitConfig)
+                renderFinance()
             }
-            splitConfig = IncomeSplitConfig(s, i, l)
-            FinanceStorage.saveIncomeSplit(this, splitConfig)
-            renderFinance()
-        }
-        .setNegativeButton("Cancel", null)
-        .show()
+            .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun openAddFundDialog() {
@@ -429,7 +434,7 @@ class FinanceActivity : AppCompatActivity() {
         val marketGroup = RadioGroup(this).apply {
             orientation = RadioGroup.HORIZONTAL
         }
-        val indiaRadio = RadioButton = RadioButton(this).apply {
+        val indiaRadio = RadioButton(this).apply {
             text = "India"
             isChecked = true
         }
@@ -444,7 +449,7 @@ class FinanceActivity : AppCompatActivity() {
         layout.addView(marketGroup)
 
         AlertDialog.Builder(this)
-            .setTitle("Add InvestmentFund")
+            .setTitle("Add Investment Fund")
             .setView(layout)
             .setPositiveButton("Add") { _, _ ->
                 val cleanName = nameInput.text.toString().trim()
@@ -456,8 +461,10 @@ class FinanceActivity : AppCompatActivity() {
                 val market = if (globalRadio.isChecked) "Global" else "India"
                 funds.add(InvestmentFund(name = cleanName, market = market, allocationPercent = pct))
                 FinanceStorage.saveFunds(this, funds)
+                renderFinance()
             }
             .setNegativeButton("Cancel", null)
+            .show()
     }
 
     private fun openAddEntryDialog() {
@@ -471,10 +478,10 @@ class FinanceActivity : AppCompatActivity() {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
         val categoryInput = EditText(this).apply {
-            hint = "Category (Food, Bills, Travel, Salary...)"
-            setText("General")
+            hint = "Bucket (Survival, Investment, Lifestyle, Income)"
+            setText("Survival")
         }
-        val noteInput = EditText(this).apply { hint = "Why / extra details (optional)" }
+        val noteInput = EditText(this).apply { hint = "Extra details (optional)" }
         val incomeCheck = CheckBox(this).apply {
             text = "This is Income (unchecked = Expense)"
             isChecked = false
