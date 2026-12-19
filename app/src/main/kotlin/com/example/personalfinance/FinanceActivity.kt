@@ -259,7 +259,7 @@ class FinanceActivity : AppCompatActivity() {
             splitConfig.lifestylePercent, lifestyleAmt
         )
 
-        val funSlices
+        val funSlices d
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
