@@ -36,6 +36,9 @@ data class NoteItem(
     var pinned: Boolean = false,
     var archived: Boolean = false,
     var reminderAtMillis: Long? = null,
+    var remainderRing: Boolean = true,
+    var remainderRepeat: Boolean = false,
+    val remainderDays: MutableList<Int> = muta
     val labels: MutableList<String> = mutableListOf(),
     val collaborators: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
