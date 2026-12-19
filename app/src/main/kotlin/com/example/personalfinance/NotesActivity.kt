@@ -1276,7 +1276,16 @@ class NotesActivity : AppCompatActivity() {
         layout.addView(dateBtn)
 
         val timeBtn = Button(this).apply {
-            text = "Time: $CalendarStorage.formatT"
+            text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+            setOnClickListener {
+                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
+                TimePickerDialog(
+                    this@NotesActivity,
+                    { _, h, min ->
+                        c.set(Ca)
+                    }
+                )
+            }
         }
     }
 }
