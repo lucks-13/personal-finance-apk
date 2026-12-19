@@ -534,6 +534,9 @@ class NotesActivity : AppCompatActivity() {
         var isPinned = target.pinned
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
+        var reminderRing = target.reminderRing
+        var reminderRepeat = target.remainderRing
+        val workingDays = target.remainderDays.toMutableList()
         var textStyle = target.textStyle
         var isBold = target.isBold
         var isItalic = target.isItalic
@@ -571,12 +574,21 @@ class NotesActivity : AppCompatActivity() {
         val reminderBtn = Button(this).apply {
             text = if (reminderMillis != null) "Reminder Set" else "Reminder"
             setOnClickListener {
-                pickReminderDateTime(reminderMillis) { picked ->
-                    reminderMillis = picked
+                openNoteReminderDialog(
+                    currentMillis = reminderMillis,
+                    currentRing = reminderRing,
+                    currentRepeat = reminderRepeat,
+                    currentDays = workingDays
+                ) { millis, ring, repeat, days ->
+                    reminderMillis = millis
+                    reminderRing = ring
+                    reminderRepeat = repeat
+                    workingDays.clear()
+                    workingDays.addAll(days)
                     text = if (reminderMillis != null) "Reminder Set" else "Reminder"
                     Toast.makeText(
                         this@NotesActivity,
-                        if (picked != null) "Reminder scheduled" else "Reminder cleared",
+                        if (millis != null) "Reminder saved" else "Reminder cleared",
                         Toast.LENGTH_SHORT
                     ).show()
                 }
@@ -990,6 +1002,10 @@ class NotesActivity : AppCompatActivity() {
                 target.pinned = isPinned
                 target.archived = isArchived
                 target.reminderAtMillis = reminderMillis
+                target.remainderRing = remainderRing
+                target.remainderRepeat = remainderRepeat
+                target.remainderDays.clear()
+                target.remainderDays.allAll(workingDays)
                 target.textStyle = textStyle
                 target.isBold = isBold
                 target.isItalic = isItalic
