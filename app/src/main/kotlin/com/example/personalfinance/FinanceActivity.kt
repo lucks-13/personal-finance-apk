@@ -407,7 +407,20 @@ class FinanceActivity : AppCompatActivity() {
                 return@setPositiveButton
             }
             splitConfig = IncomeSplitConfig(s, i, l)
-            FinanceStorage.saveIncomeSplit(this.)
+            FinanceStorage.saveIncomeSplit(this, splitConfig)
+            renderFinance()
+        }
+        .setNegativeButton("Cancel", null)
+        .show()
+    }
+
+    private fun openAddFundDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 28, 36, 16)
+        }
+        val nameInput = EditText(this).apply {
+            hint = "Fund name ()"
         }
     }
 
