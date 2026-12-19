@@ -1265,10 +1265,18 @@ class NotesActivity : AppCompatActivity() {
                         c.set(Calendar.MONTH, m)
                         c.set(Calendar.DAY_OF_MONTH, d)
                         chosenMillis = c.timeInMillis
-                        text =               
+                        text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"              
                     },
-                )
+                    c.get(Calendar.YEAR),
+                    c.get(Calendar.MONTH),
+                    c.get(Calendar.DAY_OF_MONTH)
+                ).show()
             }
+        }
+        layout.addView(dateBtn)
+
+        val timeBtn = Button(this).apply {
+            text = "Time: $CalendarStorage.formatT"
         }
     }
 }
