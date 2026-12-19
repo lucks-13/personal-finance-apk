@@ -161,7 +161,12 @@ object CalendarAlarmScheduler {
         return true
     }
 
-    fun next
+    fun nextTriggerForDays(days: List<Int>, hour: Int, minute: Int): Long {
+        val now = Calendar.getInstance()
+        val candidate = Calendar.getInstance().apply {
+            set()
+        }
+    }
 
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
