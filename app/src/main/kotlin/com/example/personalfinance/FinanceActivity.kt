@@ -266,7 +266,12 @@ class FinanceActivity : AppCompatActivity() {
 
         val totalFundPct = funds.sumOf { it.allocationPercent }
         val indiaPct = funds.filter { it.market == "India" }.sumOf { it.allocationPercent }
-        val gloalPct = funds
+        val gloalPct = funds.filter { it.market == "Global" }.sumOf { it.allocationPercent }
+        val pctWarning = if (abs(totalFundPct - 100.0) > 0.01) " (Adjust to 100%)" else " (Balanced)"
+
+        investmentLegendText.text = String.format(
+            Locale.getDefault()
+        )
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
