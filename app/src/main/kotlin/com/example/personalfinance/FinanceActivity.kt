@@ -163,19 +163,20 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(Color.parseColor("#202124"))
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val refrshPricesBtn = Button(this).apply {
+        val refreshPricesBtn = Button(this).apply {
             text = "Refresh"
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = 8 }
-            setOnClickListener { refreshMarketPrices }
+            setOnClickListener { refreshMarketPrices(this) }
         }
         val addFundBtn = Button(this).apply {
             text = "+ Fund"
             setOnClickListener { openAddFundDialog() }
         }
         investHeader.addView(investTitle)
+        investHeader.addView(refreshPricesBtn)
         investHeader.addView(addFundBtn)
         investCard.addView(investHeader)
 
@@ -291,11 +292,16 @@ class FinanceActivity : AppCompatActivity() {
                 setPadding(0, 8, 0, 8)
             }
             val amt = investAmt * (fund.allocationPercent / 100.0)
+            val pricePart = if (fund.lastPrice != null) {
+                String.format(Locale.getDefault(), " • Price: %.2f", fund.lastPrice)
+            } else {
+                ""
+            }
             val info = TextView(this).apply {
                 text = String.format(
                     Locale.getDefault(),
-                    "%s [%s] — %.1f%% (₹%.0f)",
-                    fund.name, fund.market, fund.allocationPercent, amt
+                    "%s [%s] — %.1f%% (₹%.0f)%s",
+                    fund.name, fund.market, fund.allocationPercent, amt, pricePart
                 )
                 textSize = 13f
                 setTextColor(Color.parseColor(fundPalette[idx % fundPalette.size]))
@@ -528,4 +534,6 @@ class FinanceActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .show()
     }
+
+    private 
 }
