@@ -1306,7 +1306,23 @@ class NotesActivity : AppCompatActivity() {
             Calendar.WEDNESDAY to "Wednesday",
             Calendar.THURSDAY to "Thursday",
             Calendar.FRIDAY to "FRIDAY",
-            Calendar.SATURDAY to "Sal"
+            Calendar.SATURDAY to "Saturday",
         )
+        for ((dayConst, label) in dayLabels) {
+            val cb = CheckBox(this).apply {
+                text = label
+                isChecked = dayConst in selectedDays
+                setOnCheckedChangeListener { _, checked ->
+                    if (checked) selectedDays.add(dayConst) else selectedDays.remove(dayConst)
+                }
+            }
+            daysContainer.addView(cb)
+        }
+        layout.addView(daysContainer)
+
+        repeatCheck.setOnCheckedChangeListener { _, checked ->
+            isRepeated = checked
+            dateBtn.visibility = if (checked) View
+        }
     }
 }
