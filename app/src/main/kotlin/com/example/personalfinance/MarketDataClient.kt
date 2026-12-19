@@ -29,6 +29,13 @@ object MarketDataClient {
     fun fetchQuotes(symbols: List<String>, onResult: (Map<String, MarketQuote>, String?) -> Unit) {
         Thread {
             val cleanSymbols = symbols.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+            if (cleanSymbols.isEmpty()) {
+                onResult(emptyMap(), null)
+                return@Thread
+            }
+            val joined = URLEncoder.encode(cleanSymbols.joinToString(","), "UTF-8")
+            val endpoint = "https://query1.finance.yahoo.com/v7/finance/quote?symbols=$joined"
+            var conn:
         }
     }
 }
