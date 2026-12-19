@@ -264,7 +264,9 @@ class FinanceActivity : AppCompatActivity() {
         }
         investmentPieChart.setData(fundSlices)
 
-        val totalFundPct = 
+        val totalFundPct = funds.sumOf { it.allocationPercent }
+        val indiaPct = funds.filter { it.market == "India" }.sumOf { it.allocationPercent }
+        val gloalPct = funds
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
