@@ -39,8 +39,11 @@ object MarketDataClient {
             try {
                 conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
                     requestMethod = "GET"
-                    conn
+                    connectTimeout = 8_000
+                    readTimeout = 8_000
+                    setRequestProperty("User-Agent", "Mozilla/5.0")
                 }
+                if (conn.responseCon)
             }
         }
     }
