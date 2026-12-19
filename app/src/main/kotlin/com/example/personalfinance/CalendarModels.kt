@@ -214,7 +214,21 @@ object CalendarAlarmScheduler {
             putExtra("EVENT_NOTES", body)
             putExtra("EVENT_TAG", "Note")
             putExtra("RING_ENABLED", ringEnabled)
-            if (repeatDays.isN)
+            if (repeatDays.isNotEmpty()) {
+                putExtra("REPEAT_DAYS", repeatDays.toIntArray())
+                putExtra("REPEAT_HOUR", hour)
+                putExtra("REPEAT_MINUTE", minute)
+            }
+        }
+        val alarmPendingIntent = PendingIntent.getBroadcast(
+            context,
+            reqCode,
+            receiverIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val showIntent = Intent(context, NotesActivity::class.java).apply {
+            flags = Intent.FLA
         }
     }
 
