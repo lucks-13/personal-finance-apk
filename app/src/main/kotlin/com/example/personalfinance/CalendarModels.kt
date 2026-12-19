@@ -177,7 +177,7 @@ object CalendarAlarmScheduler {
                 return check.timeInMillis
             }
         }
-        return candidate.apply { add(Calendar.DAY_OF_YEAR,1) }.timeInMillis
+        return candidate.apply { add(Calendar.DAY_OF_YEAR, 1) }.timeInMillis
     }
 
     fun scheduleNoteReminder(
@@ -192,7 +192,7 @@ object CalendarAlarmScheduler {
         minute: Int
     ): Boolean {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        if (Build.SDK_INT >= build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                 data = Uri.parse("package:${context.packageName}")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -228,8 +228,18 @@ object CalendarAlarmScheduler {
         )
 
         val showIntent = Intent(context, NotesActivity::class.java).apply {
-            flags = Intent.FLA
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
+        val showPendingIntent = PendingIntent.getActivity(
+            context,
+            reqCode + 100_000,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val info = AlarmManager.AlarmClockInfo(targetMillis, showPendingIntent)
+        alarmManager.setAlarmClock(info, alarmPendingIntent)
+        return true
     }
 
     fun cancelEventAlarm(context: Context, eventId: String) {
