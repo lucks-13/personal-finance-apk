@@ -180,7 +180,12 @@ object CalendarAlarmScheduler {
         return candidate.apply { add(Calendar.DAY_OF_YEAR,1) }.timeInMillis
     }
 
-    fun s
+    fun scheduleNoteReminder(
+        context: Context,
+        noteId: String,
+        title: String,
+        
+    )
 
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
