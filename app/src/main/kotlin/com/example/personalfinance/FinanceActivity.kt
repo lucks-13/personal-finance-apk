@@ -313,7 +313,7 @@ class FinanceActivity : AppCompatActivity() {
                 text = "No transactions yet. Tap '+ Entry' or '+' below to log income or expense."
                 textSize = 14f
                 setTextColor(Color.parseColor("#5F6368"))
-                setPadding(0, 32, 0, 0)
+                setPadding(0, 24, 0, 0)
             }
             listContainer.addView(empty)
             return
@@ -373,6 +373,14 @@ class FinanceActivity : AppCompatActivity() {
 
             listContainer.addView(card)
         }
+    }
+
+    private fun openEditSplitDialog() {
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 28, 36, 16)
+        }
+        val survivalInput 
     }
 
     private fun openAddEntryDialog() {
