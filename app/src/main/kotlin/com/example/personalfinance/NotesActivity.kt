@@ -1240,6 +1240,15 @@ class NotesActivity : AppCompatActivity() {
             setPadding(36, 24, 36, 12)
         }
 
-        val mode
+        val modeCheck = CheckBox(this).apply {
+            text = "Ring as Alarm (unchecked = Notification only)"
+            isChecked = ringEnabled
+            setOnCheckedChangeListener { _, checked -> ringEnabled = checked }
+        }
+        layout.addView(modeCheck)
+
+        val repeatCheck = CheckBox(this).apply {
+            text = "Repeat on multiple days"
+        }
     }
 }
