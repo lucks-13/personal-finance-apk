@@ -28,7 +28,10 @@ data class InvestmentFund(
     val id: String = UUID.randomUUID().toString(),
     var name: String = "",
     var market: String = "India",
-    var allocationPercent: Double = 0.0
+    var allocationPercent: Double = 0.0,
+    var symbol: String = "",
+    var lastPrice: Double? = null,
+    var lastUpdatedAt: Long? = null
 )
 
 object FinanceStorage {
