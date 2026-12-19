@@ -49,7 +49,8 @@ object MarketDataClient {
                 }
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val root = JSONObject(body)
-                val r
+                val results = root.optJSONObject("quoteResponse")?.optJSONArray("result")
+                val 
             }
         }
     }
