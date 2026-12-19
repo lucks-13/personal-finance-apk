@@ -304,4 +304,12 @@ class MainActivity : AppCompatActivity() {
 
         Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
     }
+
+    private fun buildCalendarCard(): LinearLayout {
+        val now = Calendar.getInstance()
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            
+        }
+    }
 }
