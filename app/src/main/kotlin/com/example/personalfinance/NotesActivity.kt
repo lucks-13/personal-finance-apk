@@ -1257,7 +1257,17 @@ class NotesActivity : AppCompatActivity() {
             text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
             visibility = if (isRepeated) View.GONE else View.VISIBLE
             setOnClickListener {
-                val c = Calendar.getInstance().apply().
+                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
+                DatePickerDialog(
+                    this@NotesActivity,
+                    { _, y, m, d ->
+                        c.set(Calendar.YEAR, y)
+                        c.set(Calendar.MONTH, m)
+                        c.set(Calendar.DAY_OF_MONTH, d)
+                        chosenMillis = c.timeInMillis
+                        text =               
+                    },
+                )
             }
         }
     }
