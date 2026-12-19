@@ -38,7 +38,7 @@ data class NoteItem(
     var reminderAtMillis: Long? = null,
     var remainderRing: Boolean = true,
     var remainderRepeat: Boolean = false,
-    val remainderDays: MutableList<Int> = muta
+    val remainderDays: MutableList<Int> = mutableListOf(),
     val labels: MutableList<String> = mutableListOf(),
     val collaborators: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
@@ -64,6 +64,8 @@ data class NoteItem(
             pinned = false,
             archived = false,
             reminderAtMillis = null,
+            remainderRing = true,
+            reminderDays = mutableListOf(),
             labels = labels.toMutableList(),
             collaborators = collaborators.toMutableList(),
             textStyle = textStyle,
@@ -158,6 +160,11 @@ object NoteStorage {
             } else {
                 null
             }
+            val remDays = mutableListOf<Int>()
+            val remDaysArr = obj.optJSONArray("reminderDays") ?: JSONArray()
+            for (j in 0 until remDaysArr.length()) {
+                remDays.add(remDaysArr.optInt(j))
+            }
             result.add(
                 NoteItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -169,6 +176,8 @@ object NoteStorage {
                     pinned = obj.optBoolean("pinned", false),
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
+                    remainderRing = obj.optBoolean("remainderRing", true),
+                    re
                     labels = labels,
                     collaborators = collaborators,
                     textStyle = style,
