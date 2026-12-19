@@ -395,7 +395,12 @@ class FinanceActivity : AppCompatActivity() {
         layout.addView(lifestyleInput)
 
         AlertDialog.Builder(this)
-        .set
+        .setTitle("Edit Income Split (Must = 100%)")
+        .setView(layout)
+        .setPositiveButton("Save") { _, _ ->
+            val s = survivalInput.text.toString().toDoubleOrNull() ?: 0.0
+            val i = investInput.text.
+        }
     }
 
     private fun openAddEntryDialog() {
