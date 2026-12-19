@@ -53,7 +53,11 @@ object MarketDataClient {
                 val quotes = mutableMapOf<String, MarketQuote>()
                 val now = System.currentTimeMillis()
                 if (results != null) {
-                    for (i in 0 until results.length())
+                    for (i in 0 until results.length()) {
+                        val item = results.optJSONObject(i) ?: continue
+                        val sym = item.optString("symbol", "")
+                        if (sym.isNotEmpty() && item.has("regularM"))
+                    }
                 }
             }
         }
