@@ -1298,7 +1298,15 @@ class NotesActivity : AppCompatActivity() {
         
         vLal daysContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            vi
+            visibility = if (isRepeated) View.VISIBLE else View.GONE
         }
+        val dayLabels = listOf(
+            Calendar.MONDAY to "Monday",
+            Calendar.TUESDAY to "Tuesday",
+            Calendar.WEDNESDAY to "Wednesday",
+            Calendar.THURSDAY to "Thursday",
+            Calendar.FRIDAY to "FRIDAY",
+            Calendar.SATURDAY to "Sal"
+        )
     }
 }
