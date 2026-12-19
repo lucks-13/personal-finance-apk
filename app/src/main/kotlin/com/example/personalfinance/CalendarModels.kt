@@ -195,8 +195,21 @@ object CalendarAlarmScheduler {
         if (Build.SDK_INT >= build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                 data = Uri.parse("package:${context.packageName}")
-                addFlags(Intent.FLA)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
+            context.startActivity(intent)
+            return false
+        }
+
+        val targetMillis = if (repeatDays.isNotEmpty()) {
+            nextTriggerForDays(repeatDays, hour, minute)
+        } else {
+            maxOf(triggerAtMillis, System.currentTimeMillis() + 1_000L)
+        }
+
+        val reqCode = requestCodeFor(noteId)
+        val receiverIntent = Intent(context, AlarmReceiver::class.java).apply {
+            putEx
         }
     }
 
