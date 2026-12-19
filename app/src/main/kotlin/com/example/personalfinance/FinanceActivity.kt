@@ -282,7 +282,16 @@ class FinanceActivity : AppCompatActivity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, 8, 0, 8)
         }
-        val amt = investAmt * (fund)
+        val amt = investAmt * (fund.allocationPercent / 100.0)
+        val info = TextView(this).apply {
+            text = String.format(
+                Locale.getDefault(),
+                "%s [%s] — %.1f%% (₹%.0f)",
+                fund.name, fund.market, fund.allocationPercent, amt
+            )
+            textSize = 13f
+            setTextColor(Color.parseColor(fun))
+        }
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
