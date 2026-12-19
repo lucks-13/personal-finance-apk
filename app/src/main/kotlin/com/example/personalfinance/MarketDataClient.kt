@@ -26,5 +26,9 @@ object MarketDataClient {
         }
     }
 
-    fun 
+    fun fetchQuotes(symbols: List<String>, onResult: (Map<String, MarketQuote>, String?) -> Unit) {
+        Thread {
+            val cleanSymbols = symbols.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        }
+    }
 }
