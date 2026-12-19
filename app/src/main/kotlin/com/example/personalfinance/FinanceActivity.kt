@@ -420,7 +420,11 @@ class FinanceActivity : AppCompatActivity() {
             setPadding(36, 28, 36, 16)
         }
         val nameInput = EditText(this).apply {
-            hint = "Fund name ()"
+            hint = "Fund name (e.g: Nifty 50 Index, S&P 500 ETF)"
+        }
+        val pctInput = EditText(this).apply {
+            hint = "Allocation % (e.g: 25)"
+            inputType = InputType.TYPE_CLASS_NUMBER or 
         }
     }
 
