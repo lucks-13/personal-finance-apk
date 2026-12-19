@@ -209,7 +209,10 @@ object CalendarAlarmScheduler {
 
         val reqCode = requestCodeFor(noteId)
         val receiverIntent = Intent(context, AlarmReceiver::class.java).apply {
-            putEx
+            putExtra("EVENT_ID", noteId)
+            putExtra("EVENT_TITLE", title.ifBlank { "Note Reminder" })
+            putExtra("EVENT_NOTES", body)
+            
         }
     }
 
