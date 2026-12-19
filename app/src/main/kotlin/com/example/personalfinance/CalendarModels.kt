@@ -191,7 +191,13 @@ object CalendarAlarmScheduler {
         hour: Int,
         minute: Int
     ): Boolean {
-        val alarmManager = context.getSystemService(Context.)
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        if (Build.SDK_INT >= build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.parse("package:${context.packageName}")
+                addFlags(Intent.FLA)
+            }
+        }
     }
 
     fun cancelEventAlarm(context: Context, eventId: String) {
