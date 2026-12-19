@@ -309,7 +309,16 @@ class MainActivity : AppCompatActivity() {
         val now = Calendar.getInstance()
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            
+            setPadding(20, 16, 20, 16)
+            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
         }
+        val header = TextView(this).apply {
+            text = "Calendar • ${CalendarStorage.formatDateLabel(now.timeInMillis)} (${CalendarStorage.formatTimeLabel(now.timeInMillis)})"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(Color.parseColor(#202124))
+        }
+        card.addView(header)
     }
+    return card
 }
