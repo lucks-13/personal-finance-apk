@@ -290,7 +290,15 @@ class FinanceActivity : AppCompatActivity() {
                 fund.name, fund.market, fund.allocationPercent, amt
             )
             textSize = 13f
-            setTextColor(Color.parseColor(fun))
+            setTextColor(Color.parseColor(fundPalette[idx % fundPalette.size]))
+            setTypeface(null, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val deleteBtn = Button(this).apply {
+            text = "Remove"
+            setOnClickListener {
+                
+            }
         }
 
         listContainer.removeAllViews()
