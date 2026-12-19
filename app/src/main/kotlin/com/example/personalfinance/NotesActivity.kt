@@ -1332,7 +1332,10 @@ class NotesActivity : AppCompatActivity() {
             .setTitle("Note Reminder")
             .setView(scroll)
             .setPositiveButton("Save") { _, _ ->
-                Toast
+                Toast.makeText(this, "Select all least one day to repeat", Toast.LENGTH_SHORT).show()
+                return@setPositiveButton
             }
+            onResult(chosenMillis, ringEnabled, isRepeated, selectedDays.toList().sorted())
     }
+    .set 
 }
