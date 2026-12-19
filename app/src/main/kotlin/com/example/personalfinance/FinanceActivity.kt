@@ -535,5 +535,15 @@ class FinanceActivity : AppCompatActivity() {
             .show()
     }
 
-    private 
+    private fun refreshMarketPrices(button: Button) {
+        if (funds.isEmpty()) {
+            Toast.makeText(this, "Add a fund first", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val symbolMap = funds.associateWith { MarketDataClient.defaultSymbolFor(it)
+        buton.isEnabled = false
+        button.text = "..."
+        MarketDataClient.fetchQuotes(symbolMap.values)
+        }
+    }
 }
