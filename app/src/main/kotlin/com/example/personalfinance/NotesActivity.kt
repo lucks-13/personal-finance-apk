@@ -1026,15 +1026,18 @@ class NotesActivity : AppCompatActivity() {
                 }
 
                 if (reminderMillis != null) {
-                    val alarmEvent = CalendarEventItem(
-                        id = target.id,
+                    val cal = Calendar.getInstance().apply { timeInMillis = reminderMillis!! }
+                    CalendarAlarmScheduler.scheduleNoteReminder(
+                        context = this,
+                        noteId = target.id,
                         title = cleanTitle.ifBlank { "Note Reminder" },
-                        notes = cleanContent.ifBlank { "Keep note reminder" },
-                        startAtMillis = reminderMillis!!,
-                        alarmEnabled = true,
-                        amountTag = "Note"
+                        body = cleanContent.ifBlank { "Keep note reminder" },
+                        triggerAtMillis = reminderMillis!!,
+                        ringEnabled = reminderRing,
+                        repeatDays = if (reminderRepeat) workingDays else emptyList(),
+                        hour = cal.get(Calendar.HOUR_OF_DAY),
+                        minute = cal.get(Calendar.MINUTE)
                     )
-                    CalendarAlarmScheduler.scheduleEventAlarm(this, alarmEvent)
                 } else {
                     CalendarAlarmScheduler.cancelEventAlarm(this, target.id)
                 }
@@ -1214,6 +1217,18 @@ class NotesActivity : AppCompatActivity() {
             cornerRadius = radiusPx
             setColor(Color.parseColor(fillHex))
             setStroke(2, Color.parseColor(strokeHex))
+        }
+    }
+
+    private fun openNoteReminderDialog(
+        currentMillis: Long?,
+        currentRing: Boolean,
+        currentRepeat: Boolean,
+        currentDays: List<Int>,
+        onResult: (Long?, Boolean, Boolean, List<Int>) -> Unit
+    ) {
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = currentMillis ?: 
         }
     }
 }
