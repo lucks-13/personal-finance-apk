@@ -212,7 +212,9 @@ object CalendarAlarmScheduler {
             putExtra("EVENT_ID", noteId)
             putExtra("EVENT_TITLE", title.ifBlank { "Note Reminder" })
             putExtra("EVENT_NOTES", body)
-            
+            putExtra("EVENT_TAG", "Note")
+            putExtra("RING_ENABLED", ringEnabled)
+            if (repeatDays.isN)
         }
     }
 
