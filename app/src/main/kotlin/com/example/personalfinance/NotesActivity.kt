@@ -1265,7 +1265,7 @@ class NotesActivity : AppCompatActivity() {
                         c.set(Calendar.MONTH, m)
                         c.set(Calendar.DAY_OF_MONTH, d)
                         chosenMillis = c.timeInMillis
-                        text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"              
+                        text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
                     },
                     c.get(Calendar.YEAR),
                     c.get(Calendar.MONTH),
@@ -1295,8 +1295,8 @@ class NotesActivity : AppCompatActivity() {
             }
         }
         layout.addView(timeBtn)
-        
-        vLal daysContainer = LinearLayout(this).apply {
+
+        val daysContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             visibility = if (isRepeated) View.VISIBLE else View.GONE
         }
@@ -1305,8 +1305,9 @@ class NotesActivity : AppCompatActivity() {
             Calendar.TUESDAY to "Tuesday",
             Calendar.WEDNESDAY to "Wednesday",
             Calendar.THURSDAY to "Thursday",
-            Calendar.FRIDAY to "FRIDAY",
+            Calendar.FRIDAY to "Friday",
             Calendar.SATURDAY to "Saturday",
+            Calendar.SUNDAY to "Sunday"
         )
         for ((dayConst, label) in dayLabels) {
             val cb = CheckBox(this).apply {
@@ -1332,10 +1333,16 @@ class NotesActivity : AppCompatActivity() {
             .setTitle("Note Reminder")
             .setView(scroll)
             .setPositiveButton("Save") { _, _ ->
-                Toast.makeText(this, "Select all least one day to repeat", Toast.LENGTH_SHORT).show()
-                return@setPositiveButton
+                if (isRepeated && selectedDays.isEmpty()) {
+                    Toast.makeText(this, "Select at least one day to repeat", Toast.LENGTH_SHORT).show()
+                    return@setPositiveButton
+                }
+                onResult(chosenMillis, ringEnabled, isRepeated, selectedDays.toList().sorted())
             }
-            onResult(chosenMillis, ringEnabled, isRepeated, selectedDays.toList().sorted())
+            .setNeutralButton("Clear") { _, _ ->
+                onResult(null, true, false, emptyList())
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
     }
-    .set 
 }
