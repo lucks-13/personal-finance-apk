@@ -1322,7 +1322,17 @@ class NotesActivity : AppCompatActivity() {
 
         repeatCheck.setOnCheckedChangeListener { _, checked ->
             isRepeated = checked
-            dateBtn.visibility = if (checked) View
+            dateBtn.visibility = if (checked) View.GONE else View.VISIBLE
+            daysContainer.visibility = if (checked) View.VISIBLE else View.GONE
         }
+
+        val scroll = ScrollView(this).apply { addView(layout) }
+
+        AlertDialog.Builder(this)
+            .setTitle("Note Reminder")
+            .setView(scroll)
+            .setPositiveButton("Save") { _, _ ->
+                Toast
+            }
     }
 }
