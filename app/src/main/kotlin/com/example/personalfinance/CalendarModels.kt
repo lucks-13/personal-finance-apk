@@ -161,6 +161,8 @@ object CalendarAlarmScheduler {
         return true
     }
 
+    fun next
+
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AlarmReceiver::class.java)
