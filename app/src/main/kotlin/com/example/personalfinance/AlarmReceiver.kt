@@ -24,16 +24,39 @@ class AlarmReceiver : BroadcastReceiver() {
             ?: "Personal Finance Alarm"
         val eventNotes = intent.getStringExtra("EVENT_NOTES")?.trim().orEmpty()
         val eventTag = intent.getStringExtra("EVENT_TAG")?.trim().orEmpty()
+        val ringEnabled = intent.getBooleanExtra("RING_ENABLED", true)
+        val repeatDays = intent.getIntArrayExtra("REPEAT_DAYS")
 
         val reasonText = buildString {
             if (eventTag.isNotEmpty()) append("[$eventTag] ")
             if (eventNotes.isNotEmpty()) append(eventNotes)
-            else append("Scheduled alarm is ringing.")
+            else append(if (ringEnabled) "Scheduled alarm is ringing." else "Scheduled reminder.")
         }
 
         ensureChannel(context)
-        startRingtone(context)
-        showAlarmNotification(context, eventTitle, reasonText)
+        if (ringEnabled) {
+            startRingtone(context)
+        }
+        showAlarmNotification(context, eventTitle, reasonText, ringEnabled)
+
+        if (repeatDays != null && repeatDays.isNotEmpty()) {
+            val eventId = intent.getStringExtra("EVENT_ID").orEmpty()
+            val hour = intent.getIntExtra("REPEAT_HOUR", 9)
+            val minute = intent.getIntExtra("REPEAT_MINUTE", 0)
+            if (eventId.isNotEmpty()) {
+                CalendarAlarmScheduler.scheduleNoteReminder(
+                    context = context,
+                    noteId = eventId,
+                    title = eventTitle,
+                    body = eventNotes,
+                    triggerAtMillis = System.currentTimeMillis() + 60_000L,
+                    ringEnabled = ringEnabled,
+                    repeatDays = repeatDays.toList(),
+                    hour = hour,
+                    minute = minute
+                )
+            }
+        }
     }
 
     private fun startRingtone(context: Context) {
@@ -53,7 +76,12 @@ class AlarmReceiver : BroadcastReceiver() {
         ringtone?.play()
     }
 
-    private fun showAlarmNotification(context: Context, title: String, reason: String) {
+    private fun showAlarmNotification(
+        context: Context,
+        title: String,
+        reason: String,
+        r
+    ) {
         val openAppIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }

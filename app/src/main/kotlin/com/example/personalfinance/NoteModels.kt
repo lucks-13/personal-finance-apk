@@ -177,7 +177,8 @@ object NoteStorage {
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
                     remainderRing = obj.optBoolean("remainderRing", true),
-                    re
+                    remainderRepeat = obj.optBoolean("remainderRepeat", false),
+                    remainderDays = remDays,
                     labels = labels,
                     collaborators = collaborators,
                     textStyle = style,
@@ -226,8 +227,13 @@ object NoteStorage {
                     put("backgroundName", note.backgroundName)
                     put("pinned", note.pinned)
                     put("archived", note.archived)
+                    val remDaysArr = JSONArray()
+                    for (d in note.reminderDays) remDaysArr.put(d)
                     if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
                     else put("reminderAtMillis", JSONObject.NULL)
+                    put("reminderRing", note.reminderRing)
+                    put("reminderRepeat", note.reminderRepeat)
+                    put("reminderDays", remDaysArr)
                     put("labels", labelsArr)
                     put("collaborators", collabArr)
                     put("textStyle", note.textStyle.name)
