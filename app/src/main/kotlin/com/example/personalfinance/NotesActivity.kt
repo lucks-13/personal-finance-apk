@@ -1002,8 +1002,8 @@ class NotesActivity : AppCompatActivity() {
                 target.pinned = isPinned
                 target.archived = isArchived
                 target.reminderAtMillis = reminderMillis
-                target.remainderRing = remainderRing
-                target.remainderRepeat = remainderRepeat
+                target.remainderRing = reminderRing
+                target.remainderRepeat = reminderRepeat
                 target.remainderDays.clear()
                 target.remainderDays.addAll(workingDays)
                 target.textStyle = textStyle

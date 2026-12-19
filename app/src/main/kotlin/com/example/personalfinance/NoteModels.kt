@@ -229,7 +229,7 @@ object NoteStorage {
                     put("pinned", note.pinned)
                     put("archived", note.archived)
                     val remDaysArr = JSONArray()
-                    for (d in note.reminderDays) remDaysArr.put(d)
+                    for (d in note.remainderDays) remDaysArr.put(d)
                     if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
                     else put("reminderAtMillis", JSONObject.NULL)
                     put("reminderRing", note.remainderRing)
