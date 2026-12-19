@@ -387,8 +387,15 @@ class FinanceActivity : AppCompatActivity() {
         }
         val investInput = EditText(this).apply {
             hint = "Investment %"
-            inputType = In
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(splitConfig.lifestylePercent.toString())
         }
+        layout.addView(survivalInput)
+        layout.addView(investInput)
+        layout.addView(lifestyleInput)
+
+        AlertDialog.Builder(this)
+        .set
     }
 
     private fun openAddEntryDialog() {
