@@ -50,7 +50,11 @@ object MarketDataClient {
                 val body = conn.inputStream.bufferedReader().use { it.readText() }
                 val root = JSONObject(body)
                 val results = root.optJSONObject("quoteResponse")?.optJSONArray("result")
-                val 
+                val quotes = mutableMapOf<String, MarketQuote>()
+                val now = System.currentTimeMillis()
+                if (results != null) {
+                    for (i in 0 until results.length())
+                }
             }
         }
     }
