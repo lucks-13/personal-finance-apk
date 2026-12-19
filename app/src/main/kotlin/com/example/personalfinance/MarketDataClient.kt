@@ -35,7 +35,13 @@ object MarketDataClient {
             }
             val joined = URLEncoder.encode(cleanSymbols.joinToString(","), "UTF-8")
             val endpoint = "https://query1.finance.yahoo.com/v7/finance/quote?symbols=$joined"
-            var conn:
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    conn
+                }
+            }
         }
     }
 }
