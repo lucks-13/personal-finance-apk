@@ -424,8 +424,19 @@ class FinanceActivity : AppCompatActivity() {
         }
         val pctInput = EditText(this).apply {
             hint = "Allocation % (e.g: 25)"
-            inputType = InputType.TYPE_CLASS_NUMBER or 
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
+        val marketGroup = RadioGroup(this).apply {
+            orientation = RadioGroup.HORIZONTAL
+        }
+        val indiaRadio = RadioButton = RadioButton(this).apply {
+            text = "India"
+            isChecked = true
+        }
+        val globalRadio = RadioButton(this).apply {
+            text = "Global"
+        }
+        
     }
 
     private fun openAddEntryDialog() {
