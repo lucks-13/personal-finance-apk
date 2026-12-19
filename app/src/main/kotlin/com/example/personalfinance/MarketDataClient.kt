@@ -59,14 +59,18 @@ object MarketDataClient {
                         if (sym.isNotEmpty() && item.has("regularMarketPrice")) {
                             quotes[sym] = MarketQuote(
                                 symbol = sym,
-                                price = item.optDouble("regularMarketPrice")
+                                price = item.optDouble("regularMarketPrice"),
                                 fetchedAt = now
                             )
                         }
                     }
                 }
-                onResult
+                onResult(quotes, if (quotes.isEmpty()) "No quotes returned" else null)
+            } catch (e: Exception) {
+                onResult(emptyMap(), e.message ?: "Network error")
+            } finally {
+                conn?.disconnect()
             }
-        }
+        }.start()
     }
 }
