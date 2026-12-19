@@ -266,39 +266,45 @@ class FinanceActivity : AppCompatActivity() {
 
         val totalFundPct = funds.sumOf { it.allocationPercent }
         val indiaPct = funds.filter { it.market == "India" }.sumOf { it.allocationPercent }
-        val gloalPct = funds.filter { it.market == "Global" }.sumOf { it.allocationPercent }
+        val globalPct = funds.filter { it.market == "Global" }.sumOf { it.allocationPercent }
         val pctWarning = if (abs(totalFundPct - 100.0) > 0.01) " (Adjust to 100%)" else " (Balanced)"
 
         investmentLegendText.text = String.format(
             Locale.getDefault(),
             "Total Allocated: %.1f%%%s\nIndia: %.1f%%   |   Global: %.1f%%",
-            totalFundPct, pctWarning, indiaPct, gloalPct
+            totalFundPct, pctWarning, indiaPct, globalPct
         )
 
         fundsListContainer.removeAllViews()
-        for ((idx, fund) in funds.WithIndex()) {
-            val row = LinearLayout.HORIZONTAL
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 8, 0, 8)
-        }
-        val amt = investAmt * (fund.allocationPercent / 100.0)
-        val info = TextView(this).apply {
-            text = String.format(
-                Locale.getDefault(),
-                "%s [%s] — %.1f%% (₹%.0f)",
-                fund.name, fund.market, fund.allocationPercent, amt
-            )
-            textSize = 13f
-            setTextColor(Color.parseColor(fundPalette[idx % fundPalette.size]))
-            setTypeface(null, Typeface.BOLD)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val deleteBtn = Button(this).apply {
-            text = "Remove"
-            setOnClickListener {
-                
+        for ((idx, fund) in funds.withIndex()) {
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(0, 8, 0, 8)
             }
+            val amt = investAmt * (fund.allocationPercent / 100.0)
+            val info = TextView(this).apply {
+                text = String.format(
+                    Locale.getDefault(),
+                    "%s [%s] — %.1f%% (₹%.0f)",
+                    fund.name, fund.market, fund.allocationPercent, amt
+                )
+                textSize = 13f
+                setTextColor(Color.parseColor(fundPalette[idx % fundPalette.size]))
+                setTypeface(null, Typeface.BOLD)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            val delBtn = Button(this).apply {
+                text = "Remove"
+                setOnClickListener {
+                    funds.removeAll { it.id == fund.id }
+                    FinanceStorage.saveFunds(this@FinanceActivity, funds)
+                    renderFinance()
+                }
+            }
+            row.addView(info)
+            row.addView(delBtn)
+            fundsListContainer.addView(row)
         }
 
         listContainer.removeAllViews()
