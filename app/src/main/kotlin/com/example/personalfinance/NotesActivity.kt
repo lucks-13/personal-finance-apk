@@ -1228,7 +1228,18 @@ class NotesActivity : AppCompatActivity() {
         onResult: (Long?, Boolean, Boolean, List<Int>) -> Unit
     ) {
         val cal = Calendar.getInstance().apply {
-            timeInMillis = currentMillis ?: 
+            timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
         }
+        var chosenMillis = cal.timeInMillis
+        var ringEnabled = currentRing
+        var isRepeated = currentRepeat
+        val selectedDays = currentDays.toMutableSet()
+
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(36, 24, 36, 12)
+        }
+
+        val mode
     }
 }
