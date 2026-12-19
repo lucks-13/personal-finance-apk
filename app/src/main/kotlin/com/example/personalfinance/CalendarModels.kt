@@ -184,8 +184,15 @@ object CalendarAlarmScheduler {
         context: Context,
         noteId: String,
         title: String,
-        
-    )
+        body: String,
+        triggerAtMillis: Long,
+        ringEnabled: Boolean,
+        repeatDays: List<Int>,
+        hour: Int,
+        minute: Int
+    ): Boolean {
+        val alarmManager = context.getSystemService(Context.)
+    }
 
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
