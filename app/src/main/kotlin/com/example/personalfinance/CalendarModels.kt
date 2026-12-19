@@ -164,7 +164,15 @@ object CalendarAlarmScheduler {
     fun nextTriggerForDays(days: List<Int>, hour: Int, minute: Int): Long {
         val now = Calendar.getInstance()
         val candidate = Calendar.getInstance().apply {
-            set()
+            set(Calendar.HOUR_OF_DAY, hour)
+            set(Calendar.MINUTE, minute)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        for (offset in 0..7) {
+            val check = (candidate.clone() as Calendar).apply {
+                add(Calendar.DAY_OF_Y)
+            }
         }
     }
 
