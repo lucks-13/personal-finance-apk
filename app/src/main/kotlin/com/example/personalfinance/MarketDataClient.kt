@@ -56,9 +56,16 @@ object MarketDataClient {
                     for (i in 0 until results.length()) {
                         val item = results.optJSONObject(i) ?: continue
                         val sym = item.optString("symbol", "")
-                        if (sym.isNotEmpty() && item.has("regularM"))
+                        if (sym.isNotEmpty() && item.has("regularMarketPrice")) {
+                            quotes[sym] = MarketQuote(
+                                symbol = sym,
+                                price = item.optDouble("regularMarketPrice")
+                                fetchedAt = now
+                            )
+                        }
                     }
                 }
+                onResult
             }
         }
     }
