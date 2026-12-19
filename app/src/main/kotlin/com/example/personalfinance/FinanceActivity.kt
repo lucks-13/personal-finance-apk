@@ -453,8 +453,11 @@ class FinanceActivity : AppCompatActivity() {
                     Toast.makeText(this, "Enter a valid fund name and %", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                val market = if ()
+                val market = if (globalRadio.isChecked) "Global" else "India"
+                funds.add(InvestmentFund(name = cleanName, market = market, allocationPercent = pct))
+                FinanceStorage.saveFunds(this, funds)
             }
+            .setNegativeButton("Cancel", null)
     }
 
     private fun openAddEntryDialog() {
