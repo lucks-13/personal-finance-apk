@@ -541,9 +541,27 @@ class FinanceActivity : AppCompatActivity() {
             return
         }
         val symbolMap = funds.associateWith { MarketDataClient.defaultSymbolFor(it)
-        buton.isEnabled = false
+        button.isEnabled = false
         button.text = "..."
-        MarketDataClient.fetchQuotes(symbolMap.values)
+        MarketDataClient.fetchQuotes(symbolMap.values.toList()) {
+            runOnUiThread {
+                button.isEnabled = true
+                button.text = "Refresh"
+                var updatedCount = 0
+                for ((fund, sym) in symbolMap) {
+                    val q = quotes[sym]
+                    if (q != null) {
+                        fund.symbol = sym
+                        fund.lastPrice = q.price
+                        fund.lastUpdatedAt = q.fetchedAt
+                        updatedCount++
+                    }
+                }
+                if (updatedCount > 0) {
+                    FinanceStorage.sa
+                }
+            }
+        }
         }
     }
 }
