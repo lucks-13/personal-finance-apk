@@ -1282,10 +1282,23 @@ class NotesActivity : AppCompatActivity() {
                 TimePickerDialog(
                     this@NotesActivity,
                     { _, h, min ->
-                        c.set(Ca)
-                    }
-                )
+                        c.set(Calendar.HOUR_OF_DAY, h)
+                        c.set(Calendar.MINUTE, min)
+                        c.set(Calendar.SECOND, 0)
+                        chosenMillis = c.timeInMillis
+                        text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+                    },
+                    c.get(Calendar.HOUR_OF_DAY),
+                    c.get(Calendar.MINUTE),
+                    false
+                ).show()
             }
+        }
+        layout.addView(timeBtn)
+        
+        vLal daysContainer = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            vi
         }
     }
 }
