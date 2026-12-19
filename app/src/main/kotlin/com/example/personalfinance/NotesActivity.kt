@@ -1249,6 +1249,16 @@ class NotesActivity : AppCompatActivity() {
 
         val repeatCheck = CheckBox(this).apply {
             text = "Repeat on multiple days"
+            isChecked = isRepeated
+        }
+        layout.addView(repeatCheck)
+
+        val dateBtn = Button(this).apply {
+            text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
+            visibility = if (isRepeated) View.GONE else View.VISIBLE
+            setOnClickListener {
+                val c = Calendar.getInstance().apply().
+            }
         }
     }
 }
