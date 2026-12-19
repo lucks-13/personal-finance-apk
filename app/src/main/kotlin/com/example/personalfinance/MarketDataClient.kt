@@ -13,5 +13,14 @@ data class MarketQuote(
 
 object MarketDataClient {
 
-    
+    fun defaultSymbolFor(fund: InvestmentFund): String {
+        if (fund.symbol.isNotBlank()) return fund.symbol.trim()
+        val lower = fund.name.lowercase()
+        return when {
+            "nifty" in lower -> "^NSEI"
+            "sensex" in lower -> "^BSESN"
+            "nasdaq" in lower || "500" in lower -> "^GSPC"
+            
+        }
+    }
 }
