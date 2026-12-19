@@ -171,10 +171,16 @@ object CalendarAlarmScheduler {
         }
         for (offset in 0..7) {
             val check = (candidate.clone() as Calendar).apply {
-                add(Calendar.DAY_OF_Y)
+                add(Calendar.DAY_OF_YEAR, offset)
+            }
+            if (check.timeInMillis > now.timeInMillis && check.get(Calendar.DAY_OF_WEEK) in days) {
+                return check.timeInMillis
             }
         }
+        return candidate.apply { add(Calendar.DAY_OF_YEAR,1) }.timeInMillis
     }
+
+    fun s
 
     fun cancelEventAlarm(context: Context, eventId: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
