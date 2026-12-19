@@ -399,7 +399,15 @@ class FinanceActivity : AppCompatActivity() {
         .setView(layout)
         .setPositiveButton("Save") { _, _ ->
             val s = survivalInput.text.toString().toDoubleOrNull() ?: 0.0
-            val i = investInput.text.
+            val i = investInput.text.toString().toDoubleOrNull() ?: 0.0
+            val l = lifestyleInput.text.toString().toDoubleOrNull() ?: 0.0
+            val sum = s + i + l
+            if (s < 0 || i < 0 || l < 0 || abs(sum - 100.0) > 0.01) {
+                Toast.makeText(this, "Total must equal 100% (currently $sum%)", Toast.LENGTH_LONG).show()
+                return@setPositiveButton
+            }
+            splitConfig = IncomeSplitConfig(s, i, l)
+            FinanceStorage.saveIncomeSplit(this.)
         }
     }
 
