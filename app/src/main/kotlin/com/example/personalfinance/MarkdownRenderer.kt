@@ -24,6 +24,15 @@ object MarkdownRenderer {
         container: LinearLayout,
         markdown: String,
         palette: ThemePalette,
-        maxLinesFor
-    )
+        maxLinesForPreview: Int? = null
+    ) {
+        container.removeAllViews()
+        val lines = markdown.lines()
+        val textBuffer = SpannableStringBuilder()
+        var lineCount = 0
+
+        fun flushText() {
+            
+        }
+    }
 }
