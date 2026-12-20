@@ -313,16 +313,24 @@ class MainActivity : AppCompatActivity() {
             background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                
-            )
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 14 }
         }
         val header = TextView(this).apply {
             text = "Calendar • ${CalendarStorage.formatDateLabel(now.timeInMillis)} (${CalendarStorage.formatTimeLabel(now.timeInMillis)})"
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor(#202124))
+            setTextColor(Color.parseColor("#202124"))
         }
         card.addView(header)
+
+        val notes = NoteStorage.loadNotes(this)
+        val events = CalendarStorage.loadEvents(this)
+        val monthCal = (now.clone() as Calendar).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+        }
     }
     return card
 }
