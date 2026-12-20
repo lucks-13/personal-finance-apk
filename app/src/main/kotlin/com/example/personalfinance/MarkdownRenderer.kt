@@ -88,10 +88,21 @@ object MarkdownRenderer {
                     textBuffer.setSpan(StyleSpan(Typeface.BOLD), start, textBuffer.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
                 }
                 line.startsWith("- ") || line.startsWith("* ") -> {
-                    textBuffer.app
+                    textBuffer.append("• ").append(inlineFormat(line.drop(2)))
+                }
+                else -> {
+                    textBuffer.append(inlineFormat(line))
                 }
             }
+            lineCount++
         }
 
+        flushText()
+    }
+
+    private fun inlineFormat(text: String): SpannableStringBuilder {
+        val sb = SpannableStringBuilder(text)
+        val boldRegex = Regex("""\*\*(.+?)\*\*""")
+        for (match in )
     }
 }
