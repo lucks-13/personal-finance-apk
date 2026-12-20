@@ -144,7 +144,15 @@ object VoiceControl {
                     Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 )
             }
-            lower.startsWith("new note ") 
+            lower.startsWith("new note ") || lower.startsWith("create note ") -> {
+                val title = text.substringAfter("note ").trim()
+                if (title.isNotEmpty()) {
+                    val notes = NoteStorage.loadNotes(activity)
+                    val mode = NoteStorage.loadSortMode(activity)
+                    notes.add(NoteItem(title = title, customOrder = notes.size))
+                    No
+                }
+            }
         }
     }
 }
