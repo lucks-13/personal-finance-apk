@@ -104,8 +104,17 @@ object VoiceControl {
             override fun onResult(results: Bundle?) {
                 statusView?.text = "Voice: tap to speak"
                 val spoken = results
-                    ?.getStringArra
+                    ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
+                    ?.firstOrNull()
+                    .orEmpty()
+                if (spoken.isNotBlank()) {
+                    handleCommand(activity, spoken, onCommandExecuted)
+                }
+                recognizer.destroy()
             }
+
+            override fun onPartialResults(partialResults: Bundle?) {}
+            override fun onEvent(eventType: Int, )
         })
     }
 }
