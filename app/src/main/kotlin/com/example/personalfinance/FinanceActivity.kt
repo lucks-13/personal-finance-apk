@@ -235,8 +235,15 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
-        val chartsCard = 
-        contentWrap.addView(ledgerLabel)
+        val chartsCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 16, 20, 16)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout
+            )
+        }
+
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
