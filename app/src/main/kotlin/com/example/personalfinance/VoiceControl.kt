@@ -126,7 +126,18 @@ object VoiceControl {
         when {
             "stop alarm" in lower -> {
                 AlarmReceiver.stopActiveAlarm(activity)
-                Toast.makeText(activity, "Alarm stopped", )
+                Toast.makeText(activity, "Alarm stopped", Toast.LENGTH_SHORT).show()
+                onCommandExecuted()
+            }
+            "open finance" in lower -> {
+                activity.startActivity(
+                    Intent(activity, FinanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                )
+            }
+            "open notes" in lower -> {
+                activity.startActivity(
+                    Intent(activity, )
+                )
             }
         }
     }
