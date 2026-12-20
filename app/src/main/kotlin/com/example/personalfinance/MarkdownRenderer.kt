@@ -103,6 +103,13 @@ object MarkdownRenderer {
     private fun inlineFormat(text: String): SpannableStringBuilder {
         val sb = SpannableStringBuilder(text)
         val boldRegex = Regex("""\*\*(.+?)\*\*""")
-        for (match in )
+        for (match in boldRegex.findAll(text)) {
+            val start = match.range.first
+            val end = match.range.last + 1
+            sb.setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        return sb
     }
+
+    private fun buildImageView(contex)
 }
