@@ -92,7 +92,10 @@ class NotesActivity : AppCompatActivity() {
             setBackgroundColor(p.canvas)
             setPadding(22, 22, 22, 12)
         }
-        androidx.core.vi
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            view.setPadding(22, sysBars)
+        }
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
