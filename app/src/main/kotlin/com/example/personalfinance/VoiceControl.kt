@@ -136,9 +136,15 @@ object VoiceControl {
             }
             "open notes" in lower -> {
                 activity.startActivity(
-                    Intent(activity, )
+                    Intent(activity, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 )
             }
+            "open home" in lower || "dashboard" in lower -> {
+                activity.startActivity(
+                    Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                )
+            }
+            lower.startsWith("new note ") 
         }
     }
 }
