@@ -179,5 +179,13 @@ object MarkdownRenderer {
         return row
     }
 
-    private fun togglePlayback(context: Context, path: String, l)
+    private fun togglePlayback(context: Context, path: String, labelView: TextView) {
+        if (activePlayer?.isPlaying == true) {
+            activePlayer?.stop()
+            activePlayer?.release()
+            activePlayer = null
+            labelView.text = "Play"
+            
+        }
+    }
 }
