@@ -24,5 +24,8 @@ data class ThemePalette(
     val textSecondary: Int,
     val textMuted: Int,
     val accent: Int,
-    
+    val accentSoft: Int,
+    val onAccent: Int,
+    val positive: Int,
+    val nega
 )
