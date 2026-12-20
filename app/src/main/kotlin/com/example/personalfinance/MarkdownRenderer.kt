@@ -61,7 +61,17 @@ object MarkdownRenderer {
             if (imgMatch != null) {
                 flushText()
                 val uriStr = imgMatch.groupValues[2].trim()
-                container.addView(buildImageView)
+                container.addView(buildImageView(context, uriStr, palette))
+                lineCount++
+                continue
+            }
+
+            val audioMatch = audioRegex.matchEntire(line)
+            if (audioMatch != null) {
+                flushText()
+                val path = audioMatch.groupValues[1].trim()
+                container.addView(buildAudioRow(context, path, palette))
+                
             }
         }
 
