@@ -458,12 +458,10 @@ class FinanceActivity : AppCompatActivity() {
             addView(indiaCheck)
             addView(globalCheck)
         }
-        marketGroup.addView(indiaRadio)
-        marketGroup.addView(globalRadio)
 
         layout.addView(nameInput)
         layout.addView(pctInput)
-        layout.addView(marketGroup)
+        layout.addView(marketRow)
 
         AlertDialog.Builder(this)
             .setTitle("Add Investment Fund")
@@ -476,11 +474,14 @@ class FinanceActivity : AppCompatActivity() {
                     return@setPositiveButton
                 }
                 val market = when {
-                    indiaCheck.isChecked && globalCheck.isChecked -> "India + Global"   
-                    globalCheck.isChecked -> "Global"   
+                    indiaCheck.isChecked && globalCheck.isChecked -> "India + Global"
+                    globalCheck.isChecked -> "Global"
                     indiaCheck.isChecked -> "India"
                     else -> "Unassigned"
                 }
+                funds.add(InvestmentFund(name = cleanName, market = market, allocationPercent = pct))
+                FinanceStorage.saveFunds(this, funds)
+                renderFinance()
             }
             .setNegativeButton("Cancel", null)
             .show()

@@ -45,7 +45,6 @@ data class NoteItem(
     var deleteAfterNotify: Boolean = false,
     var deleteAtMillis: Long? = null,
     val labels: MutableList<String> = mutableListOf(),
-    val labels: MutableList<String> = mutableListOf(),
     val collaborators: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
     var isBold: Boolean = false,
