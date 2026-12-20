@@ -23,6 +23,17 @@ object VoiceControl {
     fun buildBar(
         activity: Activity,
         palette: ThemePalette,
-        onCommandExecuted: ()
-    )
+        onCommandExecuted: () -> Unit
+    ) : LinearLayout {
+        val bar = LinearLayout(activity).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(18, 12, 18, 12)
+            background = ThemeTokens.surfaceDrawable(palette.surfaceElevated, palette.border, 14f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+    }
 }
