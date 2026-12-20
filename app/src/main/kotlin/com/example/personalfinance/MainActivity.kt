@@ -389,5 +389,19 @@ class MainActivity : AppCompatActivity() {
         return card
     }
 
-    pri    
+    private fun showDayDetailsDialog(
+        day: Int,
+        events: List<CalendarEventItem>,
+        notex: List<NoteItem>
+    ) {
+        val message = buildString {
+            append("Day $day details\n\n")
+            if (events.isNotEmpty()) {
+                append("Alarms / Events: \n")
+                for (ev in events) {
+                    append()
+                }
+            }
+        }
+    }
 }
