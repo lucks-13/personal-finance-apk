@@ -55,6 +55,9 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(p.canvas)
         }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer){ view, 
+            v
+        }
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(

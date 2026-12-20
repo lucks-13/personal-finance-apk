@@ -94,8 +94,10 @@ class NotesActivity : AppCompatActivity() {
         }
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(22, sysBars)
+            view.setPadding(22, sysBars.top + 14, 22, sysBars.bottom + 8)
+            insets
         }
+        androidx.core.view.ViewCompat.requestApplyInsets(rootContainer)
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -388,7 +390,7 @@ class NotesActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 10 }
+            ).apply { bottomMargin = 18 }
             setOnClickListener {
                 openNoteEditor(note, startMode = if (note.checklist.isNotEmpty()) "LIST" else "TEXT")
             }
