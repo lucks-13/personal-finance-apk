@@ -96,7 +96,15 @@ object VoiceControl {
             }
 
             override fun onError(error: Int) {
-                statusView?.text = 
+                statusView?.text = "Voice: tap to speak"
+                Toast.makeText(activity, "Voice error ($error)", Toast.LENGTH_SHORT).show()
+                recognizer.destroy()
+            }
+
+            override fun onResult(results: Bundle?) {
+                statusView?.text = "Voice: tap to speak"
+                val spoken = results
+                    ?.getStringArra
             }
         })
     }
