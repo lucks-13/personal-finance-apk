@@ -110,6 +110,8 @@ class MainActivity : AppCompatActivity() {
             ).apply { bottomMargin = 16 }
         }
 
+        dashboardContent.addView(VoiceControl.buildBar(this, p) { renderDashboardCards() })
+
         val title = TextView(this).apply {
             text = "Today"
             textSize = 28f
