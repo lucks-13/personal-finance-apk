@@ -18,13 +18,14 @@ import androidx.core.content.ContextCompat
 import java.util.Locale
 
 object VoiceControl {
+
     const val REQUEST_RECORD_AUDIO = 4001
 
     fun buildBar(
         activity: Activity,
         palette: ThemePalette,
         onCommandExecuted: () -> Unit
-    ) : LinearLayout {
+    ): LinearLayout {
         val bar = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -76,8 +77,8 @@ object VoiceControl {
             return
         }
 
-        if (!SpeechRecognizer.isRecognitionAvailabe(activity)) {
-            Toast.makeText(activity, "Speech recognition unavailabe on this device", Toast.LENGTH_SHORT).show()
+        if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
+            Toast.makeText(activity, "Speech recognition unavailable on this device", Toast.LENGTH_SHORT).show()
             return
         }
 
@@ -91,7 +92,10 @@ object VoiceControl {
         statusView?.text = "Listening..."
         recognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {}
-            override fun onBeginningOfSpeech() {
+            override fun onBeginningOfSpeech() {}
+            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onBufferReceived(buffer: ByteArray?) {}
+            override fun onEndOfSpeech() {
                 statusView?.text = "Voice: tap to speak"
             }
 
@@ -101,7 +105,7 @@ object VoiceControl {
                 recognizer.destroy()
             }
 
-            override fun onResult(results: Bundle?) {
+            override fun onResults(results: Bundle?) {
                 statusView?.text = "Voice: tap to speak"
                 val spoken = results
                     ?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)
@@ -150,7 +154,7 @@ object VoiceControl {
                     val notes = NoteStorage.loadNotes(activity)
                     val mode = NoteStorage.loadSortMode(activity)
                     notes.add(NoteItem(title = title, customOrder = notes.size))
-                    NotesStorage.saveNotes(activity, notes, mode)
+                    NoteStorage.saveNotes(activity, notes, mode)
                     Toast.makeText(activity, "Added note: $title", Toast.LENGTH_SHORT).show()
                     onCommandExecuted()
                 }
@@ -159,9 +163,16 @@ object VoiceControl {
                 val parts = text.removePrefix("expense ").trim().split(" ", limit = 2)
                 val amount = parts.firstOrNull()?.toDoubleOrNull()
                 if (amount != null && amount > 0.0) {
-                    val title = parts.getOrElse(1) { "Voice Expense" }.ifBlank{ "Voice Expense" }
-                    
+                    val title = parts.getOrElse(1) { "Voice Expense" }.ifBlank { "Voice Expense" }
+                    val entries = FinanceStorage.loadEntries(activity)
+                    entries.add(0, FinanceEntry(title = title, amount = amount, isIncome = false, category = "Survival"))
+                    FinanceStorage.saveEntries(activity, entries)
+                    Toast.makeText(activity, "Logged expense ₹$amount", Toast.LENGTH_SHORT).show()
+                    onCommandExecuted()
                 }
+            }
+            else -> {
+                Toast.makeText(activity, "Heard: \"$text\"", Toast.LENGTH_SHORT).show()
             }
         }
     }
