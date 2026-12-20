@@ -338,7 +338,17 @@ class MainActivity : AppCompatActivity() {
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding()
+            setPadding(0, 10, 0, 0)
+        }
+
+        var day = 1
+        while(day <= daysInMonth) {
+            val weekRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.L
+                )
+            }
         }
     }
     return card
