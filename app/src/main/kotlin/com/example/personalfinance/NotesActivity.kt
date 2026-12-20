@@ -842,6 +842,7 @@ class NotesActivity : AppCompatActivity() {
             setOnClickListener {
                 pendingImageCallback = { uriStr ->
                     imageUriStr = uriStr
+                    appendMarkdownToBody("![Image]($uriStr)")
                     refreshMediaStatus()
                 }
                 pickImageLauncher.launch(arrayOf("image/*"))
@@ -869,6 +870,7 @@ class NotesActivity : AppCompatActivity() {
             setOnClickListener {
                 recordAudioClip(target.id) { path ->
                     audioUriStr = path
+                    appendMarkdownToBody("[Audio]($path)")
                     refreshMediaStatus()
                 }
             }

@@ -170,9 +170,14 @@ object NoteStorage {
                 null
             }
             val remDays = mutableListOf<Int>()
-            val remDaysArr = obj.optJSONArray("reminderDays") ?: JSONArray()
+            val remDaysArr = obj.optJSONArray("remainderDays") ?: JSONArray()
             for (j in 0 until remDaysArr.length()) {
                 remDays.add(remDaysArr.optInt(j))
+            }
+            val irrTimes = mutableListOf<Long>()
+            val irrArr = obj.optJSONArray("irregularTimes") ?: JSONArray()
+            for (j in 0 until irrArr.length()) {
+                irrTimes.add(irrArr.optLong(j))
             }
             result.add(
                 NoteItem(

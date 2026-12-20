@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
                 startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
             },
             onQuickCreateEvent = {
-                startActivity(Intent(this, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true))
+                renderDashboardCards()
             }
         )
         root.addView(bottomBar)
@@ -96,6 +96,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(0, 4, 0, 14)
         }
         dashboardContent.addView(subtitle)
+        dashboardContent.addView(buildCalendarCard())
 
         val alarmCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
