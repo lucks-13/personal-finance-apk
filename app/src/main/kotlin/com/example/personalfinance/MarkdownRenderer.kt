@@ -55,7 +55,14 @@ object MarkdownRenderer {
 
         for (rawLine in lines) {
             val line = rawLine.trimEnd()
-            if (max)
+            if (maxLinesForPreview != null && lineCount >= maxLinesForPreview) break
+
+            val imgMatch = imageRegex.matchEntire(line)
+            if (imgMatch != null) {
+                flushText()
+                val uriStr = imgMatch.groupValues[2].trim()
+                container.addView(buildImageView)
+            }
         }
 
     }
