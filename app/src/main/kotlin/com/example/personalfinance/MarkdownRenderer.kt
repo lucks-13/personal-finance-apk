@@ -136,6 +136,13 @@ object MarkdownRenderer {
             return iv
         }
 
-        return 
+        return TextView(context).apply {
+            text = "Attachment: image"
+            textSize = 12f
+            setTextColor(palette.textMuted)
+            setPadding(0, 6, 0, 6)
+        }
     }
+
+    private fun buildAudioRow()
 }
