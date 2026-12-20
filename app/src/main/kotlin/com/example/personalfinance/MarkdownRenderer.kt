@@ -163,7 +163,16 @@ object MarkdownRenderer {
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(palette.textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, LayoutParams)
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+        }
+        val action = TextView(context).apply {
+            text = "Play"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(palette.accent)
+            setOnClickListener {
+                
+            }
         }
     }
 }
