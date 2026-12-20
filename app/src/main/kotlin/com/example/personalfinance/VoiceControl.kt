@@ -150,8 +150,13 @@ object VoiceControl {
                     val notes = NoteStorage.loadNotes(activity)
                     val mode = NoteStorage.loadSortMode(activity)
                     notes.add(NoteItem(title = title, customOrder = notes.size))
-                    No
+                    NotesStorage.saveNotes(activity, notes, mode)
+                    Toast.makeText(activity, "Added note: $title", Toast.LENGTH_SHORT).show()
+                    onCommandExecuted()
                 }
+            }
+            lower.startsWith("expense ") -> {
+                val parts = text.removePrefix("expense ").trim().
             }
         }
     }
