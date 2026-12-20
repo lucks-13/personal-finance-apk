@@ -322,6 +322,8 @@ class NotesActivity : AppCompatActivity() {
                 val q = searchQuery.lowercase()
                 note.title.lowercase().contains(q) ||
                     note.content.lowercase().contains(q) ||
+                    note.labels.any { it.lowercase().contains(q) } ||
+                    note.checklist.any { it.text.lowercase().contains(q) }
             }
             matchesArchive && matchesLabel && matchesQuery
         }
@@ -520,8 +522,6 @@ class NotesActivity : AppCompatActivity() {
     private fun openNoteEditor(existing: NoteItem?, startMode: String) {
         val isNew = existing == null
         val target = existing ?: NoteItem()
-        var selectedColor = target.colorHex
-        var isPinned = target.pinned
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
         var reminderRing = target.remainderRing
@@ -534,8 +534,6 @@ class NotesActivity : AppCompatActivity() {
         var imageUriStr = target.imageUri
         var audioUriStr = target.audioUri
         var drawingText = target.drawingSummary
-        val workingLabels = target.labels.toMutableList()
-        val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
 
         if (startMode == "LIST" && workingChecklist.isEmpty()) {
             workingChecklist.add(ChecklistEntry(text = ""))
@@ -792,29 +790,6 @@ class NotesActivity : AppCompatActivity() {
         colorScroll.addView(colorRow)
         dialogLayout.addView(colorScroll)
 
-        val bgScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 4, 0, 8)
-        }
-        val bgRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
-        for (bgName in NoteStorage.KEEP_BACKGROUNDS) {
-            val bgBtn = Button(this).apply {
-                text = if (bgName == selectedBg) "[x] BG: $bgName" else "BG: $bgName"
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { rightMargin = 8 }
-                setOnClickListener {
-                    selectedBg = bgName
-                    Toast.makeText(this@NotesActivity, "Background: $bgName", Toast.LENGTH_SHORT).show()
-                }
-            }
-            bgRow.addView(bgBtn)
-        }
-        bgScroll.addView(bgRow)
-        dialogLayout.addView(bgScroll)
-
         val insertScroll = HorizontalScrollView(this).apply {
             setPadding(0, 4, 0, 8)
         }
@@ -883,13 +858,6 @@ class NotesActivity : AppCompatActivity() {
         val moreMenuBtn = Button(this).apply {
             text = "More options (${NoteStorage.formatEditedLabel(target.updatedAt)})"
             setOnClickListener {
-                val actions = arrayOf(
-                    "Delete",
-                    "Make a copy",
-                    "Send",
-                    "Collaborator",
-                    "Labels"
-                )
                 AlertDialog.Builder(this@NotesActivity)
                     .setTitle(NoteStorage.formatEditedLabel(target.updatedAt))
                     .setItems(actions) { _, which ->
@@ -927,17 +895,6 @@ class NotesActivity : AppCompatActivity() {
                                     putExtra(Intent.EXTRA_TEXT, shareBody.trim())
                                 }
                                 startActivity(Intent.createChooser(sendIntent, "Send note"))
-                            }
-                            3 -> {
-                                promptCommaListDialog(
-                                    title = "Collaborator",
-                                    hint = "Names or emails (comma separated)",
-                                    initial = workingCollabs.joinToString(", ")
-                                ) { updated ->
-                                    workingCollabs.clear()
-                                    workingCollabs.addAll(updated)
-                                    refreshMediaStatus()
-                                }
                             }
                             4 -> {
                                 promptCommaListDialog(
@@ -990,27 +947,6 @@ class NotesActivity : AppCompatActivity() {
                 target.content = cleanContent
                 target.checklist.clear()
                 target.checklist.addAll(cleanChecklist)
-                target.colorHex = selectedColor
-                target.backgroundName = selectedBg
-                target.pinned = isPinned
-                target.archived = isArchived
-                target.reminderAtMillis = reminderMillis
-                target.remainderRing = reminderRing
-                target.remainderRepeat = reminderRepeat
-                target.remainderDays.clear()
-                target.remainderDays.addAll(workingDays)
-                target.textStyle = textStyle
-                target.isBold = isBold
-                target.isItalic = isItalic
-                target.isUnderlined = isUnderlined
-                target.imageUri = imageUriStr
-                target.audioUri = audioUriStr
-                target.drawingSummary = drawingText
-                target.labels.clear()
-                target.labels.addAll(workingLabels)
-                target.collaborators.clear()
-                target.collaborators.addAll(workingCollabs)
-                target.updatedAt = System.currentTimeMillis()
 
                 if (isNew) {
                     target.createdAt = target.updatedAt

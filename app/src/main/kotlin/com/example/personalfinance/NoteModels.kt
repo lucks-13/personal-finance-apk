@@ -309,7 +309,6 @@ object NoteStorage {
                     ChecklistEntry(text = "Review UPI subscriptions", checked = false)
                 ),
                 colorHex = "#FFF475",
-                backgroundName = "Finance",
                 pinned = true,
                 labels = mutableListOf("Budget"),
                 customOrder = 0,
@@ -320,7 +319,6 @@ object NoteStorage {
                 title = "Quick Finance Idea",
                 content = "Log daily cash expenses right after dinner so nothing gets missed.",
                 colorHex = "#CBF0F8",
-                backgroundName = "None",
                 pinned = false,
                 customOrder = 1,
                 createdAt = now,
