@@ -65,7 +65,17 @@ object VoiceControl {
         onCommandExecuted: () -> Unit = {}
     ) {
         if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
-            != PackageManager
-        )
+            != PackageManager.PERMISSION_GRANTED
+        ) {
+            ActivityCompat.requestPermissions(
+                activity,
+                arrayOf(Manifest.permission.RECORD_AUDIO),
+                REQUEST_RECORD_AUDIO
+            )
+            Toast.makeText(activity, "Grant microphone permission and tap Mic again", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        if (!SpeechRecognizer.isReco)
     }
 }
