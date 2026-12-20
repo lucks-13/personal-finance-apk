@@ -361,7 +361,8 @@ class MainActivity : AppCompatActivity() {
                 val d = day
                 val dayStart = (monthCal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, d) }.timeInMillis
                 val dayEnd = dayStart + 86_400_000L
-                val matchingEvents = events.filter { it.startAtMillis
+                val matchingEvents = events.filter { it.startAtMillis in dayStart until dayEnd }
+                math
                     val remMatch = it.reminderAtMillis != null && it.reminderAtMillis!! in dayStart until dayEnd
                 }
             }
