@@ -144,5 +144,12 @@ object MarkdownRenderer {
         }
     }
 
-    private fun buildAudioRow()
+    private fun buildAudioRow(context: Context, path: String, palette: ThemePalette): View {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(16, 12, 16, 12)
+            background = ThemeTokens.surfaceDrawable(palette.surfaceElevated, )
+        }
+    }
 }
