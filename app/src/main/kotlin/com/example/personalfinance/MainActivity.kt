@@ -351,7 +351,9 @@ class MainActivity : AppCompatActivity() {
                 ).apply { bottomMargin = 6 }
             }
             for (col in 0 until 7) {
-                val weekRow = L
+                if (day > daysInMonth) {
+                    val spacer = Text
+                }
             }
         }
     }
