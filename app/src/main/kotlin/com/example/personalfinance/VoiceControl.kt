@@ -89,6 +89,8 @@ object VoiceControl {
         }
 
         statusView?.text = "Listening..."
-        recognizer.set
+        recognizer.setRecognitionListener(object : RecognitionListener {
+            override fun onReadyForSpeech(params)
+        })
     }
 }
