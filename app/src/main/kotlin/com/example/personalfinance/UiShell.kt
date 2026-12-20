@@ -141,6 +141,7 @@ object UiShell {
         bar.addView(switcherBtn)
         bar.addView(addBtn)
         bar.addView(notesBtn)
+        
         bar.addView(calBtn)
 
         return bar
