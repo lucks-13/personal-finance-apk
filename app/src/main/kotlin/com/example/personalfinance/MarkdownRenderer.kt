@@ -32,7 +32,17 @@ object MarkdownRenderer {
         var lineCount = 0
 
         fun flushText() {
-            
+            if (textBuffer.isEmpty()) return
+            if (maxLinesForPreview != null && lineCount >= maxLinesForPreview) {
+                textBuffer.clear()
+                return
+            }
+            val tv = TextView(context).apply {
+                text = SpannableStringBuilder(textBuffer)
+                textSize = 14f
+                setLineSpacing(6f, 1.15f)
+                setTextColor()
+            }
         }
     }
 }
