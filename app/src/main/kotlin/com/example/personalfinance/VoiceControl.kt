@@ -114,7 +114,20 @@ object VoiceControl {
             }
 
             override fun onPartialResults(partialResults: Bundle?) {}
-            override fun onEvent(eventType: Int, )
+            override fun onEvent(eventType: Int, params: Bundle?) {}
         })
+        recognizer.startListening(intent)
+    }
+
+    private fun handleCommand(activity: Activity, raw: String, onCommandExecuted: () -> Unit) {
+        val text = raw.trim()
+        val lower = text.lowercase(Locale.getDefault())
+
+        when {
+            "stop alarm" in lower -> {
+                AlarmReceiver.stopActiveAlarm(activity)
+                Toast.makeText(activity, "Alarm stopped", )
+            }
+        }
     }
 }
