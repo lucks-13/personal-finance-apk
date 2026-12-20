@@ -182,7 +182,11 @@ class MainActivity : AppCompatActivity() {
                         LinearLayout.LayoutParams.WRAP_CONTENT
                     ).apply { bottomMargin = 12 }
                     setOnClickListener {
-                        startActivity(Intent(this@MainActivity, CalendarActivity::class.java))
+                        showDayDetailsDialog(
+                            Calendar.getInstance().apply { timeInMillis = ev.startAtMillis }.get(Calendar.DAY_OF_MONTH),
+                            listOf(ev),
+                            emptyList()
+                        )
                     }
                 }
                 val meta = TextView(this).apply {

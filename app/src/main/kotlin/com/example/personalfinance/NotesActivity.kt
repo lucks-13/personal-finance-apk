@@ -677,14 +677,16 @@ class NotesActivity : AppCompatActivity() {
             setPadding(0, 6, 0, 6)
         }
 
+        fun appendMarkdownToBody(snippet: String) {
+            val current = contentInput.text.toString()
+            val updated = if (current.isBlank()) snippet else "$current\n$snippet"
+            contentInput.setText(updated)
+        }
+
         fun refreshMediaStatus() {
             val parts = mutableListOf<String>()
             if (workingChecklist.isNotEmpty()) parts.add("List (${workingChecklist.size} items)")
-            fun appendMarkdownToBody(snippet: String) {
-                val current = contentInput.text.toString()
-                val updated = if (current.isBlank()) snippet else "$current\n$snippet"
-                contentInput.setText(updated)
-            }
+            if (workingLabels.isNotEmpty()) parts.add("Labels: ${workingLabels.joinToString(", ")}")
             mediaStatusView.text = parts.joinToString("\n")
             mediaStatusView.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
         }
