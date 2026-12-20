@@ -14,4 +14,7 @@ data class BarDatum(
     val color: Int
 )
 
-class BarChartView(con)
+class BarChartView(context: Context) : View(context) {
+    
+    private var bars: List<BarDatum> = emptyList()
+}
