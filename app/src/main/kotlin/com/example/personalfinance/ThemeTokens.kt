@@ -1,6 +1,6 @@
 package com.example.personalfinance
 
-import android.content.content
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -27,5 +27,134 @@ data class ThemePalette(
     val accentSoft: Int,
     val onAccent: Int,
     val positive: Int,
-    val nega
+    val negative: Int,
+    val warning: Int,
+    val survivalSlice: Int,
+    val investmentSlice: Int,
+    val lifestyleSlice: Int
 )
+
+object ThemeTokens {
+    private const val PREFS_NAME = "app_theme_prefs"
+    private const val KEY_THEME_MODE = "theme_mode"
+
+    val LightPalette = ThemePalette(
+        isDark = false,
+        canvas = Color.parseColor("#F6F5F0"),
+        surface = Color.parseColor("#FFFFFF"),
+        surfaceElevated = Color.parseColor("#EFECE4"),
+        border = Color.parseColor("#E3DFD5"),
+        borderStrong = Color.parseColor("#C7C1B4"),
+        textPrimary = Color.parseColor("#18181B"),
+        textSecondary = Color.parseColor("#4A4A52"),
+        textMuted = Color.parseColor("#71717A"),
+        accent = Color.parseColor("#0F766E"),
+        accentSoft = Color.parseColor("#CCFBF1"),
+        onAccent = Color.parseColor("#FFFFFF"),
+        positive = Color.parseColor("#15803D"),
+        negative = Color.parseColor("#B91C1C"),
+        warning = Color.parseColor("#B45309"),
+        survivalSlice = Color.parseColor("#0F766E"),
+        investmentSlice = Color.parseColor("#1D4ED8"),
+        lifestyleSlice = Color.parseColor("#D97706")
+    )
+
+    val DarkPalette = ThemePalette(
+        isDark = true,
+        canvas = Color.parseColor("#0E1111"),
+        surface = Color.parseColor("#161B1B"),
+        surfaceElevated = Color.parseColor("#1F2626"),
+        border = Color.parseColor("#2A3333"),
+        borderStrong = Color.parseColor("#3E4C4C"),
+        textPrimary = Color.parseColor("#F4F4F5"),
+        textSecondary = Color.parseColor("#B8C0C0"),
+        textMuted = Color.parseColor("#7D8787"),
+        accent = Color.parseColor("#2DD4BF"),
+        accentSoft = Color.parseColor("#133834"),
+        onAccent = Color.parseColor("#06201D"),
+        positive = Color.parseColor("#4ADE80"),
+        negative = Color.parseColor("#F87171"),
+        warning = Color.parseColor("#FBBF24"),
+        survivalSlice = Color.parseColor("#2DD4BF"),
+        investmentSlice = Color.parseColor("#60A5FA"),
+        lifestyleSlice = Color.parseColor("#FBBF24")
+    )
+
+    fun loadMode(context: Context): AppThemeMode {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
+        return AppThemeMode.entries.firstOrNull { it.name == raw } ?: AppThemeMode.SYSTEM
+    }
+
+    fun saveMode(context: Context, mode: AppThemeMode) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_THEME_MODE, mode.name)
+            .apply()
+    }
+
+    fun palette(context: Context): ThemePalette {
+        return when (loadMode(context)) {
+            AppThemeMode.LIGHT -> LightPalette
+            AppThemeMode.DARK -> DarkPalette
+            AppThemeMode.SYSTEM -> {
+                val nightFlag = context.resources.configuration.uiMode and
+                    android.content.res.Configuration.UI_MODE_NIGHT_MASK
+                if (nightFlag == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                    DarkPalette
+                } else {
+                    LightPalette
+                }
+            }
+        }
+    }
+
+    fun surfaceDrawable(
+        fillColor: Int,
+        strokeColor: Int,
+        radiusPx: Float = 18f,
+        strokeWidthPx: Int = 2
+    ): GradientDrawable {
+        return GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = radiusPx
+            setColor(fillColor)
+            setStroke(strokeWidthPx, strokeColor)
+        }
+    }
+
+    fun noteSurfaceColor(context: Context, storedHex: String): Int {
+        val p = palette(context)
+        val parsed = runCatching { Color.parseColor(storedHex) }.getOrDefault(Color.WHITE)
+        if (!p.isDark) return parsed
+        return when (storedHex.uppercase()) {
+            "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#1D2426")
+            "#7C2D36" -> Color.parseColor("#38191E")
+            "#6E3524" -> Color.parseColor("#341E17")
+            "#7A5214" -> Color.parseColor("#382912")
+            "#29543B" -> Color.parseColor("#172E22")
+            "#1E524E" -> Color.parseColor("#142E2C")
+            "#244866" -> Color.parseColor("#162838")
+            "#483366" -> Color.parseColor("#251B36")
+            "#632E52" -> Color.parseColor("#33192B")
+            else -> Color.parseColor("#1D2426")
+        }
+    }
+
+    fun sectionLabel(context: Context, title: String): TextView {
+        val p = palette(context)
+        return TextView(context).apply {
+            text = title.uppercase()
+            textSize = 11f
+            letterSpacing = 0.12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textMuted)
+            setPadding(4, 18, 0, 8)
+        }
+    }
+
+    fun applyTabularNumbers(view: TextView) {
+        view.fontFeatureSettings = "tnum"
+        view.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
+    }
+}
