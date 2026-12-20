@@ -14,4 +14,15 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
-impo
+import androidx.core.content.ContextCompat
+import java.util.Locale
+
+object VoiceControl {
+    const val REQUEST_RECORD_AUDIO = 4001
+
+    fun buildBar(
+        activity: Activity,
+        palette: ThemePalette,
+        onCommandExecuted: ()
+    )
+}
