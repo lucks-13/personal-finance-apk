@@ -156,7 +156,12 @@ object VoiceControl {
                 }
             }
             lower.startsWith("expense ") -> {
-                val parts = text.removePrefix("expense ").trim().
+                val parts = text.removePrefix("expense ").trim().split(" ", limit = 2)
+                val amount = parts.firstOrNull()?.toDoubleOrNull()
+                if (amount != null && amount > 0.0) {
+                    val title = parts.getOrElse(1) { "Voice Expense" }.ifBlank{ "Voice Expense" }
+                    
+                }
             }
         }
     }
