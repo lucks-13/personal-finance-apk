@@ -682,7 +682,8 @@ class NotesActivity : AppCompatActivity() {
             if (workingChecklist.isNotEmpty()) parts.add("List (${workingChecklist.size} items)")
             fun appendMarkdownToBody(snippet: String) {
                 val current = contentInput.text.toString()
-                val updated = if (current.is)
+                val updated = if (current.isBlank()) snippet else "$current\n$snippet"
+                contentInput.setText(updated)
             }
             mediaStatusView.text = parts.joinToString("\n")
             mediaStatusView.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE

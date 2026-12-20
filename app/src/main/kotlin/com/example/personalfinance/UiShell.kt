@@ -173,18 +173,7 @@ object UiShell {
                             Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", false)
                         )
                     }
-                    2 -> {
-                        if (activity is NotesActivity) onQuickCreateNote(true)
-                        else activity.startActivity(
-                            Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", true)
-                        )
-                    }
-                    3 -> {
-                        if (activity is CalendarActivity) onQuickCreateEvent()
-                        else activity.startActivity(
-                            Intent(activity, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true)
-                        )
-                    }
+                    else -> Unit
                 }
             }
             .show()
