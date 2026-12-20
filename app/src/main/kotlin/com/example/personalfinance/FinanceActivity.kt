@@ -252,7 +252,16 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(p.textPrimary)
             setPadding(0, 0, 0, 10)
         }
-        val cashflowChart = PieChartView()
+        val cashflowChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+            setData(
+                listOf(
+                    ChartSlice("Income", totalIncome.toFloat(), String.format("#%06X", 0xFFFFFF and p.positive)),
+                    ChartSlice("Expense", totalExpense.toFloat(), String.format("#%06X", 0xFFFFFF and p.negative))
+                )
+            )
+        }
+        val marketChart = PieChartView(this).
 
 
         listContainer = LinearLayout(this).apply {
