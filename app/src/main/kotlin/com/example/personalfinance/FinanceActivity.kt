@@ -55,9 +55,12 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(p.canvas)
         }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer){ view, 
-            v
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer){ view, insets ->
+            val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, sysBars.top, 0, susBars.bottom)
+            insets
         }
+        androidx.core.view.ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
