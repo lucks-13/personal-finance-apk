@@ -535,7 +535,6 @@ class NotesActivity : AppCompatActivity() {
         var audioUriStr = target.audioUri
         var drawingText = target.drawingSummary
         val workingLabels = target.labels.toMutableList()
-        val workingCollabs = target.collaborators.toMutableList()
         val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
 
         if (startMode == "LIST" && workingChecklist.isEmpty()) {

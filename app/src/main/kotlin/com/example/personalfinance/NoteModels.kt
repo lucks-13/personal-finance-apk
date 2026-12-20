@@ -179,12 +179,19 @@ object NoteStorage {
                     title = obj.optString("title", ""),
                     content = obj.optString("content", ""),
                     checklist = checklist,
+                    colorHex = obj.optString("colorHex", "#FFFFFF"),
                     pinned = obj.optBoolean("pinned", false),
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
                     remainderRing = obj.optBoolean("remainderRing", true),
                     remainderRepeat = obj.optBoolean("remainderRepeat", false),
+                    repeatMode = obj.optString("repeatMode", "ONCE"),
+                    reminderEndMillis = if (obj.has("reminderEndMillis") && !obj.isNull("reminderEndMillis")) obj.optLong("reminderEndMillis") else null,
+                    reminderIndefinite = obj.optBoolean("reminderIndefinite", true),
                     remainderDays = remDays,
+                    irregularTimes = irrTimes,
+                    deleteAfterNotify = obj.optBoolean("deleteAfterNotify", false),
+                    deleteAtMillis = if (obj.has("deleteAtMillis") && !obj.isNull("deleteAtMillis")) obj.optLong("deleteAtMillis") else null,
                     labels = labels,
                     textStyle = style,
                     isBold = obj.optBoolean("isBold", false),
@@ -219,8 +226,6 @@ object NoteStorage {
             }
             val labelsArr = JSONArray()
             for (label in note.labels) labelsArr.put(label)
-            val collabArr = JSONArray()
-            for (collab in note.collaborators) collabArr.put(collab)
 
             arr.put(
                 JSONObject().apply {
@@ -229,18 +234,26 @@ object NoteStorage {
                     put("content", note.content)
                     put("checklist", checklistArr)
                     put("colorHex", note.colorHex)
-                    put("backgroundName", note.backgroundName)
                     put("pinned", note.pinned)
                     put("archived", note.archived)
                     val remDaysArr = JSONArray()
                     for (d in note.remainderDays) remDaysArr.put(d)
+                    val irrArr = JSONArray()
+                    for (t in note.irregularTimes) irrArr.put(t)
                     if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
                     else put("reminderAtMillis", JSONObject.NULL)
                     put("reminderRing", note.remainderRing)
                     put("reminderRepeat", note.remainderRepeat)
+                    put("repeatMode", note.repeatMode)
+                    if (note.reminderEndMillis != null) put("reminderEndMillis", note.reminderEndMillis)
+                    else put("reminderEndMillis", JSONObject.NULL)
+                    put("reminderIndefinite", note.reminderIndefinite)
                     put("reminderDays", remDaysArr)
+                    put("irregularTimes", irrArr)
+                    put("deleteAfterNotify", note.deleteAfterNotify)
+                    if (note.deleteAtMillis != null) put("deleteAtMillis", note.deleteAtMillis)
+                    else put("deleteAtMillis", JSONObject.NULL)
                     put("labels", labelsArr)
-                    put("collaborators", collabArr)
                     put("textStyle", note.textStyle.name)
                     put("isBold", note.isBold)
                     put("isItalic", note.isItalic)

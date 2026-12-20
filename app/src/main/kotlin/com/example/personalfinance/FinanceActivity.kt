@@ -218,7 +218,7 @@ class FinanceActivity : AppCompatActivity() {
                 startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
             },
             onQuickCreateEvent = {
-                startActivity(Intent(this, CalendarActivity::class.java).putExtra("OPEN_NEW_EVENT", true))
+                startActivity(Intent(this, MainActivity::class.java))
             },
             onQuickCreateFinance = {
                 openAddEntryDialog()
