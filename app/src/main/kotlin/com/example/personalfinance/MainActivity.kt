@@ -30,7 +30,8 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: LinearLayout
     private lateinit var dashboardContent: LinearLayout
-    private var status
+    private var statusBarTopPx: Int = 0
+    private var navBarBottomPx: Int = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
