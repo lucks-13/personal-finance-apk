@@ -9,5 +9,15 @@ import android.widget.TextView
 
 enum class AppThemeMode(val label: String) {
     SYSTEM("System"),
-    
+    LIGHT("Light"),
+    DARK("Dark")
 }
+
+data class ThemePalette(
+    val isDark: Boolean,
+    val canvas: Int,
+    val surface: Int,
+    val surfaceElevated: Int,
+    val border: Int,
+    val borderStrong: 
+)
