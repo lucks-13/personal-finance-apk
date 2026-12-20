@@ -522,6 +522,8 @@ class NotesActivity : AppCompatActivity() {
     private fun openNoteEditor(existing: NoteItem?, startMode: String) {
         val isNew = existing == null
         val target = existing ?: NoteItem()
+        var selectedColor = target.colorHex
+        var isPinned = target.pinned
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
         var reminderRing = target.remainderRing
@@ -534,6 +536,8 @@ class NotesActivity : AppCompatActivity() {
         var imageUriStr = target.imageUri
         var audioUriStr = target.audioUri
         var drawingText = target.drawingSummary
+        val workingLabels = target.labels.toMutableList()
+        val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
 
         if (startMode == "LIST" && workingChecklist.isEmpty()) {
             workingChecklist.add(ChecklistEntry(text = ""))
@@ -858,6 +862,7 @@ class NotesActivity : AppCompatActivity() {
         val moreMenuBtn = Button(this).apply {
             text = "More options (${NoteStorage.formatEditedLabel(target.updatedAt)})"
             setOnClickListener {
+                val actions = arrayOf("Delete", "Make a copy", "Send", "Labels")
                 AlertDialog.Builder(this@NotesActivity)
                     .setTitle(NoteStorage.formatEditedLabel(target.updatedAt))
                     .setItems(actions) { _, which ->
@@ -896,7 +901,7 @@ class NotesActivity : AppCompatActivity() {
                                 }
                                 startActivity(Intent.createChooser(sendIntent, "Send note"))
                             }
-                            4 -> {
+                            3 -> {
                                 promptCommaListDialog(
                                     title = "Labels",
                                     hint = "Labels (comma separated)",
