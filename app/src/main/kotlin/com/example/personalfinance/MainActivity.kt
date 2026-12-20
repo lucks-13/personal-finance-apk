@@ -342,7 +342,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         var day = 1
-        while(day <= daysInMonth) {
+        while (day <= daysInMonth) {
             val weekRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
@@ -362,8 +362,9 @@ class MainActivity : AppCompatActivity() {
                 val dayStart = (monthCal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, d) }.timeInMillis
                 val dayEnd = dayStart + 86_400_000L
                 val matchingEvents = events.filter { it.startAtMillis in dayStart until dayEnd }
-                math
+                val matchingNotes = notes.filter {
                     val remMatch = it.reminderAtMillis != null && it.reminderAtMillis!! in dayStart until dayEnd
+                    val pinToday = it
                 }
             }
         }
