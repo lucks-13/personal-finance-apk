@@ -1,3 +1,17 @@
 package com.example.personalfinance
 
 import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.view.View
+
+data class BarDatum(
+    val label: String,
+    val value: Float,
+    val color: Int
+)
+
+class BarChartView(con)
