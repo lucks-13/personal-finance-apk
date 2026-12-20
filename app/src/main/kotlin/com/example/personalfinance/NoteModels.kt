@@ -156,12 +156,6 @@ object NoteStorage {
                 val l = labelsArr.optString(j, "").trim()
                 if (l.isNotEmpty()) labels.add(l)
             }
-            val collaborators = mutableListOf<String>()
-            val collabArr = obj.optJSONArray("collaborators") ?: JSONArray()
-            for (j in 0 until collabArr.length()) {
-                val c = collabArr.optString(j, "").trim()
-                if (c.isNotEmpty()) collaborators.add(c)
-            }
             val styleName = obj.optString("textStyle", TextStyleMode.BODY.name)
             val style = TextStyleMode.entries.firstOrNull { it.name == styleName } ?: TextStyleMode.BODY
             val rem = if (obj.has("reminderAtMillis") && !obj.isNull("reminderAtMillis")) {
@@ -185,8 +179,6 @@ object NoteStorage {
                     title = obj.optString("title", ""),
                     content = obj.optString("content", ""),
                     checklist = checklist,
-                    colorHex = obj.optString("colorHex", "#FFFFFF"),
-                    backgroundName = obj.optString("backgroundName", "None"),
                     pinned = obj.optBoolean("pinned", false),
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
@@ -194,7 +186,6 @@ object NoteStorage {
                     remainderRepeat = obj.optBoolean("remainderRepeat", false),
                     remainderDays = remDays,
                     labels = labels,
-                    collaborators = collaborators,
                     textStyle = style,
                     isBold = obj.optBoolean("isBold", false),
                     isItalic = obj.optBoolean("isItalic", false),

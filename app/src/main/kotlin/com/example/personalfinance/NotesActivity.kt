@@ -322,9 +322,6 @@ class NotesActivity : AppCompatActivity() {
                 val q = searchQuery.lowercase()
                 note.title.lowercase().contains(q) ||
                     note.content.lowercase().contains(q) ||
-                    note.labels.any { it.lowercase().contains(q) } ||
-                    note.collaborators.any { it.lowercase().contains(q) } ||
-                    note.checklist.any { it.text.lowercase().contains(q) }
             }
             matchesArchive && matchesLabel && matchesQuery
         }
@@ -471,10 +468,7 @@ class NotesActivity : AppCompatActivity() {
             val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
             attachments.add("Reminder: $remFmt")
         }
-        if (note.backgroundName != "None") attachments.add("BG: ${note.backgroundName}")
-        if (note.labels.isNotEmpty()) attachments.add(note.labels.joinToString(" ") { "#$it" })
-        if (note.collaborators.isNotEmpty()) attachments.add("With: ${note.collaborators.joinToString(", ")}")
-
+        
         if (attachments.isNotEmpty()) {
             val metaView = TextView(this).apply {
                 text = attachments.joinToString("  •  ")
@@ -527,7 +521,6 @@ class NotesActivity : AppCompatActivity() {
         val isNew = existing == null
         val target = existing ?: NoteItem()
         var selectedColor = target.colorHex
-        var selectedBg = target.backgroundName
         var isPinned = target.pinned
         var isArchived = target.archived
         var reminderMillis = target.reminderAtMillis
