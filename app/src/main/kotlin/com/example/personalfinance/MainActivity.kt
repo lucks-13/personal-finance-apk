@@ -369,7 +369,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 val dot = if (matchingEvents.isNotEmpty() || matchingNotes.isNotEmpty()) "•" else ""
                 val cell = Button(this).apply {
-                    text = if (dot.isNotEmpty())
+                    text = if (dot.isNotEmpty()) "$d\n$dot" else "$d"
+                    textSize = 11f
+                    setTypeface(null, if (d == todayDay) Typeface.BOLD else Typeface.NORMAL)
+                    layoutParams = LinearLayout.LayoutParams
                 }
             }
         }
