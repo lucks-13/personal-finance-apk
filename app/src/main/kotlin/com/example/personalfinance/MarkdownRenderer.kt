@@ -198,7 +198,10 @@ object MarkdownRenderer {
                     activePlayer = null
                 }
             }
-            ac
+            activePlayer = player
+            labelView.text = "Stop"
+        }.onFailure {
+            Toast.makeText(context, "Unable to play audio", Toast.LENGTH_SHORT).show()
         }
     }
 }
