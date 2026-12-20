@@ -50,14 +50,14 @@ class FinanceActivity : AppCompatActivity() {
 
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
-
-        rootContainer = LinearLayout(this).apply {
+ 
+       rootContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(p.canvas)
         }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer){ view, insets ->
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, susBars.bottom)
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
             insets
         }
         androidx.core.view.ViewCompat.requestApplyInsets(rootContainer)
