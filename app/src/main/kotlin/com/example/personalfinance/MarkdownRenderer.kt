@@ -16,7 +16,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 object MarkdownRenderer {
-    
+
     private var activePlayer: MediaPlayer? = null
 
     fun renderInto(
@@ -41,8 +41,22 @@ object MarkdownRenderer {
                 text = SpannableStringBuilder(textBuffer)
                 textSize = 14f
                 setLineSpacing(6f, 1.15f)
-                setTextColor()
+                setTextColor(palette.textSecondary)
+                if (maxLinesForPreview != null) {
+                    maxLines = (maxLinesForPreview - lineCount).coerceAtLeast(1)
+                }
             }
+            container.addView(tv)
+            textBuffer.clear()
         }
+
+        val imageRegex = Regex("""^!\[(.*?)\]\((.+)\)$""")
+        val audioRegex = Regex("""^\[Audio\]\((.+)\)$""")
+
+        for (rawLine in lines) {
+            val line = rawLine.trimEnd()
+            if (max)
+        }
+
     }
 }
