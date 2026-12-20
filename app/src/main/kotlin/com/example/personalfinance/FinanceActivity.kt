@@ -235,9 +235,7 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
-        val ledgerLabel = ThemeTokens.sectionLabel(this, "Ledger").apply {
-            setPadding(4, 26, 0, 14)
-        }
+        val chartsCard = 
         contentWrap.addView(ledgerLabel)
 
         listContainer = LinearLayout(this).apply {

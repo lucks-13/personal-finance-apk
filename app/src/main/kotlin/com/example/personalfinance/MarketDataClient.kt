@@ -43,7 +43,10 @@ object MarketDataClient {
                     readTimeout = 8_000
                     setRequestProperty("User-Agent", "Mozilla/5.0")
                 }
-                if ()
+                if (conn.responseCode == 401) {
+                    onResult(emptyMap(), "Market feed blocked (HTTP 401). Showing saved prices.")
+                    return@Thread
+                }
                 if (conn.responseCode !in 200..299) {
                     onResult(emptyMap(), "Market feed returned HTTP ${conn.responseCode}")
                     return@Thread
