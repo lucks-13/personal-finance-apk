@@ -21,6 +21,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 import java.util.Locale
 
@@ -50,13 +52,19 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(p.canvas)
         }
 
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
+            insets
+        }
+
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
                 1f
             )
-            setPadding(22, 22, 22, 16)
+            setPadding(24, 20, 24, 16)
         }
 
         dashboardContent = LinearLayout(this).apply {
@@ -99,29 +107,24 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 14 }
+            ).apply { bottomMargin = 16 }
         }
 
         val title = TextView(this).apply {
             text = "Today"
-            textSize = 26f
+            textSize = 28f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        val themeBtn = Button(this).apply {
+        val themeBtn = TextView(this).apply {
             text = ThemeTokens.loadMode(this@MainActivity).label
-            textSize = 11f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.accent)
-            background = ThemeTokens.surfaceDrawable(
-                fillColor = p.accentSoft,
-                strokeColor = p.border,
-                radiusPx = 12f,
-                strokeWidthPx = 1
-            )
-            setPadding(20, 8, 20, 8)
+            setPadding(16, 8, 16, 8)
+            background = ThemeTokens.surfaceDrawable(p.accentSoft, p.border, 12f, 1)
             setOnClickListener {
                 val next = when (ThemeTokens.loadMode(this@MainActivity)) {
                     AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
@@ -143,12 +146,12 @@ class MainActivity : AppCompatActivity() {
 
         val heroCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
+            setPadding(22, 20, 22, 20)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 14 }
+            ).apply { bottomMargin = 16 }
             setOnClickListener {
                 startActivity(Intent(this@MainActivity, FinanceActivity::class.java))
             }
@@ -162,10 +165,10 @@ class MainActivity : AppCompatActivity() {
         }
         val heroAmount = TextView(this).apply {
             text = String.format(Locale.getDefault(), "₹%.2f", income - expense)
-            textSize = 28f
+            textSize = 30f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-            setPadding(0, 4, 0, 4)
+            setPadding(0, 6, 0, 4)
             ThemeTokens.applyTabularNumbers(this)
         }
         val heroMeta = TextView(this).apply {
@@ -187,14 +190,14 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 6 }
+            ).apply { bottomMargin = 10 }
         }
         val test30Btn = Button(this).apply {
             text = "30s Alarm"
             setTextColor(p.onAccent)
             background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 12f, 0)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                rightMargin = 8
+                rightMargin = 10
             }
             setOnClickListener { scheduleTestAlarm(delayMillis = 30_000L) }
         }
@@ -203,7 +206,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(p.negative)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 12f, 1)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                leftMargin = 8
+                leftMargin = 10
             }
             setOnClickListener {
                 AlarmReceiver.stopActiveAlarm(this@MainActivity)
@@ -224,12 +227,12 @@ class MainActivity : AppCompatActivity() {
             for (ev in upcomingEvents) {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(18, 14, 18, 14)
+                    setPadding(20, 16, 20, 16)
                     background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 8 }
+                    ).apply { bottomMargin = 10 }
                     setOnClickListener {
                         val day = Calendar.getInstance().apply { timeInMillis = ev.startAtMillis }
                             .get(Calendar.DAY_OF_MONTH)
@@ -246,7 +249,7 @@ class MainActivity : AppCompatActivity() {
                     text = "${CalendarStorage.formatDateLabel(ev.startAtMillis)} · ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
                     textSize = 12f
                     setTextColor(p.textMuted)
-                    setPadding(0, 2, 0, 0)
+                    setPadding(0, 4, 0, 0)
                 }
                 card.addView(evTitle)
                 card.addView(evTime)
@@ -260,7 +263,7 @@ class MainActivity : AppCompatActivity() {
             for (note in notes) {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(18, 14, 18, 14)
+                    setPadding(20, 16, 20, 16)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = ThemeTokens.noteSurfaceColor(this@MainActivity, note.colorHex),
                         strokeColor = p.border,
@@ -270,7 +273,7 @@ class MainActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 8 }
+                    ).apply { bottomMargin = 10 }
                     setOnClickListener {
                         startActivity(Intent(this@MainActivity, NotesActivity::class.java))
                     }
@@ -282,16 +285,24 @@ class MainActivity : AppCompatActivity() {
                     setTypeface(null, Typeface.BOLD)
                     setTextColor(p.textPrimary)
                 }
-                val nBody = TextView(this).apply {
-                    text = if (note.content.isNotBlank()) note.content
-                    else "${note.checklist.count { it.checked }}/${note.checklist.size} done"
-                    textSize = 13f
-                    setTextColor(p.textSecondary)
-                    setPadding(0, 2, 0, 0)
-                    maxLines = 2
-                }
                 card.addView(nTitle)
-                card.addView(nBody)
+
+                if (note.content.isNotBlank()) {
+                    val bodyBox = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(0, 6, 0, 0)
+                    }
+                    MarkdownRenderer.renderInto(this, bodyBox, note.content, p, maxLinesForPreview = 4)
+                    card.addView(bodyBox)
+                } else if (note.checklist.isNotEmpty()) {
+                    val nBody = TextView(this).apply {
+                        text = "${note.checklist.count { it.checked }}/${note.checklist.size} done"
+                        textSize = 13f
+                        setTextColor(p.textSecondary)
+                        setPadding(0, 4, 0, 0)
+                    }
+                    card.addView(nBody)
+                }
                 dashboardContent.addView(card)
             }
         }
@@ -301,22 +312,42 @@ class MainActivity : AppCompatActivity() {
         val now = Calendar.getInstance()
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(18, 16, 18, 16)
+            setPadding(20, 18, 20, 18)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 14 }
         }
         val header = TextView(this).apply {
             text = "${CalendarStorage.formatDateLabel(now.timeInMillis)} · ${CalendarStorage.formatTimeLabel(now.timeInMillis)}"
             textSize = 14f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-            setPadding(0, 0, 0, 10)
+            setPadding(0, 0, 0, 12)
             ThemeTokens.applyTabularNumbers(this)
         }
         card.addView(header)
+
+        val weekdayRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 8 }
+        }
+        for (label in listOf("M", "T", "W", "T", "F", "S", "S")) {
+            val tv = TextView(this).apply {
+                text = label
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(p.textMuted)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            weekdayRow.addView(tv)
+        }
+        card.addView(weekdayRow)
 
         val notes = NoteStorage.loadNotes(this)
         val events = CalendarStorage.loadEvents(this)
@@ -329,24 +360,26 @@ class MainActivity : AppCompatActivity() {
         }
         val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
         val todayDay = now.get(Calendar.DAY_OF_MONTH)
+        val firstDayOffset = ((monthCal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
 
         var day = 1
+        var isFirstRow = true
         while (day <= daysInMonth) {
             val weekRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 4 }
+                ).apply { bottomMargin = 8 }
             }
             for (col in 0 until 7) {
-                if (day > daysInMonth) {
+                if ((isFirstRow && col < firstDayOffset) || day > daysInMonth) {
                     val spacer = TextView(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        layoutParams = LinearLayout.LayoutParams(0, 96, 1f)
                     }
                     weekRow.addView(spacer)
                     continue
@@ -363,36 +396,43 @@ class MainActivity : AppCompatActivity() {
                 val hasDot = matchingEvents.isNotEmpty() || matchingNotes.isNotEmpty()
                 val isToday = d == todayDay
 
-                val cell = Button(this).apply {
-                    text = if (hasDot) "$d·" else "$d"
-                    textSize = 11f
-                    setPadding(0, 0, 0, 0)
-                    setTypeface(null, if (isToday) Typeface.BOLD else Typeface.NORMAL)
-                    setTextColor(
-                        when {
-                            isToday -> p.onAccent
-                            hasDot -> p.accent
-                            else -> p.textPrimary
-                        }
-                    )
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = if (isToday) p.accent else p.surfaceElevated,
                         strokeColor = if (hasDot && !isToday) p.accent else p.border,
-                        radiusPx = 10f,
+                        radiusPx = 12f,
                         strokeWidthPx = 1
                     )
-                    layoutParams = LinearLayout.LayoutParams(0, 82, 1f).apply {
-                        rightMargin = 3
-                        leftMargin = 3
+                    layoutParams = LinearLayout.LayoutParams(0, 96, 1f).apply {
+                        rightMargin = 6
+                        leftMargin = 6
                     }
                     setOnClickListener {
                         showDayDetailsDialog(d, matchingEvents, matchingNotes)
                     }
                 }
+
+                val dayNum = TextView(this).apply {
+                    text = "$d"
+                    textSize = 12f
+                    setTypeface(null, if (isToday) Typeface.BOLD else Typeface.NORMAL)
+                    setTextColor(if (isToday) p.onAccent else p.textPrimary)
+                    ThemeTokens.applyTabularNumbers(this)
+                }
+                val dotView = TextView(this).apply {
+                    text = if (hasDot) "•" else " "
+                    textSize = 11f
+                    setTextColor(if (isToday) p.onAccent else p.accent)
+                }
+                cell.addView(dayNum)
+                cell.addView(dotView)
                 weekRow.addView(cell)
                 day++
             }
             grid.addView(weekRow)
+            isFirstRow = false
         }
         card.addView(grid)
         return card
