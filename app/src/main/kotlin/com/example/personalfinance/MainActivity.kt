@@ -411,8 +411,10 @@ class MainActivity : AppCompatActivity() {
                 }
             }
             if (events.isEmpty() && notes.isEmpty()) {
-                append("No")
+                append("No alarms, reminders or pinned notes for this day.")
             }
         }
+        AlertDialog.Builder(this)
+            
     }
 }
