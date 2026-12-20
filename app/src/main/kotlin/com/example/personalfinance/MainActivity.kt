@@ -392,19 +392,19 @@ class MainActivity : AppCompatActivity() {
     private fun showDayDetailsDialog(
         day: Int,
         events: List<CalendarEventItem>,
-        notex: List<NoteItem>
+        notes: List<NoteItem>
     ) {
         val message = buildString {
             append("Day $day details\n\n")
             if (events.isNotEmpty()) {
-                append("Alarms / Events: \n")
+                append("Alarms / Events:\n")
                 for (ev in events) {
                     append("- ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}: ${ev.title}\n")
                 }
                 append("\n")
             }
             if (notes.isNotEmpty()) {
-                append("Notes / Remainders:\n")
+                append("Notes / Reminders:\n")
                 for (n in notes) {
                     val tag = if (n.pinned) "[Pinned] " else ""
                     append("- $tag${n.title.ifBlank { "(Untitled)" }}\n")
@@ -415,8 +415,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         AlertDialog.Builder(this)
-            .setTitle("schedule Details")
+            .setTitle("Schedule Details")
             .setMessage(message.trim())
-            .
+            .setPositiveButton("OK", null)
+            .show()
     }
-}
