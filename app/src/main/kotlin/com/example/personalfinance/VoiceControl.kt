@@ -76,6 +76,12 @@ object VoiceControl {
             return
         }
 
-        if (!SpeechRecognizer.isReco)
+        if (!SpeechRecognizer.isRecognitionAvailabe(activity)) {
+            Toast.makeText(activity, "Speech recognition unavailabe on this device", Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        val recognizer = SpeechRecognizer.createSpeechRecognizer(activity)
+        val intent = In
     }
 }
