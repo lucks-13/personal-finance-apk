@@ -111,5 +111,16 @@ object MarkdownRenderer {
         return sb
     }
 
-    private fun buildImageView(contex)
+    private fun buildImageView(context: Context, uriStr: String, palette: ThemePalette): View {
+        val iv = ImageView(context).apply {
+            adjustViewBounds = true
+            scaleType = ImageView.scaleType.CENTER_CROP
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                340
+            ).apply {
+                
+            }
+        }
+    }
 }
