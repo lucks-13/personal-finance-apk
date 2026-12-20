@@ -48,8 +48,8 @@ class NotesActivity : AppCompatActivity() {
 
     private lateinit var rootContainer: LinearLayout
     private lateinit var notesContainer: LinearLayout
-    private lateinit var sortModeBtn: Button
-    private lateinit var archiveToggleBtn: Button
+    private lateinit var sortModeBtn: TextView
+    private lateinit var archiveToggleBtn: TextView
     private lateinit var labelFilterRow: LinearLayout
 
     private var pendingImageCallback: ((String) -> Unit)? = null
@@ -90,7 +90,7 @@ class NotesActivity : AppCompatActivity() {
         rootContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(p.canvas)
-            setPadding(24, 24, 24, 14)
+            setPadding(22, 22, 22, 12)
         }
 
         val contentWrap = LinearLayout(this).apply {
@@ -108,39 +108,38 @@ class NotesActivity : AppCompatActivity() {
             setPadding(0, 0, 0, 12)
         }
 
-        val backBtn = Button(this).apply {
+        val backBtn = TextView(this).apply {
             text = "Back"
-            setTextColor(p.textPrimary)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 12f, 1)
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.accent)
+            setPadding(4, 8, 14, 8)
             setOnClickListener { finish() }
         }
 
         val headerTitle = TextView(this).apply {
             text = "Notes"
-            textSize = 22f
+            textSize = 24f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-            setPadding(14, 0, 8, 0)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        sortModeBtn = Button(this).apply {
-            text = "Sort: ${sortMode.label}"
-            textSize = 11f
-            setTextColor(p.textPrimary)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 12f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
+        sortModeBtn = TextView(this).apply {
+            text = sortMode.label
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textSecondary)
+            setPadding(10, 8, 10, 8)
             setOnClickListener { openSortChooser() }
         }
 
-        archiveToggleBtn = Button(this).apply {
+        archiveToggleBtn = TextView(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
-            textSize = 11f
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
             setTextColor(p.accent)
-            background = ThemeTokens.surfaceDrawable(p.accentSoft, p.border, 12f, 1)
+            setPadding(10, 8, 4, 8)
             setOnClickListener {
                 showArchivedOnly = !showArchivedOnly
                 text = if (showArchivedOnly) "Active" else "Archive"
@@ -155,12 +154,12 @@ class NotesActivity : AppCompatActivity() {
         contentWrap.addView(headerRow)
 
         val searchInput = EditText(this).apply {
-            hint = "Search notes, labels, checklists..."
+            hint = "Search..."
             setHintTextColor(p.textMuted)
             setTextColor(p.textPrimary)
             setSingleLine(true)
-            setPadding(24, 18, 24, 18)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
+            setPadding(22, 16, 22, 16)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -173,46 +172,13 @@ class NotesActivity : AppCompatActivity() {
         contentWrap.addView(searchInput)
 
         val labelScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 10, 0, 4)
+            setPadding(0, 10, 0, 8)
         }
         labelFilterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
         labelScroll.addView(labelFilterRow)
         contentWrap.addView(labelScroll)
-
-        val quickBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 12, 14, 12)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply {
-                topMargin = 10
-                bottomMargin = 12
-            }
-        }
-
-        val takeNoteLabel = TextView(this).apply {
-            text = "Create note..."
-            textSize = 15f
-            setTextColor(p.textMuted)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            setOnClickListener { openNoteEditor(null, startMode = "TEXT") }
-        }
-
-        val createBtn = Button(this).apply {
-            text = "Create Note"
-            setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 12f, 0)
-            setOnClickListener { openNoteEditor(null, startMode = "TEXT") }
-        }
-
-        quickBar.addView(takeNoteLabel)
-        quickBar.addView(createBtn)
-        contentWrap.addView(quickBar)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -264,7 +230,7 @@ class NotesActivity : AppCompatActivity() {
             .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
                 sortMode = NoteSortMode.entries[which]
                 NoteStorage.saveSortMode(this, sortMode)
-                sortModeBtn.text = "Sort: ${sortMode.label}"
+                sortModeBtn.text = sortMode.label
                 persistAndRefresh()
                 dialog.dismiss()
             }
@@ -291,17 +257,19 @@ class NotesActivity : AppCompatActivity() {
             selectedLabelFilter = null
         }
 
-        val allBtn = Button(this).apply {
+        val allChip = TextView(this).apply {
             val active = selectedLabelFilter == null
-            text = if (active) "All" else "All"
+            text = "All"
             textSize = 12f
-            setTextColor(if (active) p.onAccent else p.textPrimary)
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(if (active) p.onAccent else p.textSecondary)
             background = ThemeTokens.surfaceDrawable(
                 fillColor = if (active) p.accent else p.surface,
                 strokeColor = p.border,
                 radiusPx = 12f,
                 strokeWidthPx = 1
             )
+            setPadding(18, 8, 18, 8)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -312,20 +280,22 @@ class NotesActivity : AppCompatActivity() {
                 renderNotes()
             }
         }
-        labelFilterRow.addView(allBtn)
+        labelFilterRow.addView(allChip)
 
         for (lbl in allLabels) {
             val active = selectedLabelFilter?.equals(lbl, ignoreCase = true) == true
-            val chip = Button(this).apply {
+            val chip = TextView(this).apply {
                 text = "#$lbl"
                 textSize = 12f
-                setTextColor(if (active) p.onAccent else p.textPrimary)
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(if (active) p.onAccent else p.textSecondary)
                 background = ThemeTokens.surfaceDrawable(
                     fillColor = if (active) p.accent else p.surface,
                     strokeColor = p.border,
                     radiusPx = 12f,
                     strokeWidthPx = 1
                 )
+                setPadding(18, 8, 18, 8)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -364,9 +334,9 @@ class NotesActivity : AppCompatActivity() {
                 text = when {
                     showArchivedOnly -> "No archived notes."
                     searchQuery.isNotEmpty() -> "No matching notes."
-                    else -> "No notes yet. Tap 'Create Note' above."
+                    else -> "Tap + below to create a note."
                 }
-                textSize = 15f
+                textSize = 14f
                 setTextColor(p.textMuted)
                 gravity = Gravity.CENTER
                 setPadding(0, 56, 0, 0)
@@ -384,7 +354,7 @@ class NotesActivity : AppCompatActivity() {
         }
 
         if (others.isNotEmpty()) {
-            val label = if (showArchivedOnly) "Archived" else "Others"
+            val label = if (showArchivedOnly) "Archived" else "Notes"
             notesContainer.addView(ThemeTokens.sectionLabel(this, label))
             notesContainer.addView(buildNoteList(others))
         }
@@ -404,17 +374,17 @@ class NotesActivity : AppCompatActivity() {
         val p = ThemeTokens.palette(this)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
+            setPadding(20, 16, 20, 16)
             background = ThemeTokens.surfaceDrawable(
                 fillColor = ThemeTokens.noteSurfaceColor(this@NotesActivity, note.colorHex),
                 strokeColor = p.border,
-                radiusPx = 18f,
+                radiusPx = 16f,
                 strokeWidthPx = 1
             )
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 10 }
             setOnClickListener {
                 openNoteEditor(note, startMode = if (note.checklist.isNotEmpty()) "LIST" else "TEXT")
             }
@@ -438,7 +408,7 @@ class NotesActivity : AppCompatActivity() {
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(if (note.pinned) p.accent else p.textMuted)
-            setPadding(12, 4, 4, 4)
+            setPadding(12, 2, 2, 2)
             setOnClickListener {
                 note.pinned = !note.pinned
                 note.updatedAt = System.currentTimeMillis()
@@ -456,8 +426,8 @@ class NotesActivity : AppCompatActivity() {
                 textSize = noteBodySize(note.textStyle)
                 setTypeface(null, currentTypeface(note.isBold, note.isItalic))
                 setTextColor(p.textPrimary)
-                setPadding(0, 8, 0, 4)
-                maxLines = 8
+                setPadding(0, 6, 0, 2)
+                maxLines = 6
             }
             card.addView(bodyView)
         }
@@ -465,13 +435,13 @@ class NotesActivity : AppCompatActivity() {
         if (note.checklist.isNotEmpty()) {
             val listContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, 8, 0, 4)
+                setPadding(0, 6, 0, 2)
             }
             for (entry in note.checklist) {
                 val cb = CheckBox(this).apply {
                     text = entry.text
                     isChecked = entry.checked
-                    textSize = 14f
+                    textSize = 13f
                     setTextColor(if (entry.checked) p.textMuted else p.textPrimary)
                     paintFlags = if (entry.checked) {
                         paintFlags or Paint.STRIKE_THRU_TEXT_FLAG
@@ -493,23 +463,17 @@ class NotesActivity : AppCompatActivity() {
         if (note.reminderAtMillis != null) {
             val modeLabel = if (note.remainderRing) "Alarm" else "Notify"
             val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
-            val repeatTag = if (note.remainderRepeat) " (${note.repeatMode})" else ""
-            metaParts.add("$modeLabel: $remFmt$repeatTag")
+            metaParts.add("$modeLabel · $remFmt")
         }
-        if (note.deleteAfterNotify) {
-            metaParts.add("Auto-delete")
-        } else if (note.deleteAtMillis != null) {
-            val delFmt = SimpleDateFormat("dd MMM", Locale.getDefault()).format(Date(note.deleteAtMillis!!))
-            metaParts.add("Del: $delFmt")
-        }
+        if (note.deleteAfterNotify || note.deleteAtMillis != null) metaParts.add("Auto-delete")
         if (note.labels.isNotEmpty()) metaParts.add(note.labels.joinToString(" ") { "#$it" })
 
         if (metaParts.isNotEmpty()) {
             val metaView = TextView(this).apply {
-                text = metaParts.joinToString("  ·  ")
-                textSize = 12f
-                setTextColor(p.textSecondary)
-                setPadding(0, 8, 0, 4)
+                text = metaParts.joinToString(" · ")
+                textSize = 11f
+                setTextColor(p.textMuted)
+                setPadding(0, 6, 0, 0)
             }
             card.addView(metaView)
         }
@@ -518,21 +482,24 @@ class NotesActivity : AppCompatActivity() {
             val orderRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.END
+                setPadding(0, 6, 0, 0)
             }
             if (indexInGroup > 0) {
-                val upBtn = Button(this).apply {
+                val upBtn = TextView(this).apply {
                     text = "Up"
-                    setTextColor(p.textSecondary)
-                    background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 10f, 1)
+                    textSize = 12f
+                    setTextColor(p.textMuted)
+                    setPadding(12, 2, 8, 2)
                     setOnClickListener { swapOrderInGroup(note, -1) }
                 }
                 orderRow.addView(upBtn)
             }
             if (indexInGroup < groupSize - 1) {
-                val downBtn = Button(this).apply {
+                val downBtn = TextView(this).apply {
                     text = "Down"
-                    setTextColor(p.textSecondary)
-                    background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 10f, 1)
+                    textSize = 12f
+                    setTextColor(p.textMuted)
+                    setPadding(8, 2, 2, 2)
                     setOnClickListener { swapOrderInGroup(note, 1) }
                 }
                 orderRow.addView(downBtn)
@@ -557,7 +524,6 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun openNoteEditor(existing: NoteItem?, startMode: String) {
-        val p = ThemeTokens.palette(this)
         val isNew = existing == null
         val target = existing ?: NoteItem()
 
@@ -733,20 +699,16 @@ class NotesActivity : AppCompatActivity() {
 
         fun refreshMediaStatus() {
             val parts = mutableListOf<String>()
-            if (workingChecklist.isNotEmpty()) parts.add("Checklist (${workingChecklist.size} items)")
+            if (workingChecklist.isNotEmpty()) parts.add("Checklist (${workingChecklist.size})")
             if (workingLabels.isNotEmpty()) parts.add("Labels: ${workingLabels.joinToString(", ") { "#$it" }}")
-            mediaStatusView.text = parts.joinToString("\n")
+            mediaStatusView.text = parts.joinToString(" · ")
             mediaStatusView.visibility = if (parts.isEmpty()) View.GONE else View.VISIBLE
         }
         refreshMediaStatus()
         dialogLayout.addView(mediaStatusView)
 
-        val formatRowScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 8, 0, 8)
-        }
-        val formatRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
+        val formatRowScroll = HorizontalScrollView(this).apply { setPadding(0, 8, 0, 8) }
+        val formatRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
         fun applyContentFormat() {
             val rawText = contentInput.text.toString()
@@ -775,39 +737,20 @@ class NotesActivity : AppCompatActivity() {
             }
             formatRow.addView(btn)
         }
-
         val boldBtn = Button(this).apply {
             text = "B"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
-            setOnClickListener {
-                isBold = !isBold
-                applyContentFormat()
-            }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
+            setOnClickListener { isBold = !isBold; applyContentFormat() }
         }
         val italicBtn = Button(this).apply {
             text = "I"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
-            setOnClickListener {
-                isItalic = !isItalic
-                applyContentFormat()
-            }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
+            setOnClickListener { isItalic = !isItalic; applyContentFormat() }
         }
         val underlineBtn = Button(this).apply {
             text = "U"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
-            setOnClickListener {
-                isUnderlined = !isUnderlined
-                applyContentFormat()
-            }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
+            setOnClickListener { isUnderlined = !isUnderlined; applyContentFormat() }
         }
         val clearFmtBtn = Button(this).apply {
             text = "Clear"
@@ -819,7 +762,6 @@ class NotesActivity : AppCompatActivity() {
                 applyContentFormat()
             }
         }
-
         formatRow.addView(boldBtn)
         formatRow.addView(italicBtn)
         formatRow.addView(underlineBtn)
@@ -827,20 +769,14 @@ class NotesActivity : AppCompatActivity() {
         formatRowScroll.addView(formatRow)
         dialogLayout.addView(formatRowScroll)
 
-        val colorScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 8, 0, 6)
-        }
-        val colorRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
+        val colorScroll = HorizontalScrollView(this).apply { setPadding(0, 8, 0, 6) }
+        val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((hex, name) in NoteStorage.KEEP_COLORS) {
             val swatch = Button(this).apply {
                 text = if (hex == selectedColor) "Selected" else ""
                 contentDescription = name
                 background = roundedBg(hex, "#5F6368", 36f)
-                layoutParams = LinearLayout.LayoutParams(84, 84).apply {
-                    rightMargin = 10
-                }
+                layoutParams = LinearLayout.LayoutParams(84, 84).apply { rightMargin = 10 }
                 setOnClickListener {
                     selectedColor = hex
                     dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this@NotesActivity, hex))
@@ -851,19 +787,12 @@ class NotesActivity : AppCompatActivity() {
         colorScroll.addView(colorRow)
         dialogLayout.addView(colorScroll)
 
-        val insertScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 4, 0, 8)
-        }
-        val insertRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-        }
+        val insertScroll = HorizontalScrollView(this).apply { setPadding(0, 4, 0, 8) }
+        val insertRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
 
         val addImageBtn = Button(this).apply {
             text = "+ Image"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
             setOnClickListener {
                 pendingImageCallback = { uriStr ->
                     imageUriStr = uriStr
@@ -875,10 +804,7 @@ class NotesActivity : AppCompatActivity() {
         }
         val addDrawingBtn = Button(this).apply {
             text = "+ Drawing"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
             setOnClickListener {
                 promptDrawingNote(drawingText) { desc ->
                     drawingText = desc
@@ -889,10 +815,7 @@ class NotesActivity : AppCompatActivity() {
         }
         val addAudioBtn = Button(this).apply {
             text = "+ Audio"
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 6 }
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
             setOnClickListener {
                 recordAudioClip(target.id) { path ->
                     audioUriStr = path
@@ -909,7 +832,6 @@ class NotesActivity : AppCompatActivity() {
                 refreshMediaStatus()
             }
         }
-
         insertRow.addView(addImageBtn)
         insertRow.addView(addDrawingBtn)
         insertRow.addView(addAudioBtn)
@@ -932,9 +854,7 @@ class NotesActivity : AppCompatActivity() {
                             }
                             1 -> {
                                 val copyItem = target.duplicate().apply {
-                                    title = titleInput.text.toString().trim().let {
-                                        if (it.isBlank()) "" else "$it (Copy)"
-                                    }
+                                    title = titleInput.text.toString().trim().let { if (it.isBlank()) "" else "$it (Copy)" }
                                     content = contentInput.text.toString().trim()
                                 }
                                 allNotes.add(copyItem)
@@ -976,12 +896,9 @@ class NotesActivity : AppCompatActivity() {
             }
         }
         dialogLayout.addView(moreMenuBtn)
-
         dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this, selectedColor))
 
-        val scrollWrapper = ScrollView(this).apply {
-            addView(dialogLayout)
-        }
+        val scrollWrapper = ScrollView(this).apply { addView(dialogLayout) }
 
         AlertDialog.Builder(this)
             .setTitle(if (isNew) "Create Note" else "Edit Note")
@@ -1098,19 +1015,7 @@ class NotesActivity : AppCompatActivity() {
         currentIrregular: List<Long>,
         currentDeleteAfterNotify: Boolean,
         currentDeleteAtMillis: Long?,
-        onResult: (
-            Boolean,
-            Long?,
-            Boolean,
-            Boolean,
-            String,
-            Long?,
-            Boolean,
-            List<Int>,
-            List<Long>,
-            Boolean,
-            Long?
-        ) -> Unit
+        onResult: (Boolean, Long?, Boolean, Boolean, String, Long?, Boolean, List<Int>, List<Long>, Boolean, Long?) -> Unit
     ) {
         val cal = Calendar.getInstance().apply {
             timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
@@ -1167,15 +1072,11 @@ class NotesActivity : AppCompatActivity() {
                 DatePickerDialog(
                     this@NotesActivity,
                     { _, y, m, d ->
-                        c.set(Calendar.YEAR, y)
-                        c.set(Calendar.MONTH, m)
-                        c.set(Calendar.DAY_OF_MONTH, d)
+                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
                         chosenMillis = c.timeInMillis
                         text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
                     },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }
         }
@@ -1186,15 +1087,11 @@ class NotesActivity : AppCompatActivity() {
                 TimePickerDialog(
                     this@NotesActivity,
                     { _, h, min ->
-                        c.set(Calendar.HOUR_OF_DAY, h)
-                        c.set(Calendar.MINUTE, min)
-                        c.set(Calendar.SECOND, 0)
+                        c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, min); c.set(Calendar.SECOND, 0)
                         chosenMillis = c.timeInMillis
                         text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
                     },
-                    c.get(Calendar.HOUR_OF_DAY),
-                    c.get(Calendar.MINUTE),
-                    false
+                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false
                 ).show()
             }
         }
@@ -1206,10 +1103,7 @@ class NotesActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             visibility = if (isRepeated) View.VISIBLE else View.GONE
         }
-
-        val intervalToggleBtn = Button(this).apply {
-            text = "Interval: $mode (Tap to switch)"
-        }
+        val intervalToggleBtn = Button(this).apply { text = "Interval: $mode (Tap to switch)" }
         repeatSection.addView(intervalToggleBtn)
 
         val startDateBtn = Button(this).apply {
@@ -1219,15 +1113,11 @@ class NotesActivity : AppCompatActivity() {
                 DatePickerDialog(
                     this@NotesActivity,
                     { _, y, m, d ->
-                        c.set(Calendar.YEAR, y)
-                        c.set(Calendar.MONTH, m)
-                        c.set(Calendar.DAY_OF_MONTH, d)
+                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
                         chosenMillis = c.timeInMillis
                         text = "Start: ${CalendarStorage.formatDateLabel(chosenMillis)}"
                     },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }
         }
@@ -1247,15 +1137,11 @@ class NotesActivity : AppCompatActivity() {
                 DatePickerDialog(
                     this@NotesActivity,
                     { _, y, m, d ->
-                        c.set(Calendar.YEAR, y)
-                        c.set(Calendar.MONTH, m)
-                        c.set(Calendar.DAY_OF_MONTH, d)
+                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
                         endMillis = c.timeInMillis
                         text = "End: ${CalendarStorage.formatDateLabel(endMillis)}"
                     },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }
         }
@@ -1272,15 +1158,11 @@ class NotesActivity : AppCompatActivity() {
                 TimePickerDialog(
                     this@NotesActivity,
                     { _, h, min ->
-                        c.set(Calendar.HOUR_OF_DAY, h)
-                        c.set(Calendar.MINUTE, min)
-                        c.set(Calendar.SECOND, 0)
+                        c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, min); c.set(Calendar.SECOND, 0)
                         chosenMillis = c.timeInMillis
                         text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
                     },
-                    c.get(Calendar.HOUR_OF_DAY),
-                    c.get(Calendar.MINUTE),
-                    false
+                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false
                 ).show()
             }
         }
@@ -1311,16 +1193,11 @@ class NotesActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             visibility = if (mode == "IRREGULAR") View.VISIBLE else View.GONE
         }
-        val irregularSummary = TextView(this).apply {
-            textSize = 12f
-        }
+        val irregularSummary = TextView(this).apply { textSize = 12f }
         fun refreshIrregularLabel() {
-            irregularSummary.text = if (irregularList.isEmpty()) {
-                "No custom dates added yet."
-            } else {
-                irregularList.joinToString("\n") {
-                    SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(it))
-                }
+            irregularSummary.text = if (irregularList.isEmpty()) "No custom dates added yet."
+            else irregularList.joinToString("\n") {
+                SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(it))
             }
         }
         refreshIrregularLabel()
@@ -1350,39 +1227,28 @@ class NotesActivity : AppCompatActivity() {
         detailsContainer.addView(delAfterCheck)
 
         val delDateBtn = Button(this).apply {
-            text = if (delAtMillis != null) {
-                "Delete on: ${CalendarStorage.formatDateLabel(delAtMillis!!)}"
-            } else {
-                "Set delete date (optional)"
-            }
+            text = if (delAtMillis != null) "Delete on: ${CalendarStorage.formatDateLabel(delAtMillis!!)}"
+            else "Set delete date (optional)"
             setOnClickListener {
-                val c = Calendar.getInstance().apply {
-                    timeInMillis = delAtMillis ?: (System.currentTimeMillis() + 7L * 86_400_000L)
-                }
+                val c = Calendar.getInstance().apply { timeInMillis = delAtMillis ?: (System.currentTimeMillis() + 7L * 86_400_000L) }
                 DatePickerDialog(
                     this@NotesActivity,
                     { _, y, m, d ->
-                        c.set(Calendar.YEAR, y)
-                        c.set(Calendar.MONTH, m)
-                        c.set(Calendar.DAY_OF_MONTH, d)
+                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
                         delAtMillis = c.timeInMillis
                         text = "Delete on: ${CalendarStorage.formatDateLabel(delAtMillis!!)}"
                     },
-                    c.get(Calendar.YEAR),
-                    c.get(Calendar.MONTH),
-                    c.get(Calendar.DAY_OF_MONTH)
+                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
                 ).show()
             }
         }
         detailsContainer.addView(delDateBtn)
-
         layout.addView(detailsContainer)
 
         enableCheck.setOnCheckedChangeListener { _, checked ->
             reminderEnabled = checked
             detailsContainer.visibility = if (checked) View.VISIBLE else View.GONE
         }
-
         repeatCheck.setOnCheckedChangeListener { _, checked ->
             isRepeated = checked
             if (checked && mode == "ONCE") mode = "REGULAR"
@@ -1392,14 +1258,12 @@ class NotesActivity : AppCompatActivity() {
             regularSection.visibility = if (checked && mode == "REGULAR") View.VISIBLE else View.GONE
             irregularSection.visibility = if (checked && mode == "IRREGULAR") View.VISIBLE else View.GONE
         }
-
         intervalToggleBtn.setOnClickListener {
             mode = if (mode == "REGULAR") "IRREGULAR" else "REGULAR"
             intervalToggleBtn.text = "Interval: $mode (Tap to switch)"
             regularSection.visibility = if (mode == "REGULAR") View.VISIBLE else View.GONE
             irregularSection.visibility = if (mode == "IRREGULAR") View.VISIBLE else View.GONE
         }
-
         indefiniteCheck.setOnCheckedChangeListener { _, checked ->
             indefinite = checked
             endDateBtn.visibility = if (checked) View.GONE else View.VISIBLE
@@ -1446,9 +1310,7 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun pickReminderDateTime(currentMillis: Long?, onPicked: (Long?) -> Unit) {
-        val cal = Calendar.getInstance().apply {
-            timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
-        }
+        val cal = Calendar.getInstance().apply { timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L) }
         DatePickerDialog(
             this,
             { _, year, month, day ->
@@ -1456,39 +1318,23 @@ class NotesActivity : AppCompatActivity() {
                     this,
                     { _, hour, minute ->
                         val chosen = Calendar.getInstance().apply {
-                            set(Calendar.YEAR, year)
-                            set(Calendar.MONTH, month)
-                            set(Calendar.DAY_OF_MONTH, day)
-                            set(Calendar.HOUR_OF_DAY, hour)
-                            set(Calendar.MINUTE, minute)
-                            set(Calendar.SECOND, 0)
+                            set(Calendar.YEAR, year); set(Calendar.MONTH, month); set(Calendar.DAY_OF_MONTH, day)
+                            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0)
                         }
                         onPicked(chosen.timeInMillis)
                     },
-                    cal.get(Calendar.HOUR_OF_DAY),
-                    cal.get(Calendar.MINUTE),
-                    false
+                    cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false
                 ).show()
             },
-            cal.get(Calendar.YEAR),
-            cal.get(Calendar.MONTH),
-            cal.get(Calendar.DAY_OF_MONTH)
+            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
         ).show()
     }
 
     private fun promptDrawingNote(initial: String, onSaved: (String) -> Unit) {
-        val input = EditText(this).apply {
-            hint = "Sketch / drawing description"
-            setText(initial)
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Drawing")
-            .setView(input)
-            .setPositiveButton("Save") { _, _ ->
-                onSaved(input.text.toString().trim().ifEmpty { "Sketch note" })
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+        val input = EditText(this).apply { hint = "Sketch / drawing description"; setText(initial) }
+        AlertDialog.Builder(this).setTitle("Drawing").setView(input)
+            .setPositiveButton("Save") { _, _ -> onSaved(input.text.toString().trim().ifEmpty { "Sketch note" }) }
+            .setNegativeButton("Cancel", null).show()
     }
 
     private fun recordAudioClip(noteId: String, onSaved: (String) -> Unit) {
@@ -1498,12 +1344,7 @@ class NotesActivity : AppCompatActivity() {
             return
         }
         val outFile = File(filesDir, "note_audio_$noteId.m4a")
-        val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            MediaRecorder(this)
-        } else {
-            @Suppress("DEPRECATION")
-            MediaRecorder()
-        }
+        val recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(this) else @Suppress("DEPRECATION") MediaRecorder()
         try {
             recorder.setAudioSource(MediaRecorder.AudioSource.MIC)
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
@@ -1515,70 +1356,40 @@ class NotesActivity : AppCompatActivity() {
             Toast.makeText(this, "Unable to start recording", Toast.LENGTH_SHORT).show()
             return
         }
-
-        AlertDialog.Builder(this)
-            .setTitle("Recording Audio...")
-            .setMessage("Tap Stop to save recording.")
+        AlertDialog.Builder(this).setTitle("Recording Audio...").setMessage("Tap Stop to save recording.")
             .setCancelable(false)
             .setPositiveButton("Stop") { _, _ ->
-                try {
-                    recorder.stop()
-                } catch (_: RuntimeException) {
-                } finally {
-                    recorder.release()
-                }
+                try { recorder.stop() } catch (_: RuntimeException) {} finally { recorder.release() }
                 onSaved(outFile.absolutePath)
-            }
-            .show()
+            }.show()
     }
 
-    private fun promptCommaListDialog(
-        title: String,
-        hint: String,
-        initial: String,
-        onSaved: (List<String>) -> Unit
-    ) {
-        val input = EditText(this).apply {
-            this.hint = hint
-            setText(initial)
-        }
-        AlertDialog.Builder(this)
-            .setTitle(title)
-            .setView(input)
+    private fun promptCommaListDialog(title: String, hint: String, initial: String, onSaved: (List<String>) -> Unit) {
+        val input = EditText(this).apply { this.hint = hint; setText(initial) }
+        AlertDialog.Builder(this).setTitle(title).setView(input)
             .setPositiveButton("Save") { _, _ ->
-                val list = input.text.toString()
-                    .split(",")
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() }
+                val list = input.text.toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }
                     .distinctBy { it.lowercase(Locale.getDefault()) }
                 onSaved(list)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+            }.setNegativeButton("Cancel", null).show()
     }
 
     private fun formatNoteSpannable(note: NoteItem, raw: String): CharSequence {
         if (!note.isUnderlined) return raw
-        return SpannableString(raw).apply {
-            setSpan(UnderlineSpan(), 0, length, 0)
-        }
+        return SpannableString(raw).apply { setSpan(UnderlineSpan(), 0, length, 0) }
     }
 
-    private fun noteBodySize(style: TextStyleMode): Float {
-        return when (style) {
-            TextStyleMode.H1 -> 22f
-            TextStyleMode.H2 -> 18f
-            TextStyleMode.BODY -> 14f
-        }
+    private fun noteBodySize(style: TextStyleMode): Float = when (style) {
+        TextStyleMode.H1 -> 22f
+        TextStyleMode.H2 -> 18f
+        TextStyleMode.BODY -> 14f
     }
 
-    private fun currentTypeface(bold: Boolean, italic: Boolean): Int {
-        return when {
-            bold && italic -> Typeface.BOLD_ITALIC
-            bold -> Typeface.BOLD
-            italic -> Typeface.ITALIC
-            else -> Typeface.NORMAL
-        }
+    private fun currentTypeface(bold: Boolean, italic: Boolean): Int = when {
+        bold && italic -> Typeface.BOLD_ITALIC
+        bold -> Typeface.BOLD
+        italic -> Typeface.ITALIC
+        else -> Typeface.NORMAL
     }
 
     private fun persistAndRefresh() {
@@ -1588,12 +1399,11 @@ class NotesActivity : AppCompatActivity() {
         renderNotes()
     }
 
-    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable {
-        return GradientDrawable().apply {
+    private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable =
+        GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
             cornerRadius = radiusPx
             setColor(Color.parseColor(fillHex))
             setStroke(2, Color.parseColor(strokeHex))
         }
-    }
 }
