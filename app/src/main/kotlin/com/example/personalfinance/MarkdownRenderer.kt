@@ -126,9 +126,16 @@ object MarkdownRenderer {
         }
         val loaded = runCatching {
             val uri = Uri.parse(uriStr)
-            context.contentResolver.openInputStream(uri)?.use { 
-                Bit
+            context.contentResolver.openInputStream(uri)?.use { stream ->
+                BitmapFactory.decodeStream(stream)
             }
+        }.getOrNull()
+
+        if (loaded != null) {
+            iv.setImageBitmap(loaded)
+            return iv
         }
+
+        return 
     }
 }
