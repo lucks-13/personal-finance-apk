@@ -421,15 +421,12 @@ class NotesActivity : AppCompatActivity() {
         card.addView(topRow)
 
         if (note.content.isNotBlank()) {
-            val bodyView = TextView(this).apply {
-                text = formatNoteSpannable(note, note.content)
-                textSize = noteBodySize(note.textStyle)
-                setTypeface(null, currentTypeface(note.isBold, note.isItalic))
-                setTextColor(p.textPrimary)
+            val bodyBox = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
                 setPadding(0, 6, 0, 2)
-                maxLines = 6
             }
-            card.addView(bodyView)
+            MarkdownRenderer.renderInto(this, bodyBox, note.content, p, maxLinesForPreview = 5)
+            card.addView(bodyBox)
         }
 
         if (note.checklist.isNotEmpty()) {

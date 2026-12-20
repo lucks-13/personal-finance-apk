@@ -51,6 +51,7 @@ object UiShell {
                 AppSection.CALENDAR -> "Home"
             }
             textSize = 13f
+            isAllCaps = false
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
             background = ThemeTokens.surfaceDrawable(
@@ -124,6 +125,7 @@ object UiShell {
             val isNotes = currentSection == AppSection.NOTES
             text = if (isNotes) "Finance" else "Notes"
             textSize = 13f
+            isAllCaps = false
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
             background = ThemeTokens.surfaceDrawable(
