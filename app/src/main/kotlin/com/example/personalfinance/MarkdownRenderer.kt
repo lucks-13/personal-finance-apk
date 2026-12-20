@@ -2,6 +2,7 @@ package com.example.personalfinance
 
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.graphics.Typeface
 import android.media.MediaPlayer
 import android.net.Uri
 import android.text.SpannableStringBuilder
@@ -16,5 +17,13 @@ import android.widget.Toast
 
 object MarkdownRenderer {
     
-    p
+    private var activePlayer: MediaPlayer? = null
+
+    fun renderInto(
+        context: Context,
+        container: LinearLayout,
+        markdown: String,
+        palette: ThemePalette,
+        maxLinesFor
+    )
 }
