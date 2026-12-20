@@ -364,7 +364,12 @@ class MainActivity : AppCompatActivity() {
                 val matchingEvents = events.filter { it.startAtMillis in dayStart until dayEnd }
                 val matchingNotes = notes.filter {
                     val remMatch = it.reminderAtMillis != null && it.reminderAtMillis!! in dayStart until dayEnd
-                    val pinToday = it
+                    val pinToday = it.pinned && d = todayDay
+                    remMatch || pinToday
+                }
+                val dot = if (matchingEvents.isNotEmpty() || matchingNotes.isNotEmpty()) "•" else ""
+                val cell = Button(this).apply {
+                    text = if (dot.isNotEmpty())
                 }
             }
         }
