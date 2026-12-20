@@ -149,7 +149,17 @@ object MarkdownRenderer {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(16, 12, 16, 12)
-            background = ThemeTokens.surfaceDrawable(palette.surfaceElevated, )
+            background = ThemeTokens.surfaceDrawable(palette.surfaceElevated, palette.border, 12f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 8
+                bottomMargin = 8
+            }
+        }
+        val label = TextView(context).apply {
+            
         }
     }
 }
