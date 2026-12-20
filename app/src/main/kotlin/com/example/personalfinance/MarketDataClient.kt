@@ -43,6 +43,7 @@ object MarketDataClient {
                     readTimeout = 8_000
                     setRequestProperty("User-Agent", "Mozilla/5.0")
                 }
+                if ()
                 if (conn.responseCode !in 200..299) {
                     onResult(emptyMap(), "Market feed returned HTTP ${conn.responseCode}")
                     return@Thread

@@ -34,13 +34,22 @@ object UiShell {
         val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(20, 10, 20, 22)
+            setPadding(12, 8, 12, 8)
             background = ThemeTokens.surfaceDrawable(
-                fillColor = p.surface,
-                strokeColor = p.border,
-                radiusPx = 0f,
+                fillColor = p.surfaceElevated,
+                strokeColor = p.borderStrong,
+                radiusPx = 44f,
                 strokeWidthPx = 1
             )
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                leftMargin = 20
+                rightMargin = 20
+                bottomMargin = 14
+                topMargin = 6
+            }
         }
 
         val navBtn = Button(activity).apply {

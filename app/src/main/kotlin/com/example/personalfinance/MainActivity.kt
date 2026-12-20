@@ -385,8 +385,11 @@ class MainActivity : AppCompatActivity() {
             }
             for (col in 0 until 7) {
                 if ((isFirstRow && col < firstDayOffset) || day > daysInMonth) {
-                    val spacer = TextView(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, 96, 1f)
+                    val spacer = android.widget.Space(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                            rightMargin = 5
+                            leftMargin = 5
+                        }
                     }
                     weekRow.addView(spacer)
                     continue

@@ -390,7 +390,7 @@ class NotesActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 18 }
+            ).apply { bottomMargin = 26 }
             setOnClickListener {
                 openNoteEditor(note, startMode = if (note.checklist.isNotEmpty()) "LIST" else "TEXT")
             }

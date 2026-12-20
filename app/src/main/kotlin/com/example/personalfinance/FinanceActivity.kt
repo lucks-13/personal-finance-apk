@@ -235,7 +235,10 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
-        contentWrap.addView(ThemeTokens.sectionLabel(this, "Ledger"))
+        val ledgerLabel = ThemeTokens.sectionLabel(this, "Ledger").apply {
+            setPadding(4, 26, 0, 14)
+        }
+        contentWrap.addView(ledgerLabel)
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -389,7 +392,7 @@ class FinanceActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 10 }
+                ).apply { bottomMargin = 18 }
             }
 
             val topLine = LinearLayout(this).apply {
