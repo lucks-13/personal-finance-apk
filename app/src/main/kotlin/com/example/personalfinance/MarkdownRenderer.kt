@@ -185,7 +185,20 @@ object MarkdownRenderer {
             activePlayer?.release()
             activePlayer = null
             labelView.text = "Play"
-            
+            return
+        }
+        runCatching {
+            val player = MediaPlayer().apply {
+                setDataSource(path)
+                prepare()
+                start()
+                setOnCompletionListener {
+                    labelView.text = "Play"
+                    release()
+                    activePlayer = null
+                }
+            }
+            ac
         }
     }
 }
