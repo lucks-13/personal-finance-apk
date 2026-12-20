@@ -90,7 +90,14 @@ object VoiceControl {
 
         statusView?.text = "Listening..."
         recognizer.setRecognitionListener(object : RecognitionListener {
-            override fun onReadyForSpeech(params)
+            override fun onReadyForSpeech(params: Bundle?) {}
+            override fun onBeginningOfSpeech() {
+                statusView?.text = "Voice: tap to speak"
+            }
+
+            override fun onError(error: Int) {
+                statusView?.text = 
+            }
         })
     }
 }
