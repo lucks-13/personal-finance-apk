@@ -346,8 +346,12 @@ class MainActivity : AppCompatActivity() {
             val weekRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.L
-                )
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 6 }
+            }
+            for (col in 0 until 7) {
+                val weekRow = L
             }
         }
     }
