@@ -3,9 +3,7 @@ package com.example.personalfinance
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -27,18 +25,21 @@ object UiShell {
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
         onQuickCreateEvent: () -> Unit,
-        onQuickCreateFinance: () -> Unit = {}
+        onQuickCreateFinance: () -> Unit = {},
+        onThemeChanged: (() -> Unit)? = null
     ): View {
-        val bar = LinearLayout(activity).apply {
+        val p = ThemeTokens.palette(activity)
+
+        val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setBackgroundColor(Color.WHITE)
-            setPadding(16, 12, 16, 16)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                setColor(Color.WHITE)
-                setStroke(2, Color.parseColor("#E0E3E7"))
-            }
+            setPadding(16, 12, 16, 20)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = p.surface,
+                strokeColor = p.border,
+                radiusPx = 0f,
+                strokeWidthPx = 2
+            )
         }
 
         val switcherBtn = Button(activity).apply {
@@ -48,27 +49,34 @@ object UiShell {
                 AppSection.NOTES -> "Notes"
                 AppSection.CALENDAR -> "Calendar"
             }
-            textSize = 13f
+            textSize = 12f
             setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = p.surfaceElevated,
+                strokeColor = p.border,
+                radiusPx = 14f,
+                strokeWidthPx = 1
+            )
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1.2f
-            ).apply {
-                rightMargin = 8
-            }
+            ).apply { rightMargin = 8 }
             setOnClickListener { view ->
                 val popup = PopupMenu(activity, view)
-                popup.menu.add(0, 1, 0, "Dashboard (Home)")
+                popup.menu.add(0, 1, 0, "Dashboard")
                 popup.menu.add(0, 2, 1, "Personal Finance")
-                popup.menu.add(0, 3, 2, "Keep Notes")
-                popup.menu.add(0, 4, 3, "Dashboard Calendar")
+                popup.menu.add(0, 3, 2, "Notes")
+                popup.menu.add(0, 4, 3, "Calendar (Dashboard)")
+                popup.menu.add(1, 10, 4, "Theme: ${ThemeTokens.loadMode(activity).label}")
                 popup.setOnMenuItemClickListener { item ->
                     when (item.itemId) {
                         1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
                         2 -> navigateTo(activity, FinanceActivity::class.java, currentSection == AppSection.FINANCE)
                         3 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
                         4 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
+                        10 -> openThemeChooser(activity, onThemeChanged)
                     }
                     true
                 }
@@ -80,27 +88,27 @@ object UiShell {
             text = "+"
             textSize = 20f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.WHITE)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = 32f
-                setColor(Color.parseColor("#1A73E8"))
-            }
+            setTextColor(p.onAccent)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = p.accent,
+                strokeColor = p.accent,
+                radiusPx = 22f,
+                strokeWidthPx = 0
+            )
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                0.9f
+                0.85f
             ).apply {
                 leftMargin = 6
                 rightMargin = 6
             }
             setOnClickListener {
                 showAddChooser(
-                    activity,
-                    currentSection,
-                    onQuickCreateNote,
-                    onQuickCreateEvent,
-                    onQuickCreateFinance
+                    activity = activity,
+                    currentSection = currentSection,
+                    onQuickCreateNote = onQuickCreateNote,
+                    onQuickCreateFinance = onQuickCreateFinance
                 )
             }
         }
@@ -109,6 +117,13 @@ object UiShell {
             text = "Notes"
             textSize = 12f
             isEnabled = currentSection != AppSection.NOTES
+            setTextColor(if (isEnabled) p.textPrimary else p.textMuted)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = if (isEnabled) p.surfaceElevated else p.canvas,
+                strokeColor = p.border,
+                radiusPx = 14f,
+                strokeWidthPx = 1
+            )
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -125,32 +140,56 @@ object UiShell {
         val calBtn = Button(activity).apply {
             text = "Cal"
             textSize = 12f
-            isEnabled = currentSection != AppSection.CALENDAR
+            val enabled = currentSection != AppSection.DASHBOARD
+            isEnabled = enabled
+            setTextColor(if (enabled) p.textPrimary else p.textMuted)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = if (enabled) p.surfaceElevated else p.canvas,
+                strokeColor = p.border,
+                radiusPx = 14f,
+                strokeWidthPx = 1
+            )
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 0.9f
-            ).apply {
-                leftMargin = 4
-            }
+            ).apply { leftMargin = 4 }
             setOnClickListener {
+                onQuickCreateEvent()
                 navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
             }
         }
 
-        bar.addView(switcherBtn)
-        bar.addView(addBtn)
-        bar.addView(notesBtn)
-        bar.addView(calBtn)
+        outer.addView(switcherBtn)
+        outer.addView(addBtn)
+        outer.addView(notesBtn)
+        outer.addView(calBtn)
 
-        return bar
+        return outer
+    }
+
+    private fun openThemeChooser(activity: Activity, onThemeChanged: (() -> Unit)?) {
+        val modes = AppThemeMode.entries
+        val labels = modes.map { it.label }.toTypedArray()
+        val currentIdx = modes.indexOf(ThemeTokens.loadMode(activity)).coerceAtLeast(0)
+        AlertDialog.Builder(activity)
+            .setTitle("Appearance")
+            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+                ThemeTokens.saveMode(activity, modes[which])
+                dialog.dismiss()
+                if (onThemeChanged != null) {
+                    onThemeChanged()
+                } else {
+                    activity.recreate()
+                }
+            }
+            .show()
     }
 
     private fun showAddChooser(
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
-        onQuickCreateEvent: () -> Unit,
         onQuickCreateFinance: () -> Unit
     ) {
         val options = arrayOf(
@@ -187,22 +226,17 @@ object UiShell {
         activity.startActivity(intent)
     }
 
-    fun cardDrawable(bgHex: String = "#FFFFFF", borderHex: String = "#DADCE0", radius: Float = 20f): GradientDrawable {
-        return GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radius
-            setColor(Color.parseColor(bgHex))
-            setStroke(2, Color.parseColor(borderHex))
-        }
-    }
+    fun cardDrawable(
+        bgHex: String = "#FFFFFF",
+        borderHex: String = "#DADCE0",
+        radius: Float = 20f
+    ) = ThemeTokens.surfaceDrawable(
+        fillColor = android.graphics.Color.parseColor(bgHex),
+        strokeColor = android.graphics.Color.parseColor(borderHex),
+        radiusPx = radius,
+        strokeWidthPx = 1
+    )
 
-    fun sectionLabel(activity: Activity, text: String): TextView {
-        return TextView(activity).apply {
-            this.text = text
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#5F6368"))
-            setPadding(4, 14, 0, 8)
-        }
-    }
+    fun sectionLabel(activity: Activity, text: String): TextView =
+        ThemeTokens.sectionLabel(activity, text)
 }

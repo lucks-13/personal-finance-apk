@@ -2,7 +2,6 @@ package com.example.personalfinance
 
 import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Bundle
 import android.text.InputType
@@ -11,8 +10,6 @@ import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
@@ -26,7 +23,9 @@ class FinanceActivity : AppCompatActivity() {
     private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
     private var funds: MutableList<InvestmentFund> = mutableListOf()
 
+    private lateinit var rootContainer: LinearLayout
     private lateinit var summaryText: TextView
+    private lateinit var summarySubText: TextView
     private lateinit var splitLegendText: TextView
     private lateinit var splitPieChart: PieChartView
     private lateinit var investmentLegendText: TextView
@@ -34,19 +33,26 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var fundsListContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
 
-    private val fundPalette = listOf(
-        "#1A73E8", "#34A853", "#FBBC04", "#EA4335", "#9334E6", "#00ACC1", "#F4511E", "#5F6368"
-    )
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         entries = FinanceStorage.loadEntries(this)
         splitConfig = FinanceStorage.loadIncomeSplit(this)
         funds = FinanceStorage.loadFunds(this)
 
-        val root = LinearLayout(this).apply {
+        buildScreen()
+
+        if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
+            intent.removeExtra("OPEN_NEW_FINANCE")
+            openAddEntryDialog()
+        }
+    }
+
+    private fun buildScreen() {
+        val p = ThemeTokens.palette(this)
+
+        rootContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#F5F6F8"))
+            setBackgroundColor(p.canvas)
         }
 
         val scrollView = ScrollView(this).apply {
@@ -59,7 +65,7 @@ class FinanceActivity : AppCompatActivity() {
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(28, 28, 28, 20)
+            setPadding(24, 24, 24, 20)
         }
 
         val topBar = LinearLayout(this).apply {
@@ -69,13 +75,15 @@ class FinanceActivity : AppCompatActivity() {
         }
         val titleView = TextView(this).apply {
             text = "Personal Finance"
-            textSize = 22f
+            textSize = 24f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#202124"))
+            setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val addBtn = Button(this).apply {
             text = "+ Entry"
+            setTextColor(p.onAccent)
+            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 14f, 0)
             setOnClickListener { openAddEntryDialog() }
         }
         topBar.addView(titleView)
@@ -85,28 +93,36 @@ class FinanceActivity : AppCompatActivity() {
         val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
-            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 20f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 14 }
         }
         summaryText = TextView(this).apply {
-            textSize = 15f
+            textSize = 22f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#202124"))
+            setTextColor(p.textPrimary)
+            ThemeTokens.applyTabularNumbers(this)
+        }
+        summarySubText = TextView(this).apply {
+            textSize = 13f
+            setTextColor(p.textSecondary)
+            setPadding(0, 6, 0, 0)
+            ThemeTokens.applyTabularNumbers(this)
         }
         summaryCard.addView(summaryText)
+        summaryCard.addView(summarySubText)
         contentWrap.addView(summaryCard)
 
         val splitCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
-            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 20f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 14 }
         }
         val splitHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -116,11 +132,13 @@ class FinanceActivity : AppCompatActivity() {
             text = "Income Split (100%)"
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#202124"))
+            setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val editSplitBtn = Button(this).apply {
             text = "Edit Split"
+            setTextColor(p.textPrimary)
+            background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 12f, 1)
             setOnClickListener { openEditSplitDialog() }
         }
         splitHeader.addView(splitTitle)
@@ -130,15 +148,16 @@ class FinanceActivity : AppCompatActivity() {
         splitPieChart = PieChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                420
+                400
             )
         }
         splitCard.addView(splitPieChart)
 
         splitLegendText = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#3C4043"))
+            setTextColor(p.textSecondary)
             setPadding(0, 8, 0, 0)
+            ThemeTokens.applyTabularNumbers(this)
         }
         splitCard.addView(splitLegendText)
         contentWrap.addView(splitCard)
@@ -146,25 +165,27 @@ class FinanceActivity : AppCompatActivity() {
         val investCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 18)
-            background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 20f)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 20f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 14 }
         }
         val investHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
         val investTitle = TextView(this).apply {
-            text = "Investment Allocation"
+            text = "Allocation"
             textSize = 16f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(Color.parseColor("#202124"))
+            setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val refreshPricesBtn = Button(this).apply {
             text = "Refresh"
+            setTextColor(p.textPrimary)
+            background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 12f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -173,6 +194,8 @@ class FinanceActivity : AppCompatActivity() {
         }
         val addFundBtn = Button(this).apply {
             text = "+ Fund"
+            setTextColor(p.onAccent)
+            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 12f, 0)
             setOnClickListener { openAddFundDialog() }
         }
         investHeader.addView(investTitle)
@@ -183,15 +206,16 @@ class FinanceActivity : AppCompatActivity() {
         investmentPieChart = PieChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                420
+                400
             )
         }
         investCard.addView(investmentPieChart)
 
         investmentLegendText = TextView(this).apply {
             textSize = 13f
-            setTextColor(Color.parseColor("#3C4043"))
+            setTextColor(p.textSecondary)
             setPadding(0, 8, 0, 10)
+            ThemeTokens.applyTabularNumbers(this)
         }
         investCard.addView(investmentLegendText)
 
@@ -201,7 +225,7 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
-        contentWrap.addView(UiShell.sectionLabel(this, "TRANSACTIONS"))
+        contentWrap.addView(ThemeTokens.sectionLabel(this, "Transactions"))
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -209,41 +233,43 @@ class FinanceActivity : AppCompatActivity() {
         contentWrap.addView(listContainer)
 
         scrollView.addView(contentWrap)
-        root.addView(scrollView)
+        rootContainer.addView(scrollView)
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
             currentSection = AppSection.FINANCE,
             onQuickCreateNote = { isChecklist ->
-                startActivity(Intent(this, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", isChecklist))
+                startActivity(
+                    Intent(this, NotesActivity::class.java)
+                        .putExtra("OPEN_NEW_CHECKLIST", isChecklist)
+                )
             },
             onQuickCreateEvent = {
                 startActivity(Intent(this, MainActivity::class.java))
             },
             onQuickCreateFinance = {
                 openAddEntryDialog()
+            },
+            onThemeChanged = {
+                buildScreen()
             }
         )
-        root.addView(bottomBar)
+        rootContainer.addView(bottomBar)
 
-        setContentView(root)
+        setContentView(rootContainer)
         renderFinance()
-
-        if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
-            intent.removeExtra("OPEN_NEW_FINANCE")
-            openAddEntryDialog()
-        }
     }
 
     private fun renderFinance() {
+        val p = ThemeTokens.palette(this)
         val totalIncome = entries.filter { it.isIncome }.sumOf { it.amount }
         val totalExpense = entries.filter { !it.isIncome }.sumOf { it.amount }
         val balance = totalIncome - totalExpense
 
-        summaryText.text = String.format(
+        summaryText.text = String.format(Locale.getDefault(), "₹%.2f", balance)
+        summarySubText.text = String.format(
             Locale.getDefault(),
-            "Balance: ₹%.2f\nIncome: +₹%.2f   |   Expense: -₹%.2f",
-            balance,
+            "Income +₹%.0f  ·  Expense -₹%.0f",
             totalIncome,
             totalExpense
         )
@@ -252,35 +278,43 @@ class FinanceActivity : AppCompatActivity() {
         val investAmt = totalIncome * (splitConfig.investmentPercent / 100.0)
         val lifestyleAmt = totalIncome * (splitConfig.lifestylePercent / 100.0)
 
+        val survivalHex = String.format("#%06X", 0xFFFFFF and p.survivalSlice)
+        val investHex = String.format("#%06X", 0xFFFFFF and p.investmentSlice)
+        val lifestyleHex = String.format("#%06X", 0xFFFFFF and p.lifestyleSlice)
+
         splitPieChart.setData(
             listOf(
-                ChartSlice("Survival", splitConfig.survivalPercent.toFloat(), "#1A73E8"),
-                ChartSlice("Investment", splitConfig.investmentPercent.toFloat(), "#34A853"),
-                ChartSlice("Lifestyle", splitConfig.lifestylePercent.toFloat(), "#FBBC04")
+                ChartSlice("Survival", splitConfig.survivalPercent.toFloat(), survivalHex),
+                ChartSlice("Investment", splitConfig.investmentPercent.toFloat(), investHex),
+                ChartSlice("Lifestyle", splitConfig.lifestylePercent.toFloat(), lifestyleHex)
             )
         )
 
         splitLegendText.text = String.format(
             Locale.getDefault(),
-            "Blue - Survival: %.1f%% (₹%.0f)\nGreen - Investment: %.1f%% (₹%.0f)\nYellow - Lifestyle: %.1f%% (₹%.0f)",
+            "Survival %.1f%% (₹%.0f)  ·  Investment %.1f%% (₹%.0f)  ·  Lifestyle %.1f%% (₹%.0f)",
             splitConfig.survivalPercent, survivalAmt,
             splitConfig.investmentPercent, investAmt,
             splitConfig.lifestylePercent, lifestyleAmt
         )
 
+        val paletteHexes = listOf(
+            survivalHex, investHex, lifestyleHex,
+            "#0D9488", "#2563EB", "#D97706", "#DC2626", "#7C3AED"
+        )
         val fundSlices = funds.mapIndexed { idx, f ->
-            ChartSlice(f.name, f.allocationPercent.toFloat(), fundPalette[idx % fundPalette.size])
+            ChartSlice(f.name, f.allocationPercent.toFloat(), paletteHexes[idx % paletteHexes.size])
         }
         investmentPieChart.setData(fundSlices)
 
         val totalFundPct = funds.sumOf { it.allocationPercent }
-        val indiaPct = funds.filter { it.market.equals("India", ignoreCase = true) }.sumOf { it.allocationPercent }
-        val globalPct = funds.filter { it.market.equals("Global", ignoreCase = true) }.sumOf { it.allocationPercent }
+        val indiaPct = funds.filter { it.market.contains("India", ignoreCase = true) }.sumOf { it.allocationPercent }
+        val globalPct = funds.filter { it.market.contains("Global", ignoreCase = true) }.sumOf { it.allocationPercent }
         val pctWarning = if (abs(totalFundPct - 100.0) > 0.01) " (Adjust to 100%)" else " (Balanced)"
 
         investmentLegendText.text = String.format(
             Locale.getDefault(),
-            "Total Allocated: %.1f%%%s\nIndia: %.1f%%   |   Global: %.1f%%",
+            "Allocated %.1f%%%s  ·  India %.1f%%  ·  Global %.1f%%",
             totalFundPct, pctWarning, indiaPct, globalPct
         )
 
@@ -293,7 +327,7 @@ class FinanceActivity : AppCompatActivity() {
             }
             val amt = investAmt * (fund.allocationPercent / 100.0)
             val pricePart = if (fund.lastPrice != null) {
-                String.format(Locale.getDefault(), " • Price: %.2f", fund.lastPrice)
+                String.format(Locale.getDefault(), " · %.2f", fund.lastPrice)
             } else {
                 ""
             }
@@ -304,12 +338,15 @@ class FinanceActivity : AppCompatActivity() {
                     fund.name, fund.market, fund.allocationPercent, amt, pricePart
                 )
                 textSize = 13f
-                setTextColor(Color.parseColor(fundPalette[idx % fundPalette.size]))
+                setTextColor(android.graphics.Color.parseColor(paletteHexes[idx % paletteHexes.size]))
                 setTypeface(null, Typeface.BOLD)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                ThemeTokens.applyTabularNumbers(this)
             }
             val delBtn = Button(this).apply {
                 text = "Remove"
+                setTextColor(p.textSecondary)
+                background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 10f, 1)
                 setOnClickListener {
                     funds.removeAll { it.id == fund.id }
                     FinanceStorage.saveFunds(this@FinanceActivity, funds)
@@ -324,9 +361,9 @@ class FinanceActivity : AppCompatActivity() {
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
             val empty = TextView(this).apply {
-                text = "No transactions yet. Tap '+ Entry' or '+' below to log income or expense."
+                text = "No transactions yet. Tap '+ Entry' to log income or expense."
                 textSize = 14f
-                setTextColor(Color.parseColor("#5F6368"))
+                setTextColor(p.textMuted)
                 setPadding(0, 24, 0, 0)
             }
             listContainer.addView(empty)
@@ -337,7 +374,7 @@ class FinanceActivity : AppCompatActivity() {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 setPadding(20, 16, 20, 16)
-                background = UiShell.cardDrawable("#FFFFFF", "#DADCE0", 18f)
+                background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -352,7 +389,7 @@ class FinanceActivity : AppCompatActivity() {
                 text = entry.title
                 textSize = 16f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#202124"))
+                setTextColor(p.textPrimary)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
             val amountLabel = TextView(this).apply {
@@ -360,23 +397,26 @@ class FinanceActivity : AppCompatActivity() {
                 text = String.format(Locale.getDefault(), "%s₹%.2f", sign, entry.amount)
                 textSize = 16f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor(if (entry.isIncome) "#137333" else "#C5221F"))
+                setTextColor(if (entry.isIncome) p.positive else p.negative)
+                ThemeTokens.applyTabularNumbers(this)
             }
             topLine.addView(titleLabel)
             topLine.addView(amountLabel)
             card.addView(topLine)
 
             val meta = TextView(this).apply {
-                val notePart = if (entry.note.isNotBlank()) " • ${entry.note}" else ""
-                text = "${entry.category} • ${FinanceStorage.formatDate(entry.createdAt)}$notePart"
+                val notePart = if (entry.note.isNotBlank()) " · ${entry.note}" else ""
+                text = "${entry.category} · ${FinanceStorage.formatDate(entry.createdAt)}$notePart"
                 textSize = 12f
-                setTextColor(Color.parseColor("#5F6368"))
+                setTextColor(p.textMuted)
                 setPadding(0, 6, 0, 8)
             }
             card.addView(meta)
 
             val deleteBtn = Button(this).apply {
                 text = "Delete"
+                setTextColor(p.textSecondary)
+                background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 10f, 1)
                 setOnClickListener {
                     entries.removeAll { it.id == entry.id }
                     FinanceStorage.saveEntries(this@FinanceActivity, entries)
@@ -439,10 +479,10 @@ class FinanceActivity : AppCompatActivity() {
             setPadding(36, 28, 36, 16)
         }
         val nameInput = EditText(this).apply {
-            hint = "Fund name (e.g: Nifty 50 Index, S&P 500 ETF)"
+            hint = "Fund name (e.g. Nifty 50 Index, S&P 500 ETF)"
         }
         val pctInput = EditText(this).apply {
-            hint = "Allocation % (e.g: 25)"
+            hint = "Allocation % (e.g. 25)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
         val indiaCheck = CheckBox(this).apply {
@@ -492,9 +532,9 @@ class FinanceActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
-        val titleInput = EditText(this).apply { hint = "What was this for? (e.g: Lunch, Rent)" }
+        val titleInput = EditText(this).apply { hint = "What was this for? (e.g. Lunch, Rent)" }
         val amountInput = EditText(this).apply {
-            hint = "Amount (e.g: 250)"
+            hint = "Amount (e.g. 250)"
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
         val categoryInput = EditText(this).apply {
