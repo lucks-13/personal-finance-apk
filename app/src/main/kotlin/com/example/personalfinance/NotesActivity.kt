@@ -92,6 +92,7 @@ class NotesActivity : AppCompatActivity() {
             setBackgroundColor(p.canvas)
             setPadding(22, 22, 22, 12)
         }
+        androidx.core.vi
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

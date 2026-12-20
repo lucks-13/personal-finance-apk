@@ -54,17 +54,18 @@ object UiShell {
             isAllCaps = false
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
+            setPadding(12, 18, 12, 18)
             background = ThemeTokens.surfaceDrawable(
-                fillColor = p.canvas,
+                fillColor = p.surfaceElevated,
                 strokeColor = p.border,
-                radiusPx = 14f,
+                radiusPx = 20f,
                 strokeWidthPx = 1
             )
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
-            ).apply { rightMargin = 10 }
+            ).apply { rightMargin = 12 }
             setOnClickListener {
                 when (currentSection) {
                     AppSection.DASHBOARD -> navigateTo(activity, FinanceActivity::class.java, false)

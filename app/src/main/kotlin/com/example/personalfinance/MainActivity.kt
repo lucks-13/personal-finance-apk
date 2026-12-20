@@ -405,8 +405,8 @@ class MainActivity : AppCompatActivity() {
 
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER_HORIZONTAL
-                    setPadding(4, 10, 4, 8)
+                    gravity = Gravity.CENTER
+                    setPadding(0, 8, 0, 8)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = if (isToday) p.accent else p.surfaceElevated,
                         strokeColor = if (hasDot && !isToday) p.accent else p.border,
@@ -414,8 +414,8 @@ class MainActivity : AppCompatActivity() {
                         strokeWidthPx = 1
                     )
                     layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
-                        rightMargin = 6
-                        leftMargin = 6
+                        rightMargin = 5
+                        leftMargin = 5
                     }
                     setOnClickListener {
                         showDayDetailsDialog(d, matchingEvents, matchingNotes)
@@ -432,6 +432,8 @@ class MainActivity : AppCompatActivity() {
                 val dotView = TextView(this).apply {
                     text = if (hasDot) "•" else " "
                     textSize = 11f
+                    gravity = Gravity.CENTER
+                    setPadding(0, 2, 0, 0)
                     setTextColor(if (isToday) p.onAccent else p.accent)
                 }
                 cell.addView(dayNum)
