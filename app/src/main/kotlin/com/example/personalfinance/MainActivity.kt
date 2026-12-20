@@ -399,8 +399,19 @@ class MainActivity : AppCompatActivity() {
             if (events.isNotEmpty()) {
                 append("Alarms / Events: \n")
                 for (ev in events) {
-                    append()
+                    append("- ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}: ${ev.title}\n")
                 }
+                append("\n")
+            }
+            if (notes.isNotEmpty()) {
+                append("Notes / Remainders:\n")
+                for (n in notes) {
+                    val tag = if (n.pinned) "[Pinned] " else ""
+                    append("- $tag${n.title.ifBlank { "(Untitled)" }}\n")
+                }
+            }
+            if (events.isEmpty() && notes.isEmpty()) {
+                append("No")
             }
         }
     }
