@@ -119,7 +119,15 @@ object MarkdownRenderer {
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 340
             ).apply {
-                
+                topMargin = 8
+                bottomMargin = 8
+            }
+            background = ThemeTokens.surfaceDrawable(palette.surfaceElevated, palette.border, 12f, 1)
+        }
+        val loaded = runCatching {
+            val uri = Uri.parse(uriStr)
+            context.contentResolver.openInputStream(uri)?.use { 
+                Bit
             }
         }
     }
