@@ -159,7 +159,11 @@ object MarkdownRenderer {
             }
         }
         val label = TextView(context).apply {
-            text = 
+            text = "Voice memo"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(palette.textPrimary)
+            layoutParams = LinearLayout.LayoutParams(0, LayoutParams)
         }
     }
 }
