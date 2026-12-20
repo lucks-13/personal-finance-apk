@@ -3,6 +3,7 @@ package com.example.personalfinance
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
+import android.graphics.Color
 import android.graphics.Typeface
 import android.view.Gravity
 import android.view.View
@@ -33,93 +34,27 @@ object UiShell {
         val outer = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(16, 12, 16, 20)
+            setPadding(20, 10, 20, 22)
             background = ThemeTokens.surfaceDrawable(
                 fillColor = p.surface,
                 strokeColor = p.border,
                 radiusPx = 0f,
-                strokeWidthPx = 2
+                strokeWidthPx = 1
             )
         }
 
-        val switcherBtn = Button(activity).apply {
+        val navBtn = Button(activity).apply {
             text = when (currentSection) {
-                AppSection.DASHBOARD -> "Home"
-                AppSection.FINANCE -> "Finance"
-                AppSection.NOTES -> "Notes"
-                AppSection.CALENDAR -> "Calendar"
+                AppSection.DASHBOARD -> "Finance"
+                AppSection.FINANCE -> "Home"
+                AppSection.NOTES -> "Home"
+                AppSection.CALENDAR -> "Home"
             }
-            textSize = 12f
+            textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
             background = ThemeTokens.surfaceDrawable(
-                fillColor = p.surfaceElevated,
-                strokeColor = p.border,
-                radiusPx = 14f,
-                strokeWidthPx = 1
-            )
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                1.2f
-            ).apply { rightMargin = 8 }
-            setOnClickListener { view ->
-                val popup = PopupMenu(activity, view)
-                popup.menu.add(0, 1, 0, "Dashboard")
-                popup.menu.add(0, 2, 1, "Personal Finance")
-                popup.menu.add(0, 3, 2, "Notes")
-                popup.menu.add(0, 4, 3, "Calendar (Dashboard)")
-                popup.menu.add(1, 10, 4, "Theme: ${ThemeTokens.loadMode(activity).label}")
-                popup.setOnMenuItemClickListener { item ->
-                    when (item.itemId) {
-                        1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
-                        2 -> navigateTo(activity, FinanceActivity::class.java, currentSection == AppSection.FINANCE)
-                        3 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
-                        4 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
-                        10 -> openThemeChooser(activity, onThemeChanged)
-                    }
-                    true
-                }
-                popup.show()
-            }
-        }
-
-        val addBtn = Button(activity).apply {
-            text = "+"
-            textSize = 20f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(
-                fillColor = p.accent,
-                strokeColor = p.accent,
-                radiusPx = 22f,
-                strokeWidthPx = 0
-            )
-            layoutParams = LinearLayout.LayoutParams(
-                0,
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                0.85f
-            ).apply {
-                leftMargin = 6
-                rightMargin = 6
-            }
-            setOnClickListener {
-                showAddChooser(
-                    activity = activity,
-                    currentSection = currentSection,
-                    onQuickCreateNote = onQuickCreateNote,
-                    onQuickCreateFinance = onQuickCreateFinance
-                )
-            }
-        }
-
-        val notesBtn = Button(activity).apply {
-            text = "Notes"
-            textSize = 12f
-            isEnabled = currentSection != AppSection.NOTES
-            setTextColor(if (isEnabled) p.textPrimary else p.textMuted)
-            background = ThemeTokens.surfaceDrawable(
-                fillColor = if (isEnabled) p.surfaceElevated else p.canvas,
+                fillColor = p.canvas,
                 strokeColor = p.border,
                 radiusPx = 14f,
                 strokeWidthPx = 1
@@ -128,23 +63,71 @@ object UiShell {
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 1f
-            ).apply {
-                leftMargin = 6
-                rightMargin = 4
-            }
+            ).apply { rightMargin = 10 }
             setOnClickListener {
-                navigateTo(activity, NotesActivity::class.java, false)
+                when (currentSection) {
+                    AppSection.DASHBOARD -> navigateTo(activity, FinanceActivity::class.java, false)
+                    else -> navigateTo(activity, MainActivity::class.java, false)
+                }
+            }
+            setOnLongClickListener { view ->
+                val popup = PopupMenu(activity, view)
+                popup.menu.add(0, 1, 0, "Dashboard")
+                popup.menu.add(0, 2, 1, "Personal Finance")
+                popup.menu.add(0, 3, 2, "Notes")
+                popup.menu.add(1, 10, 3, "Theme: ${ThemeTokens.loadMode(activity).label}")
+                popup.setOnMenuItemClickListener { item ->
+                    when (item.itemId) {
+                        1 -> navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
+                        2 -> navigateTo(activity, FinanceActivity::class.java, currentSection == AppSection.FINANCE)
+                        3 -> navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
+                        10 -> openThemeChooser(activity, onThemeChanged)
+                    }
+                    true
+                }
+                popup.show()
+                true
             }
         }
 
-        val calBtn = Button(activity).apply {
-            text = "Cal"
-            textSize = 12f
-            val enabled = currentSection != AppSection.DASHBOARD
-            isEnabled = enabled
-            setTextColor(if (enabled) p.textPrimary else p.textMuted)
+        val addBtn = Button(activity).apply {
+            text = "+"
+            textSize = 21f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.onAccent)
             background = ThemeTokens.surfaceDrawable(
-                fillColor = if (enabled) p.surfaceElevated else p.canvas,
+                fillColor = p.accent,
+                strokeColor = p.accent,
+                radiusPx = 18f,
+                strokeWidthPx = 0
+            )
+            layoutParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                0.75f
+            ).apply {
+                leftMargin = 4
+                rightMargin = 4
+            }
+            setOnClickListener {
+                showAddChooser(
+                    activity = activity,
+                    currentSection = currentSection,
+                    onQuickCreateNote = onQuickCreateNote,
+                    onQuickCreateEvent = onQuickCreateEvent,
+                    onQuickCreateFinance = onQuickCreateFinance
+                )
+            }
+        }
+
+        val secondaryBtn = Button(activity).apply {
+            val isNotes = currentSection == AppSection.NOTES
+            text = if (isNotes) "Finance" else "Notes"
+            textSize = 13f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            background = ThemeTokens.surfaceDrawable(
+                fillColor = p.canvas,
                 strokeColor = p.border,
                 radiusPx = 14f,
                 strokeWidthPx = 1
@@ -152,18 +135,20 @@ object UiShell {
             layoutParams = LinearLayout.LayoutParams(
                 0,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                0.9f
-            ).apply { leftMargin = 4 }
+                1f
+            ).apply { leftMargin = 10 }
             setOnClickListener {
-                onQuickCreateEvent()
-                navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
+                if (isNotes) {
+                    navigateTo(activity, FinanceActivity::class.java, false)
+                } else {
+                    navigateTo(activity, NotesActivity::class.java, false)
+                }
             }
         }
 
-        outer.addView(switcherBtn)
+        outer.addView(navBtn)
         outer.addView(addBtn)
-        outer.addView(notesBtn)
-        outer.addView(calBtn)
+        outer.addView(secondaryBtn)
 
         return outer
     }
@@ -190,6 +175,7 @@ object UiShell {
         activity: Activity,
         currentSection: AppSection,
         onQuickCreateNote: (Boolean) -> Unit,
+        onQuickCreateEvent: () -> Unit,
         onQuickCreateFinance: () -> Unit
     ) {
         val options = arrayOf(
@@ -197,7 +183,7 @@ object UiShell {
             "Create Note"
         )
         AlertDialog.Builder(activity)
-            .setTitle("Add to ${currentSection.name.lowercase().replaceFirstChar { it.uppercase() }}")
+            .setTitle("Quick Add")
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> {
@@ -212,7 +198,9 @@ object UiShell {
                             Intent(activity, NotesActivity::class.java).putExtra("OPEN_NEW_CHECKLIST", false)
                         )
                     }
-                    else -> Unit
+                    else -> {
+                        onQuickCreateEvent()
+                    }
                 }
             }
             .show()
@@ -231,8 +219,8 @@ object UiShell {
         borderHex: String = "#DADCE0",
         radius: Float = 20f
     ) = ThemeTokens.surfaceDrawable(
-        fillColor = android.graphics.Color.parseColor(bgHex),
-        strokeColor = android.graphics.Color.parseColor(borderHex),
+        fillColor = Color.parseColor(bgHex),
+        strokeColor = Color.parseColor(borderHex),
         radiusPx = radius,
         strokeWidthPx = 1
     )
