@@ -235,6 +235,8 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
+        investCard.addView(fundsListContainer)
+        contentWrap.addView(investCard)
 
         val chartsCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -261,8 +263,19 @@ class FinanceActivity : AppCompatActivity() {
                 )
             )
         }
-        val marketChart = PieChartView(this).
-
+        val marketChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+            setData(
+                listOf(
+                    ChartSlice("India", indiaPct.toFloat(), survivalHex),
+                    ChartSlice("Global", globalPct.toFloat(), investHex)
+                )
+            )
+        }
+        chartsCard.addView(chartsTitle)
+        chartsCard.addView(cashflowChart)
+        chartsCard.addView(marketChart)
+        contentWrap.addView(chartsCard)
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
