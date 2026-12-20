@@ -352,8 +352,14 @@ class MainActivity : AppCompatActivity() {
             }
             for (col in 0 until 7) {
                 if (day > daysInMonth) {
-                    val spacer = Text
+                    val spacer = TextView(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                    }
+                    weekRow.addView(spacer)
+                    continue
                 }
+                val d = day
+                val 
             }
         }
     }
