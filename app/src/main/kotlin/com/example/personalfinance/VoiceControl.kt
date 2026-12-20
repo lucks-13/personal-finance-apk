@@ -33,7 +33,15 @@ object VoiceControl {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            )
+            ).apply { bottomMargin = 14 }
         }
+
+        val status = TextView(activity).apply {
+            text = "Voice: tap to speak"
+            textSize = 12f
+            setTextColor(palette.textSecondary)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+        
     }
 }
