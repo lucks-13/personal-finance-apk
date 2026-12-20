@@ -159,7 +159,7 @@ object MarkdownRenderer {
             }
         }
         val label = TextView(context).apply {
-            
+            text = 
         }
     }
 }
