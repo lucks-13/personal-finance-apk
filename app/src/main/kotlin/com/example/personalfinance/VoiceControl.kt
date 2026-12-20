@@ -85,8 +85,10 @@ object VoiceControl {
         val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
             putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, Locale.getDefault())
-            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS)
-            
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
+
+        statusView?.text = "Listening..."
+        recognizer.set
     }
 }
