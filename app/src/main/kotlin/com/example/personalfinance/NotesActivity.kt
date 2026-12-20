@@ -213,10 +213,7 @@ class NotesActivity : AppCompatActivity() {
                 openNoteEditor(null, startMode = if (isChecklist) "LIST" else "TEXT")
             },
             onQuickCreateEvent = {
-                startActivity(
-                    Intent(this, CalendarActivity::class.java)
-                        .putExtra("OPEN_NEW_EVENT", true)
-                )
+                startActivity(Intent(this, MainActivity::class.java))
             },
             onQuickCreateFinance = {
                 startActivity(
