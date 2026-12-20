@@ -114,7 +114,7 @@ object MarkdownRenderer {
     private fun buildImageView(context: Context, uriStr: String, palette: ThemePalette): View {
         val iv = ImageView(context).apply {
             adjustViewBounds = true
-            scaleType = ImageView.scaleType.CENTER_CROP
+            scaleType = ImageView.ScaleType.CENTER_CROP
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 340
@@ -163,7 +163,7 @@ object MarkdownRenderer {
             textSize = 13f
             setTypeface(null, Typeface.BOLD)
             setTextColor(palette.textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val action = TextView(context).apply {
             text = "Play"
@@ -171,8 +171,13 @@ object MarkdownRenderer {
             setTypeface(null, Typeface.BOLD)
             setTextColor(palette.accent)
             setOnClickListener {
-                
+                togglePlayback(context, path, this)
             }
         }
+        row.addView(label)
+        row.addView(action)
+        return row
     }
+
+    private fun togglePlayback(context: Context, path: String, l)
 }
