@@ -364,7 +364,7 @@ class MainActivity : AppCompatActivity() {
                 val matchingEvents = events.filter { it.startAtMillis in dayStart until dayEnd }
                 val matchingNotes = notes.filter {
                     val remMatch = it.reminderAtMillis != null && it.reminderAtMillis!! in dayStart until dayEnd
-                    val pinToday = it.pinned && d = todayDay
+                    val pinToday = it.pinned && d == todayDay
                     remMatch || pinToday
                 }
                 val dot = if (matchingEvents.isNotEmpty() || matchingNotes.isNotEmpty()) "•" else ""
@@ -376,12 +376,18 @@ class MainActivity : AppCompatActivity() {
                         rightMargin = 4
                         leftMargin = 4
                     }
-                    setOnCheckedChangeListener {
-                        showDayDetailsDialog(d, m)
+                    setOnClickListener {
+                        showDayDetailsDialog(d, matchingEvents, matchingNotes)
                     }
                 }
+                weekRow.addView(cell)
+                day++
             }
+            grid.addView(weekRow)
         }
+        card.addView(grid)
+        return card
     }
-    return card
+
+    pri    
 }
