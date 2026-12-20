@@ -235,14 +235,24 @@ class FinanceActivity : AppCompatActivity() {
         investCard.addView(fundsListContainer)
         contentWrap.addView(investCard)
 
+
         val chartsCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(20, 16, 20, 16)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
-                LinearLayout
-            )
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
         }
+        val chartsTitle = TextView(this).apply {
+            text = "Cashflow & Market Mix"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            setPadding(0, 0, 0, 10)
+        }
+        val cashflowChart = PieChartView()
 
 
         listContainer = LinearLayout(this).apply {
