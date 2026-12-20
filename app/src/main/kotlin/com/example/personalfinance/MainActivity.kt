@@ -372,7 +372,13 @@ class MainActivity : AppCompatActivity() {
                     text = if (dot.isNotEmpty()) "$d\n$dot" else "$d"
                     textSize = 11f
                     setTypeface(null, if (d == todayDay) Typeface.BOLD else Typeface.NORMAL)
-                    layoutParams = LinearLayout.LayoutParams
+                    layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                        rightMargin = 4
+                        leftMargin = 4
+                    }
+                    setOnCheckedChangeListener {
+                        showDayDetailsDialog(d, m)
+                    }
                 }
             }
         }
