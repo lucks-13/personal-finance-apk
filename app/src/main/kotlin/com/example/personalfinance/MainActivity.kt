@@ -415,6 +415,8 @@ class MainActivity : AppCompatActivity() {
             }
         }
         AlertDialog.Builder(this)
-            
+            .setTitle("schedule Details")
+            .setMessage(message.trim())
+            .
     }
 }
