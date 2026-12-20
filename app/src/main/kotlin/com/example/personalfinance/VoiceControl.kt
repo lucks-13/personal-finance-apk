@@ -42,6 +42,18 @@ object VoiceControl {
             setTextColor(palette.textSecondary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        
+
+        val micBtn = TextView(activity).apply {
+            text = "Mic"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(palette.accent)
+            setPadding(16, 6, 4, 6)
+            setOnClickListener {
+                startListening(activity, status, onCommandExecuted)
+            }
+        }
+
+        bar.
     }
 }
