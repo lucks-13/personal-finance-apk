@@ -54,11 +54,15 @@ class MainActivity : AppCompatActivity() {
             setBackgroundColor(p.canvas)
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
+            statusBarTopPx = sysBars.top
+            navBarBottomPx = sysBars.bottom
+            rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
             insets
         }
+        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+        ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -112,8 +116,6 @@ class MainActivity : AppCompatActivity() {
             ).apply { bottomMargin = 16 }
         }
 
-        dashboardContent.addView(VoiceControl.buildBar(this, p) { renderDashboardCards() })
-
         val title = TextView(this).apply {
             text = "Today"
             textSize = 28f
@@ -143,6 +145,7 @@ class MainActivity : AppCompatActivity() {
         headerRow.addView(title)
         headerRow.addView(themeBtn)
         dashboardContent.addView(headerRow)
+        dashboardContent.addView(VoiceControl.buildBar(this, p) { renderDashboardCards() })
 
         val finEntries = FinanceStorage.loadEntries(this)
         val income = finEntries.filter { it.isIncome }.sumOf { it.amount }
@@ -364,7 +367,7 @@ class MainActivity : AppCompatActivity() {
         }
         val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
         val todayDay = now.get(Calendar.DAY_OF_MONTH)
-        val firstDayOffset = ((monthCal.get(Calendar.DAY_OF_WEEK) + 5) % 7)
+        val firstDayOffset = (monthCal.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7
 
         val grid = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -402,14 +405,15 @@ class MainActivity : AppCompatActivity() {
 
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    gravity = Gravity.CENTER
+                    gravity = Gravity.CENTER_HORIZONTAL
+                    setPadding(4, 10, 4, 8)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = if (isToday) p.accent else p.surfaceElevated,
                         strokeColor = if (hasDot && !isToday) p.accent else p.border,
                         radiusPx = 12f,
                         strokeWidthPx = 1
                     )
-                    layoutParams = LinearLayout.LayoutParams(0, 96, 1f).apply {
+                    layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
                         rightMargin = 6
                         leftMargin = 6
                     }
