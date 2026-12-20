@@ -80,7 +80,11 @@ object MarkdownRenderer {
                 line.startsWith("## ") -> {
                     val start = textBuffer.length
                     textBuffer.append(line.removePrefix("## "))
-                    textBuffer.setSpan(StyleSpan(Typeface.BOLD), start, text)
+                    textBuffer.setSpan(StyleSpan(Typeface.BOLD), start, textBuffer.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                }
+                line.startsWith("# ") -> {
+                    val start = textBuffer.length
+                    
                 }
             }
         }
