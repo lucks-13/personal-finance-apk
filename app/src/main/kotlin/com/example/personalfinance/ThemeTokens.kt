@@ -19,5 +19,10 @@ data class ThemePalette(
     val surface: Int,
     val surfaceElevated: Int,
     val border: Int,
-    val borderStrong: 
+    val borderStrong: Int,
+    val textPrimary: Int,
+    val textSecondary: Int,
+    val textMuted: Int,
+    val accent: Int,
+    
 )
