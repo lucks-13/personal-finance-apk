@@ -71,7 +71,17 @@ object MarkdownRenderer {
                 flushText()
                 val path = audioMatch.groupValues[1].trim()
                 container.addView(buildAudioRow(context, path, palette))
-                
+                lineCount++
+                continue
+            }
+
+            if (textBuffer.isNotEmpty()) textBuffer.append('\n')
+            when {
+                line.startsWith("## ") -> {
+                    val start = textBuffer.length
+                    textBuffer.append(line.removePrefix("## "))
+                    textBuffer.setSpan(StyleSpan(Typeface.BOLD), start, text)
+                }
             }
         }
 
