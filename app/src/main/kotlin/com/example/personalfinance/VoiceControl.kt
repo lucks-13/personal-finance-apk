@@ -54,6 +54,18 @@ object VoiceControl {
             }
         }
 
-        bar.
+        bar.addView(status)
+        bar.addView(micBtn)
+        return bar
+    }
+
+    fun startListening(
+        activity: Activity,
+        statusView: TextView? = null,
+        onCommandExecuted: () -> Unit = {}
+    ) {
+        if (ContextCompat.checkSelfPermission(activity, Manifest.permission.RECORD_AUDIO)
+            != PackageManager
+        )
     }
 }
