@@ -160,7 +160,6 @@ class MainActivity : AppCompatActivity() {
         val themeBtn = TextView(this).apply {
             text = ThemeTokens.loadMode(this@MainActivity).label
             ThemeTokens.stylePillChip(this, p, filled = false)
-            setTextColor(p.textPrimary)
             setOnClickListener {
                 val modes = AppThemeMode.entries
                 val nextIdx = (modes.indexOf(ThemeTokens.loadMode(this@MainActivity)) + 1) % modes.size
@@ -371,7 +370,7 @@ class MainActivity : AppCompatActivity() {
         }
         val timeBtn = TextView(this).apply {
             text = "New Time: ${CalendarStorage.formatTimeLabel(updatedMillis)}"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener {
                 val c = Calendar.getInstance().apply { timeInMillis = updatedMillis }
                 TimePickerDialog(this@MainActivity, { _, h, m ->

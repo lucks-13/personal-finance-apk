@@ -193,7 +193,7 @@ class FinanceActivity : AppCompatActivity() {
         }
         val editSplitBtn = TextView(this).apply {
             text = "Edit"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener { openEditSplitDialog() }
         }
         splitHeader.addView(splitTitle)
@@ -237,7 +237,7 @@ class FinanceActivity : AppCompatActivity() {
         }
         val refreshPricesBtn = TextView(this).apply {
             text = "Refresh"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -246,7 +246,7 @@ class FinanceActivity : AppCompatActivity() {
         }
         val addFundBtn = TextView(this).apply {
             text = "+ Fund"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener { openAddFundDialog() }
         }
         investHeader.addView(investTitle)

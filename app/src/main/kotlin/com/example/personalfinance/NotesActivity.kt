@@ -165,8 +165,7 @@ class NotesActivity : AppCompatActivity() {
 
         sortModeBtn = TextView(this).apply {
             text = sortMode.label
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
-            ThemeTokens.stylePillChip(archiveToggleBtn, p, filled = showArchivedOnly)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -176,10 +175,11 @@ class NotesActivity : AppCompatActivity() {
 
         archiveToggleBtn = TextView(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
-            ThemeTokens.styleHeaderChip(this, p, primary = true)
+            ThemeTokens.stylePillChip(this, p, filled = showArchivedOnly)
             setOnClickListener {
                 showArchivedOnly = !showArchivedOnly
                 text = if (showArchivedOnly) "Active" else "Archive"
+                ThemeTokens.stylePillChip(this, p, filled = showArchivedOnly)
                 renderNotes()
             }
         }
@@ -316,16 +316,7 @@ class NotesActivity : AppCompatActivity() {
         val allChip = TextView(this).apply {
             val active = selectedLabelFilter == null
             text = "All"
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(if (active) p.onAccent else p.textSecondary)
-            background = ThemeTokens.surfaceDrawable(
-                fillColor = if (active) p.accent else p.surface,
-                strokeColor = p.border,
-                radiusPx = 12f,
-                strokeWidthPx = 1
-            )
-            setPadding(18, 10, 18, 10)
+            ThemeTokens.stylePillChip(this, p, filled = active)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -342,16 +333,7 @@ class NotesActivity : AppCompatActivity() {
             val active = selectedLabelFilter?.equals(lbl, ignoreCase = true) == true
             val chip = TextView(this).apply {
                 text = "#$lbl"
-                textSize = 12f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(if (active) p.onAccent else p.textSecondary)
-                background = ThemeTokens.surfaceDrawable(
-                    fillColor = if (active) p.accent else p.surface,
-                    strokeColor = p.border,
-                    radiusPx = 12f,
-                    strokeWidthPx = 1
-                )
-                setPadding(18, 10, 18, 10)
+                ThemeTokens.stylePillChip(this, p, filled = active)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -624,8 +606,16 @@ class NotesActivity : AppCompatActivity() {
 
         val dialogLayout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(24, 20, 24, 16)
+            setPadding(24, 14, 24, 16)
         }
+
+        dialogLayout.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(84, 8).apply {
+                gravity = Gravity.CENTER_HORIZONTAL
+                bottomMargin = 14
+            }
+            background = ThemeTokens.surfaceDrawable(p.borderStrong, p.borderStrong, 999f, 0)
+        })
 
         val topActionRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -636,7 +626,7 @@ class NotesActivity : AppCompatActivity() {
         lateinit var pinToggleChip: TextView
         pinToggleChip = TextView(this).apply {
             text = if (isPinned) "Pinned" else "Pin"
-            ThemeTokens.styleHeaderChip(this, p, primary = isPinned)
+            ThemeTokens.stylePillChip(this, p, filled = isPinned)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -644,14 +634,14 @@ class NotesActivity : AppCompatActivity() {
             setOnClickListener {
                 isPinned = !isPinned
                 text = if (isPinned) "Pinned" else "Pin"
-                ThemeTokens.styleHeaderChip(this, p, primary = isPinned)
+                ThemeTokens.stylePillChip(this, p, filled = isPinned)
             }
         }
 
         lateinit var reminderChip: TextView
         reminderChip = TextView(this).apply {
             text = if (reminderEnabled) "Reminder Set" else "Reminder"
-            ThemeTokens.styleHeaderChip(this, p, primary = reminderEnabled)
+            ThemeTokens.stylePillChip(this, p, filled = reminderEnabled)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -674,14 +664,14 @@ class NotesActivity : AppCompatActivity() {
                     deleteAfterNotify = delAfter
                     deleteAtMillis = delAt
                     text = if (reminderEnabled) "Reminder Set" else "Reminder"
-                    ThemeTokens.styleHeaderChip(this, p, primary = reminderEnabled)
+                    ThemeTokens.stylePillChip(this, p, filled = reminderEnabled)
                 }
             }
         }
 
         val archiveChip = TextView(this).apply {
             text = if (isArchived) "Unarchive" else "Archive"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener {
                 isArchived = !isArchived
                 text = if (isArchived) "Unarchive" else "Archive"
@@ -711,7 +701,7 @@ class NotesActivity : AppCompatActivity() {
         }
         val copyTitleBtn = TextView(this).apply {
             text = "Copy"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener { copyToClipboard("title", titleInput.text.toString()) }
         }
         titleCard.addView(titleInput)
@@ -733,8 +723,7 @@ class NotesActivity : AppCompatActivity() {
         })
         val copyBodyBtn = TextView(this).apply {
             text = "Copy"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
-            setOnClickListener { copyToClipboard("body", contentInputTextOrEmpty(target, null)) }
+            ThemeTokens.stylePillChip(this, p, filled = false)
         }
         val contentInput = EditText(this).apply {
             hint = "Write a note..."
@@ -788,8 +777,7 @@ class NotesActivity : AppCompatActivity() {
                 }
                 val removeBtn = TextView(this).apply {
                     text = "Remove"
-                    ThemeTokens.styleHeaderChip(this, p, primary = false)
-                    setTextColor(p.negative)
+                    ThemeTokens.stylePillChip(this, p, filled = false, tintColor = p.negative)
                     setOnClickListener {
                         workingChecklist.removeAt(idx)
                         rebuildChecklistRows()
@@ -840,7 +828,7 @@ class NotesActivity : AppCompatActivity() {
         for (styleOpt in TextStyleMode.entries) {
             formatRow.addView(TextView(this).apply {
                 text = styleOpt.label
-                ThemeTokens.styleHeaderChip(this, p, primary = textStyle == styleOpt)
+                ThemeTokens.stylePillChip(this, p, filled = textStyle == styleOpt)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -858,7 +846,7 @@ class NotesActivity : AppCompatActivity() {
         )) {
             formatRow.addView(TextView(this).apply {
                 text = label
-                ThemeTokens.styleHeaderChip(this, p, primary = false)
+                ThemeTokens.stylePillChip(this, p, filled = false)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -910,7 +898,7 @@ class NotesActivity : AppCompatActivity() {
         val insertRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         insertRow.addView(TextView(this).apply {
             text = "+ Image"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -926,7 +914,7 @@ class NotesActivity : AppCompatActivity() {
         })
         insertRow.addView(TextView(this).apply {
             text = "+ Audio"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -941,7 +929,7 @@ class NotesActivity : AppCompatActivity() {
         })
         insertRow.addView(TextView(this).apply {
             text = "+ Tick box"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setOnClickListener {
                 workingChecklist.add(ChecklistEntry(text = ""))
                 rebuildChecklistRows()
@@ -1008,9 +996,6 @@ class NotesActivity : AppCompatActivity() {
         UiShell.styleDialog(dialog, this)
     }
 
-    private fun contentInputTextOrEmpty(target: NoteItem, fallback: EditText?): String =
-        fallback?.text?.toString() ?: target.content
-
     private fun openNoteReminderDialog(
         enabled: Boolean, currentMillis: Long?, currentRing: Boolean, currentRepeat: Boolean,
         currentRepeatMode: String, currentEndMillis: Long?, currentIndefinite: Boolean,
@@ -1032,7 +1017,7 @@ class NotesActivity : AppCompatActivity() {
         }
         val timeBtn = TextView(this).apply {
             text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
