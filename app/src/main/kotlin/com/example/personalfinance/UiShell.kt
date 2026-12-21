@@ -162,7 +162,7 @@ object UiShell {
             navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
         }
         val calendarTab = navTab("Calendar", currentSection == AppSection.CALENDAR) {
-            openCalendarHubDialog(activity, onQuickCreateEvent)
+            navigateTo(activity, CalendarActivity::class.java, currentSection == AppSection.CALENDAR)
         }
 
         pill.addView(homeTab)
