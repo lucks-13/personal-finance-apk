@@ -34,6 +34,20 @@ object UiShell {
         dialog.window?.setBackgroundDrawable(
             ThemeTokens.surfaceDrawable(p.surface, p.borderStrong, 22f, 1)
         )
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(p.textPrimary)
+        val titleId = activity.resources.getIdentifier("alertTitle", "id", "android")
+        if (titleId != 0) {
+            dialog.findViewById<TextView>(titleId)?.setTextColor(p.textPrimary)
+        }
+        val listView = dialog.listView
+        if (listView != null) {
+            listView.setBackgroundColor(p.surface)
+            listView.post {
+                for (i in 0 until listView.childCount) {
+                    (listView.getChildAt(i) as? TextView)?.setTextColor(p.textPrimary)
+                }
+            }
+        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(p.accent)
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(p.textSecondary)
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(p.warning)

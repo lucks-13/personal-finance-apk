@@ -12,11 +12,6 @@ data class MarketQuote(
     val fetchedAt: Long = System.currentTimeMillis()
 )
 
-private data class YahooFetchResult(
-    val quotes: Map<String, MarketQuote>,
-    val error: String?
-)
-
 object MarketDataClient {
 
     fun defaultSymbolFor(fund: InvestmentFund): String {
@@ -40,67 +35,20 @@ object MarketDataClient {
                 return@Thread
             }
 
-            val yahooResult = fetchFromYahoo(cleanSymbols)
-            if (yahooResult.quotes.isNotEmpty()) {
-                onResult(yahooResult.quotes, null)
-                return@Thread
-            }
-
             val stooqQuotes = fetchFromStooq(cleanSymbols)
             if (stooqQuotes.isNotEmpty()) {
                 onResult(stooqQuotes, null)
                 return@Thread
             }
 
-            val yahooError = yahooResult.error
-            val message = if (yahooError?.contains("401") == true) {
-                "Market feed blocked (HTTP 401) and fallback returned no data. Showing saved prices."
-            } else {
-                yahooError ?: "No quotes returned"
+            val chartQuotes = fetchFromYahooChart(cleanSymbols)
+            if (chartQuotes.isNotEmpty()) {
+                onResult(chartQuotes, null)
+                return@Thread
             }
-            onResult(emptyMap(), message)
-        }.start()
-    }
 
-    private fun fetchFromYahoo(symbols: List<String>): YahooFetchResult {
-        val joined = URLEncoder.encode(symbols.joinToString(","), "UTF-8")
-        val endpoint = "https://query1.finance.yahoo.com/v7/finance/quote?symbols=$joined"
-        var conn: HttpURLConnection? = null
-        return try {
-            conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = 8_000
-                readTimeout = 8_000
-                setRequestProperty("User-Agent", "Mozilla/5.0")
-                setRequestProperty("Accept", "application/json")
-            }
-            val code = conn.responseCode
-            if (code !in 200..299) {
-                return YahooFetchResult(emptyMap(), "Market feed returned HTTP $code")
-            }
-            val body = conn.inputStream.bufferedReader().use { it.readText() }
-            val root = JSONObject(body)
-            val results = root.optJSONObject("quoteResponse")?.optJSONArray("result")
-            val quotes = mutableMapOf<String, MarketQuote>()
-            val now = System.currentTimeMillis()
-            if (results != null) {
-                for (i in 0 until results.length()) {
-                    val item = results.optJSONObject(i) ?: continue
-                    val sym = item.optString("symbol", "")
-                    if (sym.isNotEmpty() && item.has("regularMarketPrice")) {
-                        val price = item.optDouble("regularMarketPrice", Double.NaN)
-                        if (!price.isNaN() && price > 0.0) {
-                            quotes[sym] = MarketQuote(symbol = sym, price = price, fetchedAt = now)
-                        }
-                    }
-                }
-            }
-            YahooFetchResult(quotes, if (quotes.isEmpty()) "No quotes returned" else null)
-        } catch (e: Exception) {
-            YahooFetchResult(emptyMap(), e.message ?: "Network error")
-        } finally {
-            conn?.disconnect()
-        }
+            onResult(emptyMap(), "Live market feed unavailable. Showing saved prices.")
+        }.start()
     }
 
     private fun fetchFromStooq(symbols: List<String>): Map<String, MarketQuote> {
@@ -126,6 +74,41 @@ object MarketDataClient {
                 val closeVal = cols[6].trim().toDoubleOrNull()
                 if (closeVal != null && closeVal > 0.0) {
                     quotes[sym] = MarketQuote(symbol = sym, price = closeVal, fetchedAt = now)
+                }
+            } catch (_: Exception) {
+            } finally {
+                conn?.disconnect()
+            }
+        }
+        return quotes
+    }
+
+    private fun fetchFromYahooChart(symbols: List<String>): Map<String, MarketQuote> {
+        val quotes = mutableMapOf<String, MarketQuote>()
+        val now = System.currentTimeMillis()
+
+        for (sym in symbols) {
+            val encoded = URLEncoder.encode(sym, "UTF-8")
+            val endpoint = "https://query1.finance.yahoo.com/v8/finance/chart/$encoded?range=1d&interval=1d"
+            var conn: HttpURLConnection? = null
+            try {
+                conn = (URL(endpoint).openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 6_000
+                    readTimeout = 6_000
+                    setRequestProperty("User-Agent", "Mozilla/5.0")
+                    setRequestProperty("Accept", "application/json")
+                }
+                if (conn.responseCode !in 200..299) continue
+                val body = conn.inputStream.bufferedReader().use { it.readText() }
+                val meta = JSONObject(body)
+                    .optJSONObject("chart")
+                    ?.optJSONArray("result")
+                    ?.optJSONObject(0)
+                    ?.optJSONObject("meta") ?: continue
+                val price = meta.optDouble("regularMarketPrice", Double.NaN)
+                if (!price.isNaN() && price > 0.0) {
+                    quotes[sym] = MarketQuote(symbol = sym, price = price, fetchedAt = now)
                 }
             } catch (_: Exception) {
             } finally {
