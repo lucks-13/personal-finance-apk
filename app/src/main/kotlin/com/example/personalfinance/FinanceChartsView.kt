@@ -126,14 +126,24 @@ class HorizontalBarChartView(context: Context) : View(context) {
             } else {
                 String.format(Locale.getDefault(), "₹%.0f", bar.value)
             }
-            canvas.drawText(valueText, barRightLimit, idx * rowHeight + 24f, )
+            canvas.drawText(valueText, barRightLimit, idx * rowHeight + 24f, valuePaint)
 
             rect.set(barLeft, top, barRightLimit, top + barHeight)
             canvas.drawRoundRect(rect, 10f, 10f, trackPaint)
 
-            val fillWidth = (abs(bar.value) / maxVal)
+            val fillWidth = (abs(bar.value) / maxVal) * barMaxWidth
+            rect.set(barLeft, top, barLeft + fillWidth, top + barHeight)
+            barPaint.color = bar.color
+            canvas.drawRoundRect(rect, 10f, 10f, barPaint)
         }
     }
+}
+
+class StackedBarView(context: Context) : View(context) {
+
+    private var segments: List<BarDatum> = emptyList()
+    private val segPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val rect = RectF()
 }
 
 class TrendLineView(context: Context) : View(context) {
