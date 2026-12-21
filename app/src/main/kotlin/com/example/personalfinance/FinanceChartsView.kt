@@ -21,5 +21,12 @@ class BarChartView(context: Context) : View(context) {
     private var gridColor: Int = Color.DKGRAY
 
     private val barPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
-    private 
+    private val linePaint = Paint(Paint.ANTI_ALIS_FLAG).apply { strokeWidth = 2f }
+    private val labelPaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
+        textSize = 28f
+        textAlign = Paint.Align.CENTER
+    }
+    private val rect = RectF()
+
+    fun setData(data: List<BarDatum>, textColor: Int, gr)
 }
