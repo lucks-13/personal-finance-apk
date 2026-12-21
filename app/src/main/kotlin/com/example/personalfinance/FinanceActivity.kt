@@ -15,6 +15,8 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
 import kotlin.math.abs
 
@@ -23,6 +25,9 @@ class FinanceActivity : AppCompatActivity() {
     private var entries: MutableList<FinanceEntry> = mutableListOf()
     private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
     private var funds: MutableList<InvestmentFund> = mutableListOf()
+
+    private var statusBarTopPx: Int = 0
+    private var navBarBottomPx: Int = 0
 
     private lateinit var rootContainer: LinearLayout
     private lateinit var summaryText: TextView
@@ -54,17 +59,20 @@ class FinanceActivity : AppCompatActivity() {
 
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
- 
-       rootContainer = LinearLayout(this).apply {
+
+        rootContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(p.canvas)
         }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            statusBarTopPx = sysBars.top
+            navBarBottomPx = sysBars.bottom
+            view.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
             insets
         }
-        androidx.core.view.ViewCompat.requestApplyInsets(rootContainer)
+        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+        ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
@@ -76,13 +84,13 @@ class FinanceActivity : AppCompatActivity() {
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 22, 22, 16)
+            setPadding(24, 22, 24, 18)
         }
 
         val topBar = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, 14)
+            setPadding(0, 0, 0, 18)
         }
         val titleView = TextView(this).apply {
             text = "Finance"
@@ -91,11 +99,13 @@ class FinanceActivity : AppCompatActivity() {
             setTextColor(p.textPrimary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        val addBtn = Button(this).apply {
+        val addBtn = TextView(this).apply {
             text = "+ Entry"
             textSize = 12f
+            setTypeface(null, Typeface.BOLD)
             setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 12f, 0)
+            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 10f, 0)
+            setPadding(16, 10, 16, 10)
             setOnClickListener { openAddEntryDialog() }
         }
         topBar.addView(titleView)
@@ -104,15 +114,15 @@ class FinanceActivity : AppCompatActivity() {
 
         val summaryCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
+            setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 20 }
         }
         summaryText = TextView(this).apply {
-            textSize = 26f
+            textSize = 28f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
             ThemeTokens.applyTabularNumbers(this)
@@ -120,7 +130,7 @@ class FinanceActivity : AppCompatActivity() {
         summarySubText = TextView(this).apply {
             textSize = 13f
             setTextColor(p.textSecondary)
-            setPadding(0, 4, 0, 0)
+            setPadding(0, 6, 0, 0)
             ThemeTokens.applyTabularNumbers(this)
         }
         summaryCard.addView(summaryText)
@@ -129,12 +139,12 @@ class FinanceActivity : AppCompatActivity() {
 
         val splitCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
+            setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 20 }
         }
         val splitHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -162,7 +172,7 @@ class FinanceActivity : AppCompatActivity() {
         splitPieChart = PieChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                300
+                280
             )
         }
         splitCard.addView(splitPieChart)
@@ -170,7 +180,7 @@ class FinanceActivity : AppCompatActivity() {
         splitLegendText = TextView(this).apply {
             textSize = 12f
             setTextColor(p.textSecondary)
-            setPadding(0, 8, 0, 0)
+            setPadding(0, 10, 0, 0)
             ThemeTokens.applyTabularNumbers(this)
         }
         splitCard.addView(splitLegendText)
@@ -178,12 +188,12 @@ class FinanceActivity : AppCompatActivity() {
 
         val investCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
+            setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 12 }
+            ).apply { bottomMargin = 20 }
         }
         val investHeader = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -220,7 +230,7 @@ class FinanceActivity : AppCompatActivity() {
         investmentPieChart = PieChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
-                300
+                280
             )
         }
         investCard.addView(investmentPieChart)
@@ -228,7 +238,7 @@ class FinanceActivity : AppCompatActivity() {
         investmentLegendText = TextView(this).apply {
             textSize = 12f
             setTextColor(p.textSecondary)
-            setPadding(0, 8, 0, 8)
+            setPadding(0, 10, 0, 8)
             ThemeTokens.applyTabularNumbers(this)
         }
         investCard.addView(investmentLegendText)
@@ -241,31 +251,37 @@ class FinanceActivity : AppCompatActivity() {
 
         val chartsCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
+            setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 20 }
         }
         val chartsTitle = TextView(this).apply {
             text = "Cashflow, Market Mix & Trend"
             textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-            setPadding(0, 0, 0, 10)
+            setPadding(0, 0, 0, 12)
         }
         cashflowChart = PieChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
         }
         marketChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220).apply {
+                topMargin = 12
+            }
         }
         cashflowBarChart = BarChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 250).apply {
+                topMargin = 16
+            }
         }
         balanceTrendChart = TrendLineView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230).apply {
+                topMargin = 16
+            }
         }
         chartsCard.addView(chartsTitle)
         chartsCard.addView(cashflowChart)
@@ -275,7 +291,7 @@ class FinanceActivity : AppCompatActivity() {
         contentWrap.addView(chartsCard)
 
         contentWrap.addView(ThemeTokens.sectionLabel(this, "Ledger").apply {
-            setPadding(4, 26, 0, 14)
+            setPadding(4, 24, 0, 14)
         })
 
         listContainer = LinearLayout(this).apply {
@@ -374,7 +390,7 @@ class FinanceActivity : AppCompatActivity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 7, 0, 7)
+                setPadding(0, 8, 0, 8)
             }
             val amt = investAmt * (fund.allocationPercent / 100.0)
             val pricePart = if (fund.lastPrice != null) {
@@ -455,12 +471,12 @@ class FinanceActivity : AppCompatActivity() {
         for (entry in entries) {
             val card = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(18, 14, 18, 14)
+                setPadding(20, 16, 20, 16)
                 background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 18 }
+                ).apply { bottomMargin = 20 }
             }
 
             val topLine = LinearLayout(this).apply {
@@ -489,7 +505,7 @@ class FinanceActivity : AppCompatActivity() {
             val footer = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 6, 0, 0)
+                setPadding(0, 8, 0, 0)
             }
             val meta = TextView(this).apply {
                 val notePart = if (entry.note.isNotBlank()) " · ${entry.note}" else ""

@@ -32,6 +32,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -45,6 +47,9 @@ class NotesActivity : AppCompatActivity() {
     private var searchQuery: String = ""
     private var selectedLabelFilter: String? = null
     private var showArchivedOnly: Boolean = false
+
+    private var statusBarTopPx: Int = 0
+    private var navBarBottomPx: Int = 0
 
     private lateinit var rootContainer: LinearLayout
     private lateinit var notesContainer: LinearLayout
@@ -92,12 +97,15 @@ class NotesActivity : AppCompatActivity() {
             setBackgroundColor(p.canvas)
             setPadding(22, 22, 22, 12)
         }
-        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sysBars = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            view.setPadding(22, sysBars.top + 14, 22, sysBars.bottom + 8)
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            statusBarTopPx = sysBars.top
+            navBarBottomPx = sysBars.bottom
+            view.setPadding(22, statusBarTopPx + 14, 22, navBarBottomPx + 8)
             insets
         }
-        androidx.core.view.ViewCompat.requestApplyInsets(rootContainer)
+        rootContainer.setPadding(22, statusBarTopPx + 14, 22, navBarBottomPx + 8)
+        ViewCompat.requestApplyInsets(rootContainer)
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -111,15 +119,20 @@ class NotesActivity : AppCompatActivity() {
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, 12)
+            setPadding(0, 0, 0, 14)
         }
 
         val backBtn = TextView(this).apply {
             text = "Back"
-            textSize = 14f
+            textSize = 15f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.accent)
-            setPadding(4, 8, 14, 8)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 14f, 1)
+            setPadding(22, 14, 22, 14)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 10 }
             setOnClickListener { finish() }
         }
 
@@ -133,19 +146,25 @@ class NotesActivity : AppCompatActivity() {
 
         sortModeBtn = TextView(this).apply {
             text = sortMode.label
-            textSize = 12f
+            textSize = 13f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textSecondary)
-            setPadding(10, 8, 10, 8)
+            setTextColor(p.textPrimary)
+            background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 14f, 1)
+            setPadding(20, 14, 20, 14)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { rightMargin = 8 }
             setOnClickListener { openSortChooser() }
         }
 
         archiveToggleBtn = TextView(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
-            textSize = 12f
+            textSize = 13f
             setTypeface(null, Typeface.BOLD)
-            setTextColor(p.accent)
-            setPadding(10, 8, 4, 8)
+            setTextColor(p.onAccent)
+            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 14f, 0)
+            setPadding(20, 14, 20, 14)
             setOnClickListener {
                 showArchivedOnly = !showArchivedOnly
                 text = if (showArchivedOnly) "Active" else "Archive"
@@ -166,6 +185,10 @@ class NotesActivity : AppCompatActivity() {
             setSingleLine(true)
             setPadding(22, 16, 22, 16)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 10 }
             addTextChangedListener(object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
@@ -178,7 +201,7 @@ class NotesActivity : AppCompatActivity() {
         contentWrap.addView(searchInput)
 
         val labelScroll = HorizontalScrollView(this).apply {
-            setPadding(0, 10, 0, 8)
+            setPadding(0, 6, 0, 12)
         }
         labelFilterRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -275,7 +298,7 @@ class NotesActivity : AppCompatActivity() {
                 radiusPx = 12f,
                 strokeWidthPx = 1
             )
-            setPadding(18, 8, 18, 8)
+            setPadding(18, 10, 18, 10)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -301,7 +324,7 @@ class NotesActivity : AppCompatActivity() {
                     radiusPx = 12f,
                     strokeWidthPx = 1
                 )
-                setPadding(18, 8, 18, 8)
+                setPadding(18, 10, 18, 10)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -380,7 +403,7 @@ class NotesActivity : AppCompatActivity() {
         val p = ThemeTokens.palette(this)
         val card = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
+            setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(
                 fillColor = ThemeTokens.noteSurfaceColor(this@NotesActivity, note.colorHex),
                 strokeColor = p.border,
@@ -429,7 +452,7 @@ class NotesActivity : AppCompatActivity() {
         if (note.content.isNotBlank()) {
             val bodyBox = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, 6, 0, 2)
+                setPadding(0, 8, 0, 2)
             }
             MarkdownRenderer.renderInto(this, bodyBox, note.content, p, maxLinesForPreview = 5)
             card.addView(bodyBox)
@@ -438,7 +461,7 @@ class NotesActivity : AppCompatActivity() {
         if (note.checklist.isNotEmpty()) {
             val listContainer = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(0, 6, 0, 2)
+                setPadding(0, 8, 0, 2)
             }
             for (entry in note.checklist) {
                 val cb = CheckBox(this).apply {
@@ -476,7 +499,7 @@ class NotesActivity : AppCompatActivity() {
                 text = metaParts.joinToString(" · ")
                 textSize = 11f
                 setTextColor(p.textMuted)
-                setPadding(0, 6, 0, 0)
+                setPadding(0, 8, 0, 0)
             }
             card.addView(metaView)
         }
@@ -485,7 +508,7 @@ class NotesActivity : AppCompatActivity() {
             val orderRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.END
-                setPadding(0, 6, 0, 0)
+                setPadding(0, 8, 0, 0)
             }
             if (indexInGroup > 0) {
                 val upBtn = TextView(this).apply {

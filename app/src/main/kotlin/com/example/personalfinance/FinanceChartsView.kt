@@ -7,6 +7,8 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.view.View
+import java.util.Locale
+import kotlin.math.abs
 
 data class BarDatum(
     val label: String,
@@ -23,7 +25,11 @@ class BarChartView(context: Context) : View(context) {
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2f }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 28f
+        textSize = 26f
+        textAlign = Paint.Align.CENTER
+    }
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 24f
         textAlign = Paint.Align.CENTER
     }
     private val rect = RectF()
@@ -33,6 +39,7 @@ class BarChartView(context: Context) : View(context) {
         this.textColor = textColor
         this.gridColor = gridColor
         labelPaint.color = textColor
+        valuePaint.color = textColor
         linePaint.color = gridColor
         invalidate()
     }
@@ -41,23 +48,30 @@ class BarChartView(context: Context) : View(context) {
         super.onDraw(canvas)
         if (bars.isEmpty()) return
 
-        val maxVal = bars.maxOf { kotlin.math.abs(it.value) }.coerceAtLeast(1f)
+        val maxVal = bars.maxOf { abs(it.value) }.coerceAtLeast(1f)
+        val topPad = 48f
         val bottomPad = 56f
-        val topPad = 24f
         val chartHeight = (height - bottomPad - topPad).coerceAtLeast(1f)
         val baselineY = height - bottomPad
 
-        canvas.drawLine(0f, baselineY, width.toFloat(), baselineY, linePaint)
+        canvas.drawLine(12f, baselineY, (width - 12f).coerceAtLeast(12f), baselineY, linePaint)
 
         val slotWidth = width.toFloat() / bars.size
-        val barWidth = (slotWidth * 0.52f).coerceAtLeast(16f)
+        val barWidth = (slotWidth * 0.48f).coerceIn(20f, 110f)
 
         bars.forEachIndexed { i, bar ->
             val centerX = slotWidth * i + slotWidth / 2f
-            val h = (kotlin.math.abs(bar.value) / maxVal) * chartHeight
+            val h = (abs(bar.value) / maxVal) * chartHeight
             rect.set(centerX - barWidth / 2f, baselineY - h, centerX + barWidth / 2f, baselineY)
             barPaint.color = bar.color
-            canvas.drawRoundRect(rect, 10f, 10f, barPaint)
+            canvas.drawRoundRect(rect, 12f, 12f, barPaint)
+
+            val valueText = if (abs(bar.value) >= 1000f) {
+                String.format(Locale.getDefault(), "%.1fk", bar.value / 1000f)
+            } else {
+                String.format(Locale.getDefault(), "%.0f", bar.value)
+            }
+            canvas.drawText(valueText, centerX, (baselineY - h - 10f).coerceAtLeast(28f), valuePaint)
             canvas.drawText(bar.label, centerX, height - 14f, labelPaint)
         }
     }
@@ -72,9 +86,13 @@ class TrendLineView(context: Context) : View(context) {
         strokeCap = Paint.Cap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
+    private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 24f
+    }
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 30f
+        textSize = 28f
         textAlign = Paint.Align.CENTER
     }
     private val strokePath = Path()
@@ -83,7 +101,9 @@ class TrendLineView(context: Context) : View(context) {
     fun setSeries(values: List<Float>, lineColor: Int, emptyTextColor: Int) {
         points = values
         linePaint.color = lineColor
-        fillPaint.color = Color.argb(45, Color.red(lineColor), Color.green(lineColor), Color.blue(lineColor))
+        dotPaint.color = lineColor
+        fillPaint.color = Color.argb(42, Color.red(lineColor), Color.green(lineColor), Color.blue(lineColor))
+        labelPaint.color = emptyTextColor
         emptyPaint.color = emptyTextColor
         invalidate()
     }
@@ -99,20 +119,25 @@ class TrendLineView(context: Context) : View(context) {
         val maxV = points.maxOrNull() ?: 1f
         val span = (maxV - minV).coerceAtLeast(1f)
         val padX = 24f
-        val padY = 28f
+        val topPad = 42f
+        val bottomPad = 36f
         val plotW = (width - padX * 2f).coerceAtLeast(1f)
-        val plotH = (height - padY * 2f).coerceAtLeast(1f)
+        val plotH = (height - topPad - bottomPad).coerceAtLeast(1f)
 
         strokePath.reset()
         fillPath.reset()
 
-        points.forEachIndexed { idx, v ->
+        val coords = points.mapIndexed { idx, v ->
             val x = padX + (plotW * idx) / (points.size - 1)
             val norm = (v - minV) / span
-            val y = padY + plotH * (1f - norm)
+            val y = topPad + plotH * (1f - norm)
+            x to y
+        }
+
+        coords.forEachIndexed { idx, (x, y) ->
             if (idx == 0) {
                 strokePath.moveTo(x, y)
-                fillPath.moveTo(x, height - padY)
+                fillPath.moveTo(x, height - bottomPad)
                 fillPath.lineTo(x, y)
             } else {
                 strokePath.lineTo(x, y)
@@ -120,11 +145,28 @@ class TrendLineView(context: Context) : View(context) {
             }
         }
 
-        val lastX = padX + plotW
-        fillPath.lineTo(lastX, height - padY)
+        val lastX = coords.last().first
+        fillPath.lineTo(lastX, height - bottomPad)
         fillPath.close()
 
         canvas.drawPath(fillPath, fillPaint)
         canvas.drawPath(strokePath, linePaint)
+
+        for ((x, y) in coords) {
+            canvas.drawCircle(x, y, 7f, dotPaint)
+        }
+
+        canvas.drawText(
+            String.format(Locale.getDefault(), "Max ₹%.0f", maxV),
+            padX,
+            24f,
+            labelPaint
+        )
+        canvas.drawText(
+            String.format(Locale.getDefault(), "Min ₹%.0f", minV),
+            padX,
+            height - 8f,
+            labelPaint
+        )
     }
 }
