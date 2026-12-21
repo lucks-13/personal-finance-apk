@@ -53,7 +53,16 @@ class BarChartView(context: Context) : View(context) {
 
         bars.forEachIndexed { i, bar ->
             val centerX = slotWidth * i + slotWidth / 2f
-            val h = (kotlin.math.abs())
+            val h = (kotlin.math.abs(bar.value) / maxVal) * chartHeight
+            rect.set(centerX - barWidth / 2f, baselineY - h, centerX + barWidth / 2f, baselineY)
+            barPaint.color = bar.color
+            canvas.drawRoundRect(rect, 10f, 10f, barPaint)
+            canvas.drawText(bar.label, centerX, height - 14f, labelPaint)
         }
     }
+}
+
+class TrendLineView(context: Context) : View(context) {
+
+    private var points: L
 }
