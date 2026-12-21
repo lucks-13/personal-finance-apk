@@ -70,7 +70,7 @@ class MainActivity : AppCompatActivity() {
                 0,
                 1f
             )
-            setPadding(24, 20, 24, 16)
+            setPadding(24, 22, 24, 18)
         }
 
         dashboardContent = LinearLayout(this).apply {
@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 18 }
         }
 
         val title = TextView(this).apply {
@@ -129,15 +129,12 @@ class MainActivity : AppCompatActivity() {
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.accent)
-            setPadding(16, 8, 16, 8)
+            setPadding(18, 10, 18, 10)
             background = ThemeTokens.surfaceDrawable(p.accentSoft, p.border, 12f, 1)
             setOnClickListener {
-                val next = when (ThemeTokens.loadMode(this@MainActivity)) {
-                    AppThemeMode.SYSTEM -> AppThemeMode.LIGHT
-                    AppThemeMode.LIGHT -> AppThemeMode.DARK
-                    AppThemeMode.DARK -> AppThemeMode.SYSTEM
-                }
-                ThemeTokens.saveMode(this@MainActivity, next)
+                val modes = AppThemeMode.entries
+                val nextIdx = (modes.indexOf(ThemeTokens.loadMode(this@MainActivity)) + 1) % modes.size
+                ThemeTokens.saveMode(this@MainActivity, modes[nextIdx])
                 buildScreen()
             }
         }
@@ -145,7 +142,14 @@ class MainActivity : AppCompatActivity() {
         headerRow.addView(title)
         headerRow.addView(themeBtn)
         dashboardContent.addView(headerRow)
-        dashboardContent.addView(VoiceControl.buildBar(this, p) { renderDashboardCards() })
+        dashboardContent.addView(
+            VoiceControl.buildBar(this, p) { renderDashboardCards() }.apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 20 }
+            }
+        )
 
         val finEntries = FinanceStorage.loadEntries(this)
         val income = finEntries.filter { it.isIncome }.sumOf { it.amount }
@@ -153,12 +157,12 @@ class MainActivity : AppCompatActivity() {
 
         val heroCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(22, 20, 22, 20)
+            setPadding(24, 22, 24, 22)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
+            ).apply { bottomMargin = 22 }
             setOnClickListener {
                 startActivity(Intent(this@MainActivity, FinanceActivity::class.java))
             }
@@ -197,12 +201,16 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 10 }
+            ).apply {
+                topMargin = 6
+                bottomMargin = 22
+            }
         }
         val test30Btn = Button(this).apply {
             text = "30s Alarm"
+            isAllCaps = false
             setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 12f, 0)
+            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 14f, 0)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 rightMargin = 10
             }
@@ -210,8 +218,9 @@ class MainActivity : AppCompatActivity() {
         }
         val stopBtn = Button(this).apply {
             text = "Stop Alarm"
+            isAllCaps = false
             setTextColor(p.negative)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 12f, 1)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 14f, 1)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 leftMargin = 10
             }
@@ -234,12 +243,12 @@ class MainActivity : AppCompatActivity() {
             for (ev in upcomingEvents) {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(20, 16, 20, 16)
+                    setPadding(20, 18, 20, 18)
                     background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 10 }
+                    ).apply { bottomMargin = 16 }
                     setOnClickListener {
                         val day = Calendar.getInstance().apply { timeInMillis = ev.startAtMillis }
                             .get(Calendar.DAY_OF_MONTH)
@@ -266,21 +275,21 @@ class MainActivity : AppCompatActivity() {
 
         val notes = NoteStorage.loadNotes(this).take(2)
         if (notes.isNotEmpty()) {
-            dashboardContent.addView(ThemeTokens.sectionLabel(this, "Notes"))
+            dashboardContent.addView(ThemeTokens.sectionLabel(this, "Pinned Notes"))
             for (note in notes) {
                 val card = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
-                    setPadding(20, 16, 20, 16)
+                    setPadding(22, 18, 22, 18)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = ThemeTokens.noteSurfaceColor(this@MainActivity, note.colorHex),
-                        strokeColor = p.border,
+                        strokeColor = if (note.pinned) p.accent else p.border,
                         radiusPx = 16f,
                         strokeWidthPx = 1
                     )
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 10 }
+                    ).apply { bottomMargin = 20 }
                     setOnClickListener {
                         startActivity(Intent(this@MainActivity, NotesActivity::class.java))
                     }
@@ -297,7 +306,7 @@ class MainActivity : AppCompatActivity() {
                 if (note.content.isNotBlank()) {
                     val bodyBox = LinearLayout(this).apply {
                         orientation = LinearLayout.VERTICAL
-                        setPadding(0, 6, 0, 0)
+                        setPadding(0, 8, 0, 0)
                     }
                     MarkdownRenderer.renderInto(this, bodyBox, note.content, p, maxLinesForPreview = 4)
                     card.addView(bodyBox)
@@ -306,7 +315,7 @@ class MainActivity : AppCompatActivity() {
                         text = "${note.checklist.count { it.checked }}/${note.checklist.size} done"
                         textSize = 13f
                         setTextColor(p.textSecondary)
-                        setPadding(0, 4, 0, 0)
+                        setPadding(0, 6, 0, 0)
                     }
                     card.addView(nBody)
                 }
@@ -324,7 +333,7 @@ class MainActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 14 }
+            ).apply { bottomMargin = 20 }
         }
         val header = TextView(this).apply {
             text = "${CalendarStorage.formatDateLabel(now.timeInMillis)} · ${CalendarStorage.formatTimeLabel(now.timeInMillis)}"
@@ -409,7 +418,7 @@ class MainActivity : AppCompatActivity() {
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
-                    setPadding(0, 8, 0, 8)
+                    setPadding(8, 8, 2, 8)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = if (isToday) p.accent else p.surfaceElevated,
                         strokeColor = if (hasDot && !isToday) p.accent else p.border,
