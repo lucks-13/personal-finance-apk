@@ -122,8 +122,16 @@ class HorizontalBarChartView(context: Context) : View(context) {
             canvas.drawText(bar.label, barLeft, idx * rowHeight + 24f, labelPaint)
 
             valText = if (abs(bar.value) >= 1000f) {
-                String.format()
+                String.format(Locale.getDefault(), "₹%.1fk", bar.value / 1000f)
+            } else {
+                String.format(Locale.getDefault(), "₹%.0f", bar.value)
             }
+            canvas.drawText(valueText, barRightLimit, idx * rowHeight + 24f, )
+
+            rect.set(barLeft, top, barRightLimit, top + barHeight)
+            canvas.drawRoundRect(rect, 10f, 10f, trackPaint)
+
+            val fillWidth = (abs(bar.value) / maxVal)
         }
     }
 }
