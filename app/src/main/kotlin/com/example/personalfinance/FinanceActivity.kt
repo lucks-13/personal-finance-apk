@@ -31,6 +31,9 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var splitPieChart: PieChartView
     private lateinit var investmentLegendText: TextView
     private lateinit var investmentPieChart: PieChartView
+    private lateinit var cashflowChart: PieChartView
+    private lateinit var 
+
     private lateinit var fundsListContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
 
