@@ -83,7 +83,13 @@ class BarChartView(context: Context) : View(context) {
 class HorizontalBarChartView(context: Context) : View(context) {
 
     private var bars: List<BarDatum> = emptyList()
-    private var textColor: Int = Color.G
+    private var textColor: Int = Color.GRAY
+    private var trackColor: Int = Color.DKGRAY
+
+    private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 25f }
+    private val valuePaint = Paint()
 }
 
 class TrendLineView(context: Context) : View(context) {
