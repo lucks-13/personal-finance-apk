@@ -89,7 +89,20 @@ class HorizontalBarChartView(context: Context) : View(context) {
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 25f }
-    private val valuePaint = Paint()
+    private val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 24f
+        textAlign = Paint.Align.RIGHT
+    }
+    private val rect = RectF()
+
+    fun setData(data: List<BarDatum>, textColor: Int, trackColor: Int) {
+        bars = data
+        this.textColor = textColor
+        this.trackColor = trackColor
+        labelPaint.color = textColor
+        valuePaint.color = textColor
+        trackPaint.color = Color.argb(45)
+    }
 }
 
 class TrendLineView(context: Context) : View(context) {
