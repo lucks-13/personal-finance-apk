@@ -1,6 +1,7 @@
 package com.example.personalfinance
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -10,7 +11,8 @@ import android.widget.TextView
 enum class AppThemeMode(val label: String) {
     SYSTEM("System"),
     LIGHT("Light"),
-    DARK("Dark")
+    DARK("Dark"),
+    BLACK("Pitch Black")
 }
 
 data class ThemePalette(
@@ -80,6 +82,27 @@ object ThemeTokens {
         lifestyleSlice = Color.parseColor("#FBBF24")
     )
 
+    val PitchBlackPalette = ThemePalette(
+        isDark = true,
+        canvas = Color.parseColor("#000000"),
+        surface = Color.parseColor("#0A0A0A"),
+        surfaceElevated = Color.parseColor("#141414"),
+        border = Color.parseColor("#222222"),
+        borderStrong = Color.parseColor("#363636"),
+        textPrimary = Color.parseColor("#FAFAFA"),
+        textSecondary = Color.parseColor("#B3B3B8"),
+        textMuted = Color.parseColor("#6E6E73"),
+        accent = Color.parseColor("#34D399"),
+        accentSoft = Color.parseColor("#0B291E"),
+        onAccent = Color.parseColor("#03150E"),
+        positive = Color.parseColor("#4ADE80"),
+        negative = Color.parseColor("#FB7185"),
+        warning = Color.parseColor("#FBBF24"),
+        survivalSlice = Color.parseColor("#34D399"),
+        investmentSlice = Color.parseColor("#60A5FA"),
+        lifestyleSlice = Color.parseColor("#FBBF24")
+    )
+
     fun loadMode(context: Context): AppThemeMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
@@ -97,10 +120,11 @@ object ThemeTokens {
         return when (loadMode(context)) {
             AppThemeMode.LIGHT -> LightPalette
             AppThemeMode.DARK -> DarkPalette
+            AppThemeMode.BLACK -> PitchBlackPalette
             AppThemeMode.SYSTEM -> {
                 val nightFlag = context.resources.configuration.uiMode and
-                    android.content.res.Configuration.UI_MODE_NIGHT_MASK
-                if (nightFlag == android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+                    Configuration.UI_MODE_NIGHT_MASK
+                if (nightFlag == Configuration.UI_MODE_NIGHT_YES) {
                     DarkPalette
                 } else {
                     LightPalette
@@ -113,7 +137,7 @@ object ThemeTokens {
         fillColor: Int,
         strokeColor: Int,
         radiusPx: Float = 18f,
-        strokeWidthPx: Int = 2
+        strokeWidthPx: Int = 1
     ): GradientDrawable {
         return GradientDrawable().apply {
             shape = GradientDrawable.RECTANGLE
@@ -128,16 +152,16 @@ object ThemeTokens {
         val parsed = runCatching { Color.parseColor(storedHex) }.getOrDefault(Color.WHITE)
         if (!p.isDark) return parsed
         return when (storedHex.uppercase()) {
-            "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#1D2426")
-            "#7C2D36" -> Color.parseColor("#38191E")
-            "#6E3524" -> Color.parseColor("#341E17")
-            "#7A5214" -> Color.parseColor("#382912")
-            "#29543B" -> Color.parseColor("#172E22")
-            "#1E524E" -> Color.parseColor("#142E2C")
-            "#244866" -> Color.parseColor("#162838")
-            "#483366" -> Color.parseColor("#251B36")
-            "#632E52" -> Color.parseColor("#33192B")
-            else -> Color.parseColor("#1D2426")
+            "#FFFFFF", "#FFF475", "#CBF0F8" -> if (p.canvas == Color.BLACK) Color.parseColor("#0D0D0D") else Color.parseColor("#1D2426")
+            "#7C2D36" -> Color.parseColor("#2A1216")
+            "#6E3524" -> Color.parseColor("#261510")
+            "#7A5214" -> Color.parseColor("#291E0D")
+            "#29543B" -> Color.parseColor("#102218")
+            "#1E524E" -> Color.parseColor("#0E2220")
+            "#244866" -> Color.parseColor("#101D29")
+            "#483366" -> Color.parseColor("#1B1326")
+            "#632E52" -> Color.parseColor("#261220")
+            else -> if (p.canvas == Color.BLACK) Color.parseColor("#0D0D0D") else Color.parseColor("#1D2426")
         }
     }
 
@@ -146,10 +170,10 @@ object ThemeTokens {
         return TextView(context).apply {
             text = title.uppercase()
             textSize = 11f
-            letterSpacing = 0.12f
+            letterSpacing = 0.14f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textMuted)
-            setPadding(4, 18, 0, 8)
+            setPadding(4, 26, 0, 12)
         }
     }
 
