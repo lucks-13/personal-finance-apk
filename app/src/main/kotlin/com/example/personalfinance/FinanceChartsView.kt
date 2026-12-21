@@ -64,5 +64,13 @@ class BarChartView(context: Context) : View(context) {
 
 class TrendLineView(context: Context) : View(context) {
 
-    private var points: L
+    private var points: List<Float> = emptyList()
+    private val linePaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = 5f
+        strokeCap = Paint.strokeCap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+    private val fillPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
+    d
 }
