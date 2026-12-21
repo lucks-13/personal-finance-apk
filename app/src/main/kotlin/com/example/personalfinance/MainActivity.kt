@@ -14,6 +14,7 @@ import android.os.Bundle
 import android.provider.Settings
 import android.view.Gravity
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -28,7 +29,7 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rootContainer: LinearLayout
+    private lateinit var rootContainer: FrameLayout
     private lateinit var dashboardContent: LinearLayout
     private var statusBarTopPx: Int = 0
     private var navBarBottomPx: Int = 0
@@ -49,8 +50,7 @@ class MainActivity : AppCompatActivity() {
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
 
-        rootContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
 
@@ -65,12 +65,12 @@ class MainActivity : AppCompatActivity() {
         ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
             )
-            setPadding(24, 22, 24, 18)
+            clipToPadding = false
+            setPadding(24, 22, 24, 220)
         }
 
         dashboardContent = LinearLayout(this).apply {
@@ -95,7 +95,13 @@ class MainActivity : AppCompatActivity() {
             onThemeChanged = {
                 buildScreen()
             }
-        )
+        ).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM
+            )
+        }
         rootContainer.addView(bottomBar)
 
         setContentView(rootContainer)
@@ -126,11 +132,8 @@ class MainActivity : AppCompatActivity() {
 
         val themeBtn = TextView(this).apply {
             text = ThemeTokens.loadMode(this@MainActivity).label
-            textSize = 12f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.accent)
-            setPadding(18, 10, 18, 10)
-            background = ThemeTokens.surfaceDrawable(p.accentSoft, p.border, 12f, 1)
+            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            setTextColor(p.textPrimary)
             setOnClickListener {
                 val modes = AppThemeMode.entries
                 val nextIdx = (modes.indexOf(ThemeTokens.loadMode(this@MainActivity)) + 1) % modes.size
@@ -168,7 +171,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
         val heroLabel = TextView(this).apply {
-            text = "NET BALANCE"
+            text = "LEFT TO SPEND"
             textSize = 11f
             letterSpacing = 0.12f
             setTypeface(null, Typeface.BOLD)
@@ -208,9 +211,7 @@ class MainActivity : AppCompatActivity() {
         }
         val test30Btn = Button(this).apply {
             text = "30s Alarm"
-            isAllCaps = false
-            setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 14f, 0)
+            ThemeTokens.styleActionButton(this, p, primary = true)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 rightMargin = 10
             }
@@ -218,9 +219,8 @@ class MainActivity : AppCompatActivity() {
         }
         val stopBtn = Button(this).apply {
             text = "Stop Alarm"
-            isAllCaps = false
+            ThemeTokens.styleActionButton(this, p, primary = false)
             setTextColor(p.negative)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 14f, 1)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 leftMargin = 10
             }
@@ -282,14 +282,14 @@ class MainActivity : AppCompatActivity() {
                     setPadding(22, 18, 22, 18)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = ThemeTokens.noteSurfaceColor(this@MainActivity, note.colorHex),
-                        strokeColor = if (note.pinned) p.accent else p.border,
+                        strokeColor = if (note.pinned) p.borderStrong else p.border,
                         radiusPx = 16f,
                         strokeWidthPx = 1
                     )
                     layoutParams = LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 20 }
+                    ).apply { bottomMargin = 22 }
                     setOnClickListener {
                         startActivity(Intent(this@MainActivity, NotesActivity::class.java))
                     }
@@ -421,7 +421,7 @@ class MainActivity : AppCompatActivity() {
                     setPadding(8, 8, 2, 8)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = if (isToday) p.accent else p.surfaceElevated,
-                        strokeColor = if (hasDot && !isToday) p.accent else p.border,
+                        strokeColor = if (hasDot && !isToday) p.borderStrong else p.border,
                         radiusPx = 12f,
                         strokeWidthPx = 1
                     )
@@ -446,7 +446,7 @@ class MainActivity : AppCompatActivity() {
                     textSize = 11f
                     gravity = Gravity.CENTER
                     setPadding(0, 2, 0, 0)
-                    setTextColor(if (isToday) p.onAccent else p.accent)
+                    setTextColor(if (isToday) p.onAccent else p.textSecondary)
                 }
                 cell.addView(dayNum)
                 cell.addView(dotView)

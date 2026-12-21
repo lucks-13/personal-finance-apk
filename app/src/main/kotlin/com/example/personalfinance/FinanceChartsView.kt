@@ -6,7 +6,10 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.view.Gravity
 import android.view.View
+import android.widget.LinearLayout
+import android.widget.TextView
 import java.util.Locale
 import kotlin.math.abs
 
@@ -57,7 +60,7 @@ class BarChartView(context: Context) : View(context) {
         canvas.drawLine(12f, baselineY, (width - 12f).coerceAtLeast(12f), baselineY, linePaint)
 
         val slotWidth = width.toFloat() / bars.size
-        val barWidth = (slotWidth * 0.48f).coerceIn(20f, 110f)
+        val barWidth = (slotWidth * 0.48f).coerceIn(24f, 110f)
 
         bars.forEachIndexed { i, bar ->
             val centerX = slotWidth * i + slotWidth / 2f
@@ -88,9 +91,7 @@ class TrendLineView(context: Context) : View(context) {
     }
     private val dotPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
-    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        textSize = 24f
-    }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 24f }
     private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 28f
         textAlign = Paint.Align.CENTER
@@ -102,7 +103,7 @@ class TrendLineView(context: Context) : View(context) {
         points = values
         linePaint.color = lineColor
         dotPaint.color = lineColor
-        fillPaint.color = Color.argb(42, Color.red(lineColor), Color.green(lineColor), Color.blue(lineColor))
+        fillPaint.color = Color.argb(36, Color.red(lineColor), Color.green(lineColor), Color.blue(lineColor))
         labelPaint.color = emptyTextColor
         emptyPaint.color = emptyTextColor
         invalidate()
@@ -111,7 +112,7 @@ class TrendLineView(context: Context) : View(context) {
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         if (points.size < 2) {
-            canvas.drawText("Add more entries for trend", width / 2f, height / 2f, emptyPaint)
+            canvas.drawText("Add 2+ entries to see balance trend", width / 2f, height / 2f, emptyPaint)
             return
         }
 
@@ -156,17 +157,41 @@ class TrendLineView(context: Context) : View(context) {
             canvas.drawCircle(x, y, 7f, dotPaint)
         }
 
-        canvas.drawText(
-            String.format(Locale.getDefault(), "Max ₹%.0f", maxV),
-            padX,
-            24f,
-            labelPaint
-        )
-        canvas.drawText(
-            String.format(Locale.getDefault(), "Min ₹%.0f", minV),
-            padX,
-            height - 8f,
-            labelPaint
-        )
+        canvas.drawText(String.format(Locale.getDefault(), "Highest ₹%.0f", maxV), padX, 24f, labelPaint)
+        canvas.drawText(String.format(Locale.getDefault(), "Lowest ₹%.0f", minV), padX, height - 8f, labelPaint)
+    }
+}
+
+object ChartLegendHelper {
+    fun buildLegend(context: Context, slices: List<ChartSlice>, palette: ThemePalette): LinearLayout {
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, 8, 0, 4)
+            for (slice in slices) {
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(0, 4, 0, 4)
+                }
+                val dot = View(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(18, 18).apply { rightMargin = 12 }
+                    background = ThemeTokens.surfaceDrawable(
+                        fillColor = Color.parseColor(slice.colorHex),
+                        strokeColor = Color.TRANSPARENT,
+                        radiusPx = 999f,
+                        strokeWidthPx = 0
+                    )
+                }
+                val tv = TextView(context).apply {
+                    text = String.format(Locale.getDefault(), "%s  ·  %.0f", slice.label, slice.value)
+                    textSize = 12.5f
+                    setTextColor(palette.textSecondary)
+                    ThemeTokens.applyTabularNumbers(this)
+                }
+                row.addView(dot)
+                row.addView(tv)
+                addView(row)
+            }
+        }
     }
 }
