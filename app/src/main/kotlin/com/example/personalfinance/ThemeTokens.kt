@@ -170,21 +170,6 @@ object ThemeTokens {
         }
     }
 
-    fun styleHeaderChip(chip: TextView, palette: ThemePalette, primary: Boolean = false) {
-        chip.textSize = 13f
-        chip.gravity = Gravity.CENTER
-        chip.minHeight = 104
-        chip.setPadding(20, 14, 20, 14)
-        chip.setTypeface(null, Typeface.BOLD)
-        if (primary) {
-            chip.setTextColor(palette.onAccent)
-            chip.background = surfaceDrawable(palette.accent, palette.accent, 14f, 0)
-        } else {
-            chip.setTextColor(palette.textPrimary)
-            chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 14f, 1)
-        }
-    }
-
     fun noteSurfaceColor(context: Context, storedHex: String): Int {
         val p = palette(context)
         val parsed = runCatching { Color.parseColor(storedHex) }.getOrDefault(Color.WHITE)

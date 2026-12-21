@@ -51,9 +51,6 @@ class NotesActivity : AppCompatActivity() {
     private var selectedLabelFilter: String? = null
     private var showArchivedOnly: Boolean = false
 
-    private var statusBarTopPx: Int = 0
-    private var navBarBottomPx: Int = 0
-
     private lateinit var rootContainer: FrameLayout
     private lateinit var notesContainer: LinearLayout
     private lateinit var sortModeBtn: TextView
@@ -133,12 +130,9 @@ class NotesActivity : AppCompatActivity() {
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            statusBarTopPx = sysBars.top
-            navBarBottomPx = sysBars.bottom
-            view.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
             insets
         }
-        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
         ViewCompat.requestApplyInsets(rootContainer)
 
         val contentWrap = LinearLayout(this).apply {

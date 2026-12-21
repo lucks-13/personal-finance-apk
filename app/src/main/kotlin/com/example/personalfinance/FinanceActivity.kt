@@ -30,9 +30,6 @@ class FinanceActivity : AppCompatActivity() {
     private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
     private var funds: MutableList<InvestmentFund> = mutableListOf()
 
-    private var statusBarTopPx: Int = 0
-    private var navBarBottomPx: Int = 0
-
     private lateinit var rootContainer: FrameLayout
     private lateinit var summaryText: TextView
     private lateinit var summarySubText: TextView
@@ -104,12 +101,9 @@ class FinanceActivity : AppCompatActivity() {
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            statusBarTopPx = sysBars.top
-            navBarBottomPx = sysBars.bottom
-            view.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
             insets
         }
-        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
         ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
