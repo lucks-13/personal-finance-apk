@@ -31,8 +31,6 @@ class CalendarActivity : AppCompatActivity() {
     private var allEvents: MutableList<CalendarEventItem> = mutableListOf()
     private var monthOffset: Int = 0
     private var selectedDay: Int? = null
-    private var statusBarTopPx: Int = 0
-    private var navBarBottomPx: Int = 0
 
     private lateinit var rootContainer: FrameLayout
     private lateinit var pageContent: LinearLayout
@@ -53,7 +51,10 @@ class CalendarActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::rootContainer.isInitialized) buildScreen()
+        if (::pageContent.isInitialized) {
+            allEvents = CalendarStorage.loadEvents(this)
+            renderPage()
+        }
     }
 
     override fun onDestroy() {
@@ -78,12 +79,9 @@ class CalendarActivity : AppCompatActivity() {
         rootContainer = FrameLayout(this).apply { setBackgroundColor(p.canvas) }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            statusBarTopPx = sysBars.top
-            navBarBottomPx = sysBars.bottom
-            view.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
             insets
         }
-        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
         ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
@@ -107,7 +105,10 @@ class CalendarActivity : AppCompatActivity() {
                         .putExtra("OPEN_NEW_CHECKLIST", isChecklist)
                 )
             },
-            onQuickCreateEvent = { buildScreen() },
+            onQuickCreateEvent = {
+                allEvents = CalendarStorage.loadEvents(this)
+                renderPage()
+            },
             onQuickCreateFinance = {
                 startActivity(
                     Intent(this, FinanceActivity::class.java)
