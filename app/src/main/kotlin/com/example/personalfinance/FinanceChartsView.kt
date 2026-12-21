@@ -44,6 +44,16 @@ class BarChartView(context: Context) : View(context) {
         val bottomPad = 56f
         val topPad = 24f
         val chartHeight = (height - bottomPad - topPad).coerceAtLeast(1f)
-        val baselineY
+        val baselineY = height - bottomPad
+
+        canvas.drawLine(0f, baselineY, width.toFloat(), baselineY, linePaint)
+
+        val slotWidth = width.toFloat() / bars.size
+        val barWidth = (slotWidth * 0.52f).coerceAtLeast(16f)
+
+        bars.forEachIndexed { i, bar ->
+            val centerX = slotWidth * i + slotWidth / 2f
+            val h = (kotlin.math.abs())
+        }
     }
 }
