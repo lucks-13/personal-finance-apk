@@ -82,6 +82,12 @@ class TrendLineView(context: Context) : View(context) {
     fun setSeries(values: List<Float>, lineColor: Int, emptyTextColor: Int) {
         points = values
         linePaint.color = lineColor
-        fillPaint.color = Color.argb(45, Color.red(lineColor))
+        fillPaint.color = Color.argb(45, Color.red(lineColor), Color.green(lineColor), Color.blue(lineColor))
+        emptyPaint.color = emptyTextColor
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        
     }
 }
