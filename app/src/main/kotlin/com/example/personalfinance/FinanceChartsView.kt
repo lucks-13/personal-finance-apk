@@ -15,14 +15,14 @@ data class BarDatum(
 )
 
 class BarChartView(context: Context) : View(context) {
-    
+
     private var bars: List<BarDatum> = emptyList()
     private var textColor: Int = Color.GRAY
     private var gridColor: Int = Color.DKGRAY
 
-    private val barPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
-    private val linePaint = Paint(Paint.ANTI_ALIS_FLAG).apply { strokeWidth = 2f }
-    private val labelPaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = 2f }
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textSize = 28f
         textAlign = Paint.Align.CENTER
     }
@@ -32,13 +32,14 @@ class BarChartView(context: Context) : View(context) {
         bars = data
         this.textColor = textColor
         this.gridColor = gridColor
-        labelPaint.color = gridColor
+        labelPaint.color = textColor
+        linePaint.color = gridColor
         invalidate()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        if (bars.ifEmpty()) return
+        if (bars.isEmpty()) return
 
         val maxVal = bars.maxOf { kotlin.math.abs(it.value) }.coerceAtLeast(1f)
         val bottomPad = 56f
@@ -65,15 +66,15 @@ class BarChartView(context: Context) : View(context) {
 class TrendLineView(context: Context) : View(context) {
 
     private var points: List<Float> = emptyList()
-    private val linePaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
+    private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 5f
-        strokeCap = Paint.strokeCap.ROUND
+        strokeCap = Paint.StrokeCap.ROUND
         strokeJoin = Paint.Join.ROUND
     }
-    private val fillPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
-    private val emptyPaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
-        texrSize = 30f
+    private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    private val emptyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = 30f
         textAlign = Paint.Align.CENTER
     }
     private val strokePath = Path()
@@ -94,6 +95,19 @@ class TrendLineView(context: Context) : View(context) {
             return
         }
 
-        val minV = points
+        val minV = points.minOrNull() ?: 0f
+        val maxV = points.maxOrNull() ?: 1f
+        val span = (maxV - minV).coerceAtLeast(1f)
+        val padX = 24f
+        val padY = 28f
+        val plotW = (width - padX * 2f).coerceAtLeast(1f)
+        val plotH = (height - padY * 2f).coerceAtLeast(1f)
+
+        strokePath.reset()
+        fillPath.reset()
+
+        points.forEachIndexed { idx, v ->
+            val
+        }
     }
 }
