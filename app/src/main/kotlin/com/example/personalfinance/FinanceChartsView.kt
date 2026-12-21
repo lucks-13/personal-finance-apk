@@ -17,4 +17,6 @@ data class BarDatum(
 class BarChartView(context: Context) : View(context) {
     
     private var bars: List<BarDatum> = emptyList()
+    private var textColor: Int = Color.GRAY
+    
 }
