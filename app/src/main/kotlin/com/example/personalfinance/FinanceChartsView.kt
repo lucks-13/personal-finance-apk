@@ -28,5 +28,18 @@ class BarChartView(context: Context) : View(context) {
     }
     private val rect = RectF()
 
-    fun setData(data: List<BarDatum>, textColor: Int, gr)
+    fun setData(data: List<BarDatum>, textColor: Int, gridColor: Int) {
+        bars = data
+        this.textColor = textColor
+        this.gridColor = gridColor
+        labelPaint.color = gridColor
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        if (bars.ifEmpty()) return
+
+        val maxVal = bars.maxOf { kotlin.math.abs(it.value) }.coer
+    }
 }
