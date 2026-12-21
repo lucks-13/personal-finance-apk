@@ -222,7 +222,7 @@ object ThemeTokens {
     }
 
     fun stylePillChip(
-        chip: TexrView,
+        chip: TextView,
         palette: ThemePalette,
         filled: Boolean = false,
         tintColor: Int? = null
@@ -242,7 +242,7 @@ object ThemeTokens {
                 chip.setTextColor(tintColor)
                 chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 999f, 1)
             }
-            else ->{
+            else -> {
                 chip.setTextColor(palette.textPrimary)
                 chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 999f, 1)
             }
@@ -254,6 +254,9 @@ object ThemeTokens {
         chip.gravity = Gravity.CENTER
         chip.minHeight = 72
         chip.minWidth = 72
-        chip.setPadding()
+        chip.setPadding(18, 8, 18, 8)
+        chip.setTypeface(null, Typeface.BOLD)
+        chip.setTextColor(palette.textPrimary)
+        chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 16f, 1)
     }
 }

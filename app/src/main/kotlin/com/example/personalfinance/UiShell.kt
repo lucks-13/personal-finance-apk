@@ -32,24 +32,34 @@ object UiShell {
     fun styleDialog(dialog: AlertDialog, activity: Activity) {
         val p = ThemeTokens.palette(activity)
         dialog.window?.setBackgroundDrawable(
-            ThemeTokens.surfaceDrawable(p.surface, p.borderStrong, 22f, 1)
+            ThemeTokens.surfaceDrawable(p.surface, p.borderStrong, 26f, 1)
         )
-        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(p.textPrimary)
+        dialog.findViewById<TextView>(android.R.id.message)?.setTextColor(p.textSecondary)
         val titleId = activity.resources.getIdentifier("alertTitle", "id", "android")
         if (titleId != 0) {
-            dialog.findViewById<TextView>(titleId)?.setTextColor(p.textPrimary)
+            dialog.findViewById<TextView>(titleId)?.apply {
+                setTextColor(p.textPrimary)
+                setTypeface(null, Typeface.BOLD)
+            }
         }
         val listView = dialog.listView
         if (listView != null) {
             listView.setBackgroundColor(p.surface)
+            listView.dividerHeight = 1
             listView.post {
                 for (i in 0 until listView.childCount) {
-                    (listView.getChildAt(i) as? TextView)?.setTextColor(p.textPrimary)
+                    (listView.getChildAt(i) as? TextView)?.apply {
+                        setTextColor(p.textPrimary)
+                        setPadding(36, 28, 36, 28)
+                    }
                 }
             }
         }
-        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(p.accent)
-        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(p.textSecondary)
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.apply {
+            setTextColor(p.accent)
+            setTypeface(null, Typeface.BOLD)
+        }
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(p.textMuted)
         dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(p.warning)
     }
 
