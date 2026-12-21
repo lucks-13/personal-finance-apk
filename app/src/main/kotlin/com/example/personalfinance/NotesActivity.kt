@@ -51,7 +51,6 @@ class NotesActivity : AppCompatActivity() {
     private var selectedLabelFilter: String? = null
     private var showArchivedOnly: Boolean = false
 
-    private lateinit var rootContainer: FrameLayout
     private lateinit var notesContainer: LinearLayout
     private lateinit var sortModeBtn: TextView
     private lateinit var archiveToggleBtn: TextView
@@ -125,7 +124,7 @@ class NotesActivity : AppCompatActivity() {
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
 
-        rootContainer = FrameLayout(this).apply {
+        val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
@@ -575,7 +574,6 @@ class NotesActivity : AppCompatActivity() {
         var reminderEnabled = target.reminderAtMillis != null
         var reminderMillis = target.reminderAtMillis
         val reminderRing = target.remainderRing
-        val workingDays = target.remainderDays.toMutableList()
 
         var textStyle = target.textStyle
         var isBold = target.isBold
@@ -937,7 +935,6 @@ class NotesActivity : AppCompatActivity() {
                 target.archived = isArchived
                 target.reminderAtMillis = if (reminderEnabled) reminderMillis else null
                 target.remainderRing = reminderRing
-                target.remainderDays.clear(); target.remainderDays.addAll(workingDays)
                 target.textStyle = textStyle; target.isBold = isBold; target.isItalic = isItalic; target.isUnderlined = isUnderlined
                 target.imageUri = imageUriStr; target.audioUri = audioUriStr
                 target.labels.clear(); target.labels.addAll(workingLabels)

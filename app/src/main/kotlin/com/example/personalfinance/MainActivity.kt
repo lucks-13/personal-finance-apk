@@ -32,10 +32,7 @@ import java.util.Locale
 
 class MainActivity : AppCompatActivity() {
 
-    private lateinit var rootContainer: FrameLayout
     private lateinit var dashboardContent: LinearLayout
-    private var statusBarTopPx: Int = 0
-    private var navBarBottomPx: Int = 0
 
     private val themeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -77,18 +74,15 @@ class MainActivity : AppCompatActivity() {
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
 
-        rootContainer = FrameLayout(this).apply {
+        val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
 
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { _, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            statusBarTopPx = sysBars.top
-            navBarBottomPx = sysBars.bottom
-            rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
+            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
             insets
         }
-        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
         ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
@@ -137,7 +131,6 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderDashboardCards() {
         val p = ThemeTokens.palette(this)
-        rootContainer.setBackgroundColor(p.canvas)
         dashboardContent.removeAllViews()
 
         val headerRow = LinearLayout(this).apply {

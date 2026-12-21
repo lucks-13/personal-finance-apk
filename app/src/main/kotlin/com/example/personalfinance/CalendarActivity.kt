@@ -32,7 +32,6 @@ class CalendarActivity : AppCompatActivity() {
     private var monthOffset: Int = 0
     private var selectedDay: Int? = null
 
-    private lateinit var rootContainer: FrameLayout
     private lateinit var pageContent: LinearLayout
 
     private val themeReceiver = object : BroadcastReceiver() {
@@ -76,7 +75,7 @@ class CalendarActivity : AppCompatActivity() {
         val p = ThemeTokens.palette(this)
         allEvents = CalendarStorage.loadEvents(this)
 
-        rootContainer = FrameLayout(this).apply { setBackgroundColor(p.canvas) }
+        val rootContainer = FrameLayout(this).apply { setBackgroundColor(p.canvas) }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(0, sysBars.top, 0, sysBars.bottom)

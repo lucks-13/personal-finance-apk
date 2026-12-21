@@ -30,7 +30,6 @@ class FinanceActivity : AppCompatActivity() {
     private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
     private var funds: MutableList<InvestmentFund> = mutableListOf()
 
-    private lateinit var rootContainer: FrameLayout
     private lateinit var summaryText: TextView
     private lateinit var summarySubText: TextView
     private lateinit var splitLegendText: TextView
@@ -96,7 +95,7 @@ class FinanceActivity : AppCompatActivity() {
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
 
-        rootContainer = FrameLayout(this).apply {
+        val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
@@ -776,6 +775,7 @@ class FinanceActivity : AppCompatActivity() {
                     if (q != null) {
                         fund.symbol = sym
                         fund.lastPrice = q.price
+                        fund.lastUpdatedAt = q.fetchedAt
                         updatedCount++
                     }
                 }
