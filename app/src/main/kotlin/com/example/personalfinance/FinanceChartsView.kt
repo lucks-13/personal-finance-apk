@@ -107,7 +107,7 @@ class TrendLineView(context: Context) : View(context) {
         fillPath.reset()
 
         points.forEachIndexed { idx, v ->
-            val x = padX + (plotW 8 idx) / (points.size - 1)
+            val x = padX + (plotW * idx) / (points.size - 1)
             val norm = (v - minV) / span
             val y = padY + plotH * (1f - norm)
             if (idx == 0) {
@@ -121,6 +121,10 @@ class TrendLineView(context: Context) : View(context) {
         }
 
         val lastX = padX + plotW
-        fillPath.lineTo(lastX, height - pad)
+        fillPath.lineTo(lastX, height - padY)
+        fillPath.close()
+
+        canvas.drawPath(fillPath, fillPaint)
+        canvas.drawPath(strokePath, linePaint)
     }
 }
