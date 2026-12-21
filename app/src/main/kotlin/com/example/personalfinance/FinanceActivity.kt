@@ -1,9 +1,13 @@
 package com.example.personalfinance
 
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.graphics.Color
 import android.graphics.Typeface
+import android.os.Build
 import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
@@ -33,18 +37,24 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var summaryText: TextView
     private lateinit var summarySubText: TextView
     private lateinit var splitLegendText: TextView
-    private lateinit var splitPieChart: PieChartView
+    private lateinit var splitStackedBar: StackedBarView
     private lateinit var investmentLegendText: TextView
-    private lateinit var investmentPieChart: PieChartView
+    private lateinit var fundBarsChart: HorizontalBarChartView
     private lateinit var cashflowChart: PieChartView
     private lateinit var cashflowLegendContainer: LinearLayout
-    private lateinit var marketChart: PieChartView
-    private lateinit var marketLegendContainer: LinearLayout
     private lateinit var cashflowBarChart: BarChartView
-    private lateinit var bucketBarChart: BarChartView
+    private lateinit var bucketBarChart: HorizontalBarChartView
     private lateinit var balanceTrendChart: TrendLineView
     private lateinit var fundsListContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
+
+    private val themeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == UiShell.ACTION_THEME_CHANGED) {
+                buildScreen()
+            }
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,11 +62,37 @@ class FinanceActivity : AppCompatActivity() {
         splitConfig = FinanceStorage.loadIncomeSplit(this)
         funds = FinanceStorage.loadFunds(this)
 
+        registerThemeReceiver()
         buildScreen()
 
         if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
             intent.removeExtra("OPEN_NEW_FINANCE")
             openAddEntryDialog()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        entries = FinanceStorage.loadEntries(this)
+        splitConfig = FinanceStorage.loadIncomeSplit(this)
+        funds = FinanceStorage.loadFunds(this)
+        if (::rootContainer.isInitialized) {
+            buildScreen()
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(themeReceiver) }
+        super.onDestroy()
+    }
+
+    private fun registerThemeReceiver() {
+        val filter = IntentFilter(UiShell.ACTION_THEME_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(themeReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(themeReceiver, filter)
         }
     }
 
@@ -164,15 +200,16 @@ class FinanceActivity : AppCompatActivity() {
         splitHeader.addView(editSplitBtn)
         splitCard.addView(splitHeader)
 
-        splitPieChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 260)
+        splitStackedBar = StackedBarView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 58)
+                .apply { topMargin = 14 }
         }
-        splitCard.addView(splitPieChart)
+        splitCard.addView(splitStackedBar)
 
         splitLegendText = TextView(this).apply {
             textSize = 12f
             setTextColor(p.textSecondary)
-            setPadding(0, 10, 0, 0)
+            setPadding(0, 12, 0, 0)
             ThemeTokens.applyTabularNumbers(this)
         }
         splitCard.addView(splitLegendText)
@@ -217,10 +254,11 @@ class FinanceActivity : AppCompatActivity() {
         investHeader.addView(addFundBtn)
         investCard.addView(investHeader)
 
-        investmentPieChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 260)
+        fundBarsChart = HorizontalBarChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+                .apply { topMargin = 12 }
         }
-        investCard.addView(investmentPieChart)
+        investCard.addView(fundBarsChart)
 
         investmentLegendText = TextView(this).apply {
             textSize = 12f
@@ -251,50 +289,42 @@ class FinanceActivity : AppCompatActivity() {
             textSize = 14f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-            setPadding(0, 14, 0, 8)
+            setPadding(0, 16, 0, 8)
         }
 
         chartsCard.addView(
             TextView(this).apply {
-                text = "Money In vs. Money Out"
+                text = "Monthly Summary (In, Out, Leftover)"
                 textSize = 14f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(p.textPrimary)
                 setPadding(0, 0, 0, 8)
             }
         )
-        cashflowChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 200)
-        }
-        cashflowLegendContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        chartsCard.addView(cashflowChart)
-        chartsCard.addView(cashflowLegendContainer)
-
-        chartsCard.addView(chartHeading("Where Funds Are Placed (India vs. Global)"))
-        marketChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 200)
-        }
-        marketLegendContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        chartsCard.addView(marketChart)
-        chartsCard.addView(marketLegendContainer)
-
-        chartsCard.addView(chartHeading("Monthly Summary (In, Out, Leftover)"))
         cashflowBarChart = BarChartView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230)
         }
         chartsCard.addView(cashflowBarChart)
-
-        chartsCard.addView(chartHeading("Spending by Category"))
-        bucketBarChart = BarChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230)
-        }
-        chartsCard.addView(bucketBarChart)
 
         chartsCard.addView(chartHeading("Balance Over Time"))
         balanceTrendChart = TrendLineView(this).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
         }
         chartsCard.addView(balanceTrendChart)
+
+        chartsCard.addView(chartHeading("Spending by Category"))
+        bucketBarChart = HorizontalBarChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+        }
+        chartsCard.addView(bucketBarChart)
+
+        chartsCard.addView(chartHeading("Money In vs. Money Out Share"))
+        cashflowChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 190)
+        }
+        cashflowLegendContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        chartsCard.addView(cashflowChart)
+        chartsCard.addView(cashflowLegendContainer)
 
         contentWrap.addView(chartsCard)
 
@@ -318,7 +348,7 @@ class FinanceActivity : AppCompatActivity() {
                 )
             },
             onQuickCreateEvent = {
-                startActivity(Intent(this, MainActivity::class.java))
+                buildScreen()
             },
             onQuickCreateFinance = {
                 openAddEntryDialog()
@@ -361,11 +391,11 @@ class FinanceActivity : AppCompatActivity() {
         val investHex = String.format("#%06X", 0xFFFFFF and p.investmentSlice)
         val lifestyleHex = String.format("#%06X", 0xFFFFFF and p.lifestyleSlice)
 
-        splitPieChart.setData(
+        splitStackedBar.setSegments(
             listOf(
-                ChartSlice("Essentials", splitConfig.survivalPercent.toFloat(), survivalHex),
-                ChartSlice("Savings", splitConfig.investmentPercent.toFloat(), investHex),
-                ChartSlice("Extras", splitConfig.lifestylePercent.toFloat(), lifestyleHex)
+                BarDatum("Essentials", splitConfig.survivalPercent.toFloat(), p.survivalSlice),
+                BarDatum("Savings", splitConfig.investmentPercent.toFloat(), p.investmentSlice),
+                BarDatum("Extras", splitConfig.lifestylePercent.toFloat(), p.lifestyleSlice)
             )
         )
 
@@ -381,10 +411,14 @@ class FinanceActivity : AppCompatActivity() {
             survivalHex, investHex, lifestyleHex,
             "#4B6B66", "#4D6282", "#8A734E", "#8A565A", "#685B7D"
         )
-        val fundSlices = funds.mapIndexed { idx, f ->
-            ChartSlice(f.name, f.allocationPercent.toFloat(), paletteHexes[idx % paletteHexes.size])
-        }
-        investmentPieChart.setData(fundSlices)
+        val fundBars = funds.mapIndexed { idx, f ->
+            BarDatum(
+                label = "${f.name} (${f.market})",
+                value = (investAmt * (f.allocationPercent / 100.0)).toFloat().coerceAtLeast(f.allocationPercent.toFloat()),
+                color = Color.parseColor(paletteHexes[idx % paletteHexes.size])
+            )
+        }.ifEmpty { listOf(BarDatum("No funds yet", 0f, p.border)) }
+        fundBarsChart.setData(fundBars, p.textSecondary, p.border)
 
         val totalFundPct = funds.sumOf { it.allocationPercent }
         val indiaPct = funds.filter { it.market.contains("India", ignoreCase = true) }.sumOf { it.allocationPercent }
@@ -438,24 +472,6 @@ class FinanceActivity : AppCompatActivity() {
             fundsListContainer.addView(row)
         }
 
-        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
-        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
-        val cashflowSlices = listOf(
-            ChartSlice("Money In", totalIncome.toFloat(), posHex),
-            ChartSlice("Money Out", totalExpense.toFloat(), negHex)
-        )
-        cashflowChart.setData(cashflowSlices)
-        cashflowLegendContainer.removeAllViews()
-        cashflowLegendContainer.addView(ChartLegendHelper.buildLegend(this, cashflowSlices, p))
-
-        val marketSlices = listOf(
-            ChartSlice("India", indiaPct.toFloat(), survivalHex),
-            ChartSlice("Global", globalPct.toFloat(), investHex)
-        )
-        marketChart.setData(marketSlices)
-        marketLegendContainer.removeAllViews()
-        marketLegendContainer.addView(ChartLegendHelper.buildLegend(this, marketSlices, p))
-
         cashflowBarChart.setData(
             listOf(
                 BarDatum("In", totalIncome.toFloat(), p.positive),
@@ -466,13 +482,6 @@ class FinanceActivity : AppCompatActivity() {
             p.border
         )
 
-        val expenseByCategory = entries
-            .filter { !it.isIncome }
-            .groupBy { it.category.ifBlank { "General" } }
-            .map { (cat, list) -> BarDatum(cat, list.sumOf { it.amount }.toFloat(), p.warning) }
-            .ifEmpty { listOf(BarDatum("None", 0f, p.border)) }
-        bucketBarChart.setData(expenseByCategory, p.textSecondary, p.border)
-
         var running = 0.0
         val trendValues = entries.reversed().map { entry ->
             running += if (entry.isIncome) entry.amount else -entry.amount
@@ -480,15 +489,31 @@ class FinanceActivity : AppCompatActivity() {
         }
         balanceTrendChart.setSeries(trendValues, p.accent, p.textMuted)
 
+        val expenseByCategory = entries
+            .filter { !it.isIncome }
+            .groupBy { it.category.ifBlank { "General" } }
+            .map { (cat, list) -> BarDatum(cat, list.sumOf { it.amount }.toFloat(), p.warning) }
+            .ifEmpty { listOf(BarDatum("No spending yet", 0f, p.border)) }
+        bucketBarChart.setData(expenseByCategory, p.textSecondary, p.border)
+
+        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
+        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
+        val cashflowSlices = listOf(
+            ChartSlice("Money In", totalIncome.toFloat(), posHex),
+            ChartSlice("Money Out", totalExpense.toFloat(), negHex)
+        )
+        cashflowChart.setData(cashflowSlices)
+        cashflowLegendContainer.removeAllViews()
+        cashflowLegendContainer.addView(ChartLegendHelper.buildLegend(this, cashflowSlices, p))
+
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
-            val empty = TextView(this).apply {
+            listContainer.addView(TextView(this).apply {
                 text = "No entries yet."
                 textSize = 14f
                 setTextColor(p.textMuted)
                 setPadding(0, 20, 0, 0)
-            }
-            listContainer.addView(empty)
+            })
             return
         }
 
@@ -538,11 +563,19 @@ class FinanceActivity : AppCompatActivity() {
                 setTextColor(p.textMuted)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
             }
+            val editBtn = TextView(this).apply {
+                text = "Edit"
+                textSize = 12f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(p.accent)
+                setPadding(12, 2, 8, 2)
+                setOnClickListener { openEditEntryDialog(entry) }
+            }
             val deleteBtn = TextView(this).apply {
                 text = "Delete"
                 textSize = 12f
-                setTextColor(p.textMuted)
-                setPadding(12, 2, 0, 2)
+                setTextColor(p.negative)
+                setPadding(10, 2, 0, 2)
                 setOnClickListener {
                     entries.removeAll { it.id == entry.id }
                     FinanceStorage.saveEntries(this@FinanceActivity, entries)
@@ -550,6 +583,7 @@ class FinanceActivity : AppCompatActivity() {
                 }
             }
             footer.addView(meta)
+            footer.addView(editBtn)
             footer.addView(deleteBtn)
             card.addView(footer)
 
@@ -558,30 +592,32 @@ class FinanceActivity : AppCompatActivity() {
     }
 
     private fun openEditSplitDialog() {
+        val p = ThemeTokens.palette(this)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
         val survivalInput = EditText(this).apply {
             hint = "Essentials %"
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(splitConfig.survivalPercent.toString())
         }
         val investInput = EditText(this).apply {
             hint = "Savings %"
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(splitConfig.investmentPercent.toString())
         }
         val lifestyleInput = EditText(this).apply {
             hint = "Extras %"
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
             setText(splitConfig.lifestylePercent.toString())
         }
-        layout.addView(survivalInput)
-        layout.addView(investInput)
-        layout.addView(lifestyleInput)
+        layout.addView(survivalInput); layout.addView(investInput); layout.addView(lifestyleInput)
 
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Paycheck Plan (100%)")
             .setView(layout)
             .setPositiveButton("Save") { _, _ ->
@@ -598,40 +634,35 @@ class FinanceActivity : AppCompatActivity() {
                 renderFinance()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
     private fun openAddFundDialog() {
+        val p = ThemeTokens.palette(this)
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
         val nameInput = EditText(this).apply {
             hint = "Fund name (e.g. Nifty 50 Index, S&P 500 ETF)"
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
         }
         val pctInput = EditText(this).apply {
             hint = "Share % (e.g. 25)"
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
-        val indiaCheck = CheckBox(this).apply {
-            text = "India"
-            isChecked = true
-        }
-        val globalCheck = CheckBox(this).apply {
-            text = "Global"
-            isChecked = false
-        }
+        val indiaCheck = CheckBox(this).apply { text = "India"; isChecked = true; setTextColor(p.textPrimary) }
+        val globalCheck = CheckBox(this).apply { text = "Global"; isChecked = false; setTextColor(p.textPrimary) }
         val marketRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
-            addView(indiaCheck)
-            addView(globalCheck)
+            addView(indiaCheck); addView(globalCheck)
         }
+        layout.addView(nameInput); layout.addView(pctInput); layout.addView(marketRow)
 
-        layout.addView(nameInput)
-        layout.addView(pctInput)
-        layout.addView(marketRow)
-
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Add Fund")
             .setView(layout)
             .setPositiveButton("Add") { _, _ ->
@@ -652,37 +683,54 @@ class FinanceActivity : AppCompatActivity() {
                 renderFinance()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
     private fun openAddEntryDialog() {
+        openEntryEditorDialog(existing = null)
+    }
+
+    private fun openEditEntryDialog(existing: FinanceEntry?) {
+        val p = ThemeTokens.palette(this)
+        val isEdit = existing != null
         val layout = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(36, 28, 36, 16)
         }
-        val titleInput = EditText(this).apply { hint = "Title (e.g. Lunch, Rent)" }
+        val titleInput = EditText(this).apply {
+            hint = "Title (e.g. Lunch, Rent)"
+            setText(existing?.title.orEmpty())
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
+        }
         val amountInput = EditText(this).apply {
             hint = "Amount"
+            setText(existing?.amount?.takeIf { it > 0.0 }?.toString().orEmpty())
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
         }
         val categoryInput = EditText(this).apply {
             hint = "Category (Essentials, Savings, Extras, Income)"
-            setText("Essentials")
+            setText(existing?.category ?: "Essentials")
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
         }
-        val noteInput = EditText(this).apply { hint = "Note (optional)" }
+        val noteInput = EditText(this).apply {
+            hint = "Note (optional)"
+            setText(existing?.note.orEmpty())
+            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
+        }
         val incomeCheck = CheckBox(this).apply {
             text = "Money In (unchecked = Money Out)"
-            isChecked = false
+            isChecked = existing?.isIncome ?: false
+            setTextColor(p.textPrimary)
         }
 
-        layout.addView(titleInput)
-        layout.addView(amountInput)
-        layout.addView(categoryInput)
-        layout.addView(noteInput)
-        layout.addView(incomeCheck)
+        layout.addView(titleInput); layout.addView(amountInput); layout.addView(categoryInput)
+        layout.addView(noteInput); layout.addView(incomeCheck)
 
-        AlertDialog.Builder(this)
-            .setTitle("New Money Entry")
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(if (isEdit) "Edit Money Entry" else "New Money Entry")
             .setView(layout)
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
@@ -691,21 +739,33 @@ class FinanceActivity : AppCompatActivity() {
                     Toast.makeText(this, "Enter a valid title and amount", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-                entries.add(
-                    0,
-                    FinanceEntry(
-                        title = cleanTitle,
-                        amount = amountVal,
-                        isIncome = incomeCheck.isChecked,
-                        category = categoryInput.text.toString().trim().ifEmpty { "General" },
-                        note = noteInput.text.toString().trim()
+                val cleanCat = categoryInput.text.toString().trim().ifEmpty { "General" }
+                val cleanNote = noteInput.text.toString().trim()
+                if (existing != null) {
+                    existing.title = cleanTitle
+                    existing.amount = amountVal
+                    existing.isIncome = incomeCheck.isChecked
+                    existing.category = cleanCat
+                    existing.note = cleanNote
+                } else {
+                    entries.add(
+                        0,
+                        FinanceEntry(
+                            title = cleanTitle,
+                            amount = amountVal,
+                            isIncome = incomeCheck.isChecked,
+                            category = cleanCat,
+                            note = cleanNote
+                        )
                     )
-                )
+                }
                 FinanceStorage.saveEntries(this, entries)
                 renderFinance()
             }
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
     private fun refreshInline(label: TextView) {

@@ -4,10 +4,12 @@ import android.Manifest
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Paint
@@ -61,6 +63,14 @@ class NotesActivity : AppCompatActivity() {
     private lateinit var archiveToggleBtn: TextView
     private lateinit var labelFilterRow: LinearLayout
 
+    private val themeReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == UiShell.ACTION_THEME_CHANGED) {
+                buildScreen()
+            }
+        }
+    }
+
     private var pendingImageCallback: ((String) -> Unit)? = null
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.OpenDocument()
@@ -84,12 +94,36 @@ class NotesActivity : AppCompatActivity() {
         sortMode = NoteStorage.loadSortMode(this)
         allNotes = NoteStorage.loadNotes(this)
 
+        registerThemeReceiver()
         buildScreen()
 
         if (intent?.hasExtra("OPEN_NEW_CHECKLIST") == true) {
             val asList = intent.getBooleanExtra("OPEN_NEW_CHECKLIST", false)
             intent.removeExtra("OPEN_NEW_CHECKLIST")
             openNoteEditor(null, startMode = if (asList) "LIST" else "TEXT")
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        allNotes = NoteStorage.loadNotes(this)
+        if (::rootContainer.isInitialized) {
+            buildScreen()
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(themeReceiver) }
+        super.onDestroy()
+    }
+
+    private fun registerThemeReceiver() {
+        val filter = IntentFilter(UiShell.ACTION_THEME_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(themeReceiver, filter, RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(themeReceiver, filter)
         }
     }
 
