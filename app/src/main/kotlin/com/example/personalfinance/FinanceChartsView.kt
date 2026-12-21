@@ -101,7 +101,12 @@ class HorizontalBarChartView(context: Context) : View(context) {
         this.trackColor = trackColor
         labelPaint.color = textColor
         valuePaint.color = textColor
-        trackPaint.color = Color.argb(45)
+        trackPaint.color = Color.argb(45, Color.red(trackColor), Color.green(trackColor), Color.blue(trackColor))
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
     }
 }
 
