@@ -245,7 +245,6 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun openSortChooser() {
-        val p = ThemeTokens.palette(this)
         val labels = NoteSortMode.entries.map { it.label }.toTypedArray()
         val currentIdx = NoteSortMode.entries.indexOf(sortMode).coerceAtLeast(0)
         val dialog = AlertDialog.Builder(this)
@@ -260,7 +259,6 @@ class NotesActivity : AppCompatActivity() {
             .create()
         dialog.show()
         UiShell.styleDialog(dialog, this)
-        dialog.window?.decorView?.setBackgroundColor(p.surface)
     }
 
     private fun refreshLabelChips() {
