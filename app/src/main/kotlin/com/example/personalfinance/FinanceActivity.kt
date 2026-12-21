@@ -689,7 +689,7 @@ class FinanceActivity : AppCompatActivity() {
     }
 
     private fun openAddEntryDialog() {
-        openEntryEditorDialog(existing = null)
+        openEditEntryDialog(existing = null)
     }
 
     private fun openEditEntryDialog(existing: FinanceEntry?) {
