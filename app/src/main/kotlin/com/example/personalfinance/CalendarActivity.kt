@@ -6,12 +6,11 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
 import android.graphics.Typeface
 import android.os.Build
 import android.os.Bundle
 import android.view.Gravity
-import android.widget.Button
+import android.view.View
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -151,7 +150,7 @@ class CalendarActivity : AppCompatActivity() {
         if (monthOffset != 0 || selectedDay != null) {
             headerRow.addView(TextView(this).apply {
                 text = "Today"
-                ThemeTokens.styleHeaderChip(this, p, primary = false)
+                ThemeTokens.stylePillChip(this, p, filled = false)
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
@@ -165,7 +164,7 @@ class CalendarActivity : AppCompatActivity() {
         }
         headerRow.addView(TextView(this).apply {
             text = "+ Alarm"
-            ThemeTokens.styleHeaderChip(this, p, primary = true)
+            ThemeTokens.stylePillChip(this, p, filled = true)
             setOnClickListener { openCreateAlarmDialog() }
         })
         pageContent.addView(headerRow)
@@ -276,7 +275,7 @@ class CalendarActivity : AppCompatActivity() {
         }
         navRow.addView(TextView(this).apply {
             text = "<"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.styleIconStepper(this, p)
             setOnClickListener {
                 monthOffset--
                 selectedDay = null
@@ -293,7 +292,7 @@ class CalendarActivity : AppCompatActivity() {
         })
         navRow.addView(TextView(this).apply {
             text = ">"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.styleIconStepper(this, p)
             setOnClickListener {
                 monthOffset++
                 selectedDay = null
@@ -422,16 +421,25 @@ class CalendarActivity : AppCompatActivity() {
     }
 
     private fun addAlarmRow(ev: CalendarEventItem, mode: String, p: ThemePalette) {
+        val stripeColor = when (mode) {
+            "COMPLETED" -> p.positive
+            "SKIPPED" -> p.warning
+            else -> p.accent
+        }
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(18, 14, 18, 14)
+            setPadding(12, 14, 18, 14)
             background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { bottomMargin = 12 }
         }
+        row.addView(View(this).apply {
+            layoutParams = LinearLayout.LayoutParams(8, 84).apply { rightMargin = 14 }
+            background = ThemeTokens.surfaceDrawable(stripeColor, stripeColor, 999f, 0)
+        })
         val info = TextView(this).apply {
             text = "${ev.title.ifBlank { "Alarm" }}\n${CalendarStorage.formatDateLabel(ev.startAtMillis)} · ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
             textSize = 13f
@@ -444,8 +452,12 @@ class CalendarActivity : AppCompatActivity() {
                 "SKIPPED" -> "Retry"
                 else -> "Stop"
             }
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
-            setTextColor(if (mode == "COMPLETED") p.negative else p.warning)
+            ThemeTokens.stylePillChip(
+                this,
+                p,
+                filled = false,
+                tintColor = if (mode == "COMPLETED") p.negative else p.warning
+            )
             setOnClickListener {
                 when (mode) {
                     "COMPLETED" -> {
@@ -492,7 +504,7 @@ class CalendarActivity : AppCompatActivity() {
         var chosenMillis = System.currentTimeMillis() + 600_000L
         val timeBtn = TextView(this).apply {
             text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
