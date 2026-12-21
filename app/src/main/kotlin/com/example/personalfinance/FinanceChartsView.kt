@@ -72,5 +72,16 @@ class TrendLineView(context: Context) : View(context) {
         strokeJoin = Paint.Join.ROUND
     }
     private val fillPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
-    d
+    private val emptyPaint = Paint(Paint.ANTI_ALIS_FLAG).apply {
+        texrSize = 30f
+        textAlign = Paint.Align.CENTER
+    }
+    private val strokePath = Path()
+    private val fillPath = Path()
+
+    fun setSeries(values: List<Float>, lineColor: Int, emptyTextColor: Int) {
+        points = values
+        linePaint.color = lineColor
+        fillPaint.color = Color.argb(45, Color.red(lineColor))
+    }
 }
