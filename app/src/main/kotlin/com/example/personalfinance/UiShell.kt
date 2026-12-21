@@ -21,6 +21,16 @@ enum class AppSection {
 
 object UiShell {
 
+    fun styleDialog(dialog: AlertDialog, activity: Activity) {
+        val p = ThemeTokens.palette(activity)
+        dialog.window?.setBackgroundDrawable(
+            ThemeTokens.surfaceDrawable(p.surface, p.borderStrong, 22f, 1)
+        )
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE)?.setTextColor(p.accent)
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE)?.setTextColor(p.textSecondary)
+        dialog.getButton(AlertDialog.BUTTON_NEUTRAL)?.setTextColor(p.warning)
+    }
+
     fun buildBottomNavBar(
         activity: Activity,
         currentSection: AppSection,
@@ -188,18 +198,20 @@ object UiShell {
         val modes = AppThemeMode.entries
         val labels = modes.map { it.label }.toTypedArray()
         val currentIdx = modes.indexOf(ThemeTokens.loadMode(activity)).coerceAtLeast(0)
-        AlertDialog.Builder(activity)
+        val dialog = AlertDialog.Builder(activity)
             .setTitle("Appearance")
-            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+            .setSingleChoiceItems(labels, currentIdx) { dlg, which ->
                 ThemeTokens.saveMode(activity, modes[which])
-                dialog.dismiss()
+                dlg.dismiss()
                 if (onThemeChanged != null) {
                     onThemeChanged()
                 } else {
                     activity.recreate()
                 }
             }
-            .show()
+            .create()
+        dialog.show()
+        styleDialog(dialog, activity)
     }
 
     private fun showAddChooser(
@@ -212,7 +224,7 @@ object UiShell {
             "New Money Entry",
             "New Note"
         )
-        AlertDialog.Builder(activity)
+        val dialog = AlertDialog.Builder(activity)
             .setTitle("Quick Add")
             .setItems(options) { _, which ->
                 when (which) {
@@ -231,7 +243,9 @@ object UiShell {
                     else -> onQuickCreateEvent()
                 }
             }
-            .show()
+            .create()
+        dialog.show()
+        styleDialog(dialog, activity)
     }
 
     private fun navigateTo(activity: Activity, target: Class<out Activity>, alreadyHere: Boolean) {
