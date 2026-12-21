@@ -220,4 +220,23 @@ object ThemeTokens {
         view.fontFeatureSettings = "tnum"
         view.textAlignment = View.TEXT_ALIGNMENT_VIEW_START
     }
+
+    fun stylePillChip(
+        chip: TexrView,
+        palette: ThemePalette,
+        filled: Boolean = false,
+        tintColor: Int? = null
+    ) {
+        chip.textSize = 12f
+        chip.gravity = Gravity.CENTER
+        chip.minHeight = 76
+        chip.setPadding(22, 10, 22, 10)
+        chip.setTypeface(null, Typeface.BOLD)
+        when {
+            filled -> {
+                val bg = tintColor ?: palette.accent
+                chip.set
+            }
+        }
+    }
 }
