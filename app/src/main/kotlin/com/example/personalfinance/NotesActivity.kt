@@ -104,8 +104,9 @@ class NotesActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         allNotes = NoteStorage.loadNotes(this)
-        if (::rootContainer.isInitialized) {
-            buildScreen()
+        if (::notesContainer.isInitialized) {
+            refreshLabelChips()
+            renderNotes()
         }
     }
 
@@ -515,7 +516,6 @@ class NotesActivity : AppCompatActivity() {
             val remFmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(note.reminderAtMillis!!))
             metaParts.add("$modeLabel · $remFmt")
         }
-        if (note.deleteAfterNotify || note.deleteAtMillis != null) metaParts.add("Auto-delete")
         if (note.labels.isNotEmpty()) metaParts.add(note.labels.joinToString(" ") { "#$it" })
 
         if (metaParts.isNotEmpty()) {
@@ -578,17 +578,10 @@ class NotesActivity : AppCompatActivity() {
         var selectedColor = target.colorHex
         var isPinned = target.pinned
         var isArchived = target.archived
-        var reminderEnabled = target.reminderAtMillis != null || target.remainderRepeat
+        var reminderEnabled = target.reminderAtMillis != null
         var reminderMillis = target.reminderAtMillis
-        var reminderRing = target.remainderRing
-        var reminderRepeat = target.remainderRepeat
-        var repeatMode = target.repeatMode
-        var reminderEndMillis = target.reminderEndMillis
-        var reminderIndefinite = target.reminderIndefinite
+        val reminderRing = target.remainderRing
         val workingDays = target.remainderDays.toMutableList()
-        val workingIrregular = target.irregularTimes.toMutableList()
-        var deleteAfterNotify = target.deleteAfterNotify
-        var deleteAtMillis = target.deleteAtMillis
 
         var textStyle = target.textStyle
         var isBold = target.isBold
@@ -596,7 +589,6 @@ class NotesActivity : AppCompatActivity() {
         var isUnderlined = target.isUnderlined
         var imageUriStr = target.imageUri
         var audioUriStr = target.audioUri
-        var drawingText = target.drawingSummary
         val workingLabels = target.labels.toMutableList()
         val workingChecklist = target.checklist.map { it.copy() }.toMutableList()
 
@@ -647,22 +639,9 @@ class NotesActivity : AppCompatActivity() {
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { rightMargin = 8 }
             setOnClickListener {
-                openNoteReminderDialog(
-                    reminderEnabled, reminderMillis, reminderRing, reminderRepeat, repeatMode,
-                    reminderEndMillis, reminderIndefinite, workingDays, workingIrregular,
-                    deleteAfterNotify, deleteAtMillis
-                ) { enabled, millis, ring, repeat, mode, endMillis, indefinite, days, irregular, delAfter, delAt ->
+                openNoteReminderDialog(reminderEnabled, reminderMillis) { enabled, millis ->
                     reminderEnabled = enabled
                     reminderMillis = millis
-                    reminderRing = ring
-                    reminderRepeat = repeat
-                    repeatMode = mode
-                    reminderEndMillis = endMillis
-                    reminderIndefinite = indefinite
-                    workingDays.clear(); workingDays.addAll(days)
-                    workingIrregular.clear(); workingIrregular.addAll(irregular)
-                    deleteAfterNotify = delAfter
-                    deleteAtMillis = delAt
                     text = if (reminderEnabled) "Reminder Set" else "Reminder"
                     ThemeTokens.stylePillChip(this, p, filled = reminderEnabled)
                 }
@@ -964,26 +943,22 @@ class NotesActivity : AppCompatActivity() {
                 target.archived = isArchived
                 target.reminderAtMillis = if (reminderEnabled) reminderMillis else null
                 target.remainderRing = reminderRing
-                target.remainderRepeat = reminderEnabled && reminderRepeat
-                target.repeatMode = if (reminderEnabled) repeatMode else "ONCE"
-                target.reminderEndMillis = if (reminderEnabled && !reminderIndefinite) reminderEndMillis else null
-                target.reminderIndefinite = reminderIndefinite
                 target.remainderDays.clear(); target.remainderDays.addAll(workingDays)
-                target.irregularTimes.clear(); target.irregularTimes.addAll(workingIrregular)
-                target.deleteAfterNotify = deleteAfterNotify
-                target.deleteAtMillis = deleteAtMillis
                 target.textStyle = textStyle; target.isBold = isBold; target.isItalic = isItalic; target.isUnderlined = isUnderlined
-                target.imageUri = imageUriStr; target.audioUri = audioUriStr; target.drawingSummary = drawingText
+                target.imageUri = imageUriStr; target.audioUri = audioUriStr
                 target.labels.clear(); target.labels.addAll(workingLabels)
                 target.updatedAt = System.currentTimeMillis()
-                if (isNew) { target.createdAt = target.updatedAt; target.customOrder = allNotes.size; allNotes.add(target) }
+                if (isNew) {
+                    target.createdAt = target.updatedAt
+                    target.customOrder = allNotes.size
+                    allNotes.add(target)
+                }
                 if (reminderEnabled && reminderMillis != null) {
                     val c = Calendar.getInstance().apply { timeInMillis = reminderMillis!! }
                     CalendarAlarmScheduler.scheduleNoteReminder(
                         this, target.id, cleanTitle.ifBlank { "Note Reminder" },
                         cleanContent.ifBlank { "Note reminder" }, reminderMillis!!, reminderRing,
-                        if (reminderRepeat && repeatMode == "REGULAR") workingDays else emptyList(),
-                        c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)
+                        emptyList(), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE)
                     )
                 } else {
                     CalendarAlarmScheduler.cancelEventAlarm(this, target.id)
@@ -997,11 +972,9 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun openNoteReminderDialog(
-        enabled: Boolean, currentMillis: Long?, currentRing: Boolean, currentRepeat: Boolean,
-        currentRepeatMode: String, currentEndMillis: Long?, currentIndefinite: Boolean,
-        currentDays: List<Int>, currentIrregular: List<Long>, currentDeleteAfterNotify: Boolean,
-        currentDeleteAtMillis: Long?,
-        onResult: (Boolean, Long?, Boolean, Boolean, String, Long?, Boolean, List<Int>, List<Long>, Boolean, Long?) -> Unit
+        enabled: Boolean,
+        currentMillis: Long?,
+        onResult: (Boolean, Long?) -> Unit
     ) {
         val p = ThemeTokens.palette(this)
         val cal = Calendar.getInstance().apply { timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L) }
@@ -1040,13 +1013,7 @@ class NotesActivity : AppCompatActivity() {
             .setTitle("Note Reminder")
             .setView(layout)
             .setPositiveButton("Save") { _, _ ->
-                onResult(
-                    enableCheck.isChecked,
-                    if (enableCheck.isChecked) chosenMillis else null,
-                    currentRing, currentRepeat, currentRepeatMode, currentEndMillis,
-                    currentIndefinite, currentDays, currentIrregular,
-                    currentDeleteAfterNotify, currentDeleteAtMillis
-                )
+                onResult(enableCheck.isChecked, if (enableCheck.isChecked) chosenMillis else null)
             }
             .setNegativeButton("Cancel", null)
             .create()
