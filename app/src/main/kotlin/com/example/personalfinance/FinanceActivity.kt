@@ -236,35 +236,47 @@ class FinanceActivity : AppCompatActivity() {
         fundsListContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
-        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
-        cashflowChart.setData(
-            listOf(
-                ChartSlice("Income", totalIncome.toFloat(), posHex),
-                ChartSlice("Expense", totalExpense.toFloat(), negHex)
-            )
-        )
-        marketChart.setData(
-            listOf(
-                ChartSlice("India", indiaPct.toFloat(), survivalHex),
-                ChartSlice("Global", globalPct.toFloat(), investHex)
-            )
-        )
-        cashflowBarChart.setData(
-            listOf(
-                BarDatum("Income", totalIncome.toFloat(), p.positive),
-                BarDatum("Expense", totalExpense.toFloat(), p.negative),
-                BarDatum("Net", balance.toFloat(), p.accent)
-            ),
-            p.textSecondary,
-            p.border
-        )
-        var running = 0.0
-        val trendValues = entries.reversed().map { entry ->
-            running += if (entry.isIncome) entry.amount else -entry.amount
-            running.toFloat()
+        investCard.addView(fundsListContainer)
+        contentWrap.addView(investCard)
+
+        val chartsCard = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 16, 20, 16)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 16 }
         }
-        balanceTrendChart.setSeries(trendValues, p.accent, p.textMuted)
+        val chartsTitle = TextView(this).apply {
+            text = "Cashflow, Market Mix & Trend"
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            setPadding(0, 0, 0, 10)
+        }
+        cashflowChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
+        }
+        marketChart = PieChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
+        }
+        cashflowBarChart = BarChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
+        }
+        balanceTrendChart = TrendLineView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
+        }
+        chartsCard.addView(chartsTitle)
+        chartsCard.addView(cashflowChart)
+        chartsCard.addView(marketChart)
+        chartsCard.addView(cashflowBarChart)
+        chartsCard.addView(balanceTrendChart)
+        contentWrap.addView(chartsCard)
+
+        contentWrap.addView(ThemeTokens.sectionLabel(this, "Ledger").apply {
+            setPadding(4, 26, 0, 14)
+        })
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -397,6 +409,36 @@ class FinanceActivity : AppCompatActivity() {
             row.addView(delBtn)
             fundsListContainer.addView(row)
         }
+
+        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
+        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
+        cashflowChart.setData(
+            listOf(
+                ChartSlice("Income", totalIncome.toFloat(), posHex),
+                ChartSlice("Expense", totalExpense.toFloat(), negHex)
+            )
+        )
+        marketChart.setData(
+            listOf(
+                ChartSlice("India", indiaPct.toFloat(), survivalHex),
+                ChartSlice("Global", globalPct.toFloat(), investHex)
+            )
+        )
+        cashflowBarChart.setData(
+            listOf(
+                BarDatum("Income", totalIncome.toFloat(), p.positive),
+                BarDatum("Expense", totalExpense.toFloat(), p.negative),
+                BarDatum("Net", balance.toFloat(), p.accent)
+            ),
+            p.textSecondary,
+            p.border
+        )
+        var running = 0.0
+        val trendValues = entries.reversed().map { entry ->
+            running += if (entry.isIncome) entry.amount else -entry.amount
+            running.toFloat()
+        }
+        balanceTrendChart.setSeries(trendValues, p.accent, p.textMuted)
 
         listContainer.removeAllViews()
         if (entries.isEmpty()) {
