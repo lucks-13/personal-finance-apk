@@ -4,6 +4,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import java.util.Locale
 
 data class MarketQuote(
     val symbol: String,
@@ -11,11 +12,16 @@ data class MarketQuote(
     val fetchedAt: Long = System.currentTimeMillis()
 )
 
+private data class YahooFetchResult(
+    val quotes: Map<String, MarketQuote>,
+    val error: String?
+)
+
 object MarketDataClient {
 
     fun defaultSymbolFor(fund: InvestmentFund): String {
         if (fund.symbol.isNotBlank()) return fund.symbol.trim()
-        val lower = fund.name.lowercase()
+        val lower = fund.name.lowercase(Locale.getDefault())
         return when {
             "nifty" in lower -> "^NSEI"
             "sensex" in lower -> "^BSESN"
@@ -35,8 +41,8 @@ object MarketDataClient {
             }
 
             val yahooResult = fetchFromYahoo(cleanSymbols)
-            if (yahooResult.first.isNotEmpty()) {
-                onResult(yahooResult.first, null)
+            if (yahooResult.quotes.isNotEmpty()) {
+                onResult(yahooResult.quotes, null)
                 return@Thread
             }
 
@@ -46,16 +52,17 @@ object MarketDataClient {
                 return@Thread
             }
 
-            val message = if (yahooResult.second?.contains("401") == true) {
+            val yahooError = yahooResult.error
+            val message = if (yahooError?.contains("401") == true) {
                 "Market feed blocked (HTTP 401) and fallback returned no data. Showing saved prices."
             } else {
-                yahooResult.second ?: "No quotes returned"
+                yahooError ?: "No quotes returned"
             }
             onResult(emptyMap(), message)
         }.start()
     }
 
-    private fun fetchFromYahoo(symbols: List<String>): Pair, String?> {
+    private fun fetchFromYahoo(symbols: List<String>): YahooFetchResult {
         val joined = URLEncoder.encode(symbols.joinToString(","), "UTF-8")
         val endpoint = "https://query1.finance.yahoo.com/v7/finance/quote?symbols=$joined"
         var conn: HttpURLConnection? = null
@@ -69,7 +76,7 @@ object MarketDataClient {
             }
             val code = conn.responseCode
             if (code !in 200..299) {
-                return emptyMap<String, MarketQuote>() to "Market feed returned HTTP $code"
+                return YahooFetchResult(emptyMap(), "Market feed returned HTTP $code")
             }
             val body = conn.inputStream.bufferedReader().use { it.readText() }
             val root = JSONObject(body)
@@ -88,9 +95,9 @@ object MarketDataClient {
                     }
                 }
             }
-            quotes to if (quotes.isEmpty()) "No quotes returned" else null
+            YahooFetchResult(quotes, if (quotes.isEmpty()) "No quotes returned" else null)
         } catch (e: Exception) {
-            emptyMap<String, MarketQuote>() to (e.message ?: "Network error")
+            YahooFetchResult(emptyMap(), e.message ?: "Network error")
         } finally {
             conn?.disconnect()
         }
