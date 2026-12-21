@@ -1,48 +1,39 @@
 package com.example.personalfinance
 
+import android.Manifest
+import android.app.AlarmManager
 import android.app.AlertDialog
+import android.app.PendingIntent
+import android.app.TimePickerDialog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.graphics.Color
+import android.content.pm.PackageManager
 import android.graphics.Typeface
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.text.InputType
+import android.provider.Settings
 import android.view.Gravity
-import android.widget.CheckBox
-import android.widget.EditText
+import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
+import android.widget.Space
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import java.util.Calendar
 import java.util.Locale
-import kotlin.math.abs
 
-class FinanceActivity : AppCompatActivity() {
+class MainActivity : AppCompatActivity() {
 
-    private var entries: MutableList<FinanceEntry> = mutableListOf()
-    private var splitConfig: IncomeSplitConfig = IncomeSplitConfig()
-    private var funds: MutableList<InvestmentFund> = mutableListOf()
-
-    private lateinit var summaryText: TextView
-    private lateinit var summarySubText: TextView
-    private lateinit var splitLegendText: TextView
-    private lateinit var splitStackedBar: StackedBarView
-    private lateinit var investmentLegendText: TextView
-    private lateinit var fundBarsChart: HorizontalBarChartView
-    private lateinit var cashflowChart: PieChartView
-    private lateinit var cashflowLegendContainer: LinearLayout
-    private lateinit var cashflowBarChart: BarChartView
-    private lateinit var bucketBarChart: HorizontalBarChartView
-    private lateinit var balanceTrendChart: TrendLineView
-    private lateinit var fundsListContainer: LinearLayout
-    private lateinit var listContainer: LinearLayout
+    private lateinit var dashboardContent: LinearLayout
 
     private val themeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -54,26 +45,15 @@ class FinanceActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        entries = FinanceStorage.loadEntries(this)
-        splitConfig = FinanceStorage.loadIncomeSplit(this)
-        funds = FinanceStorage.loadFunds(this)
-
+        requestNotificationPermissionIfNeeded()
         registerThemeReceiver()
         buildScreen()
-
-        if (intent?.getBooleanExtra("OPEN_NEW_FINANCE", false) == true) {
-            intent.removeExtra("OPEN_NEW_FINANCE")
-            openEditEntryDialog(existing = null)
-        }
     }
 
     override fun onResume() {
         super.onResume()
-        entries = FinanceStorage.loadEntries(this)
-        splitConfig = FinanceStorage.loadIncomeSplit(this)
-        funds = FinanceStorage.loadFunds(this)
-        if (::listContainer.isInitialized) {
-            renderFinance()
+        if (::dashboardContent.isInitialized) {
+            renderDashboardCards()
         }
     }
 
@@ -98,6 +78,7 @@ class FinanceActivity : AppCompatActivity() {
         val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
+
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(0, sysBars.top, 0, sysBars.bottom)
@@ -111,229 +92,19 @@ class FinanceActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
             clipToPadding = false
-        }
-
-        val contentWrap = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
             setPadding(24, 22, 24, 220)
         }
 
-        val topBar = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(0, 0, 0, 18)
-        }
-        val titleView = TextView(this).apply {
-            text = "Finance"
-            textSize = 26f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val addBtn = TextView(this).apply {
-            text = "+ Entry"
-            ThemeTokens.stylePillChip(this, p, filled = true)
-            setOnClickListener { openEditEntryDialog(existing = null) }
-        }
-        topBar.addView(titleView)
-        topBar.addView(addBtn)
-        contentWrap.addView(topBar)
-
-        val summaryCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 20 }
-        }
-        summaryText = TextView(this).apply {
-            textSize = 28f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            ThemeTokens.applyTabularNumbers(this)
-        }
-        summarySubText = TextView(this).apply {
-            textSize = 13f
-            setTextColor(p.textSecondary)
-            setPadding(0, 6, 0, 0)
-            ThemeTokens.applyTabularNumbers(this)
-        }
-        summaryCard.addView(summaryText)
-        summaryCard.addView(summarySubText)
-        contentWrap.addView(summaryCard)
-
-        val splitCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 20 }
-        }
-        val splitHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val splitTitle = TextView(this).apply {
-            text = "Paycheck Plan"
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val editSplitBtn = TextView(this).apply {
-            text = "Edit"
-            ThemeTokens.stylePillChip(this, p, filled = false)
-            setOnClickListener { openEditSplitDialog() }
-        }
-        splitHeader.addView(splitTitle)
-        splitHeader.addView(editSplitBtn)
-        splitCard.addView(splitHeader)
-
-        splitStackedBar = StackedBarView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 58)
-                .apply { topMargin = 14 }
-        }
-        splitCard.addView(splitStackedBar)
-
-        splitLegendText = TextView(this).apply {
-            textSize = 12f
-            setTextColor(p.textSecondary)
-            setPadding(0, 12, 0, 0)
-            ThemeTokens.applyTabularNumbers(this)
-        }
-        splitCard.addView(splitLegendText)
-        contentWrap.addView(splitCard)
-
-        val investCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 20 }
-        }
-        val investHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-        }
-        val investTitle = TextView(this).apply {
-            text = "Savings & Funds"
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-        }
-        val refreshPricesBtn = TextView(this).apply {
-            text = "Refresh"
-            ThemeTokens.stylePillChip(this, p, filled = false)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 8 }
-            setOnClickListener { refreshInline(this) }
-        }
-        val addFundBtn = TextView(this).apply {
-            text = "+ Fund"
-            ThemeTokens.stylePillChip(this, p, filled = false)
-            setOnClickListener { openAddFundDialog() }
-        }
-        investHeader.addView(investTitle)
-        investHeader.addView(refreshPricesBtn)
-        investHeader.addView(addFundBtn)
-        investCard.addView(investHeader)
-
-        fundBarsChart = HorizontalBarChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
-                .apply { topMargin = 12 }
-        }
-        investCard.addView(fundBarsChart)
-
-        investmentLegendText = TextView(this).apply {
-            textSize = 12f
-            setTextColor(p.textSecondary)
-            setPadding(0, 10, 0, 8)
-            ThemeTokens.applyTabularNumbers(this)
-        }
-        investCard.addView(investmentLegendText)
-
-        fundsListContainer = LinearLayout(this).apply {
+        dashboardContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        investCard.addView(fundsListContainer)
-        contentWrap.addView(investCard)
 
-        val chartsCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(22, 18, 22, 18)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 20 }
-        }
-
-        fun chartHeading(label: String) = TextView(this).apply {
-            text = label
-            textSize = 14f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            setPadding(0, 16, 0, 8)
-        }
-
-        chartsCard.addView(
-            TextView(this).apply {
-                text = "Monthly Summary (In, Out, Leftover)"
-                textSize = 14f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(p.textPrimary)
-                setPadding(0, 0, 0, 8)
-            }
-        )
-        cashflowBarChart = BarChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 230)
-        }
-        chartsCard.addView(cashflowBarChart)
-
-        chartsCard.addView(chartHeading("Balance Over Time"))
-        balanceTrendChart = TrendLineView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 220)
-        }
-        chartsCard.addView(balanceTrendChart)
-
-        chartsCard.addView(chartHeading("Spending by Category"))
-        bucketBarChart = HorizontalBarChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
-        }
-        chartsCard.addView(bucketBarChart)
-
-        chartsCard.addView(chartHeading("Money In vs. Money Out Share"))
-        cashflowChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 190)
-        }
-        cashflowLegendContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        chartsCard.addView(cashflowChart)
-        chartsCard.addView(cashflowLegendContainer)
-
-        contentWrap.addView(chartsCard)
-
-        contentWrap.addView(ThemeTokens.sectionLabel(this, "Recent Money Log"))
-
-        listContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        contentWrap.addView(listContainer)
-
-        scrollView.addView(contentWrap)
+        scrollView.addView(dashboardContent)
         rootContainer.addView(scrollView)
 
         val bottomBar = UiShell.buildBottomNavBar(
             activity = this,
-            currentSection = AppSection.FINANCE,
+            currentSection = AppSection.DASHBOARD,
             onQuickCreateNote = { isChecklist ->
                 startActivity(
                     Intent(this, NotesActivity::class.java)
@@ -341,10 +112,7 @@ class FinanceActivity : AppCompatActivity() {
                 )
             },
             onQuickCreateEvent = {
-                renderFinance()
-            },
-            onQuickCreateFinance = {
-                openEditEntryDialog(existing = null)
+                renderDashboardCards()
             },
             onThemeChanged = {
                 buildScreen()
@@ -359,434 +127,486 @@ class FinanceActivity : AppCompatActivity() {
         rootContainer.addView(bottomBar)
 
         setContentView(rootContainer)
-        renderFinance()
+        renderDashboardCards()
     }
 
-    private fun renderFinance() {
+    private fun renderDashboardCards() {
         val p = ThemeTokens.palette(this)
-        val totalIncome = entries.filter { it.isIncome }.sumOf { it.amount }
-        val totalExpense = entries.filter { !it.isIncome }.sumOf { it.amount }
-        val balance = totalIncome - totalExpense
+        dashboardContent.removeAllViews()
 
-        summaryText.text = String.format(Locale.getDefault(), "₹%.2f", balance)
-        summarySubText.text = String.format(
-            Locale.getDefault(),
-            "+₹%.0f in  ·  -₹%.0f out",
-            totalIncome,
-            totalExpense
-        )
-
-        val survivalAmt = totalIncome * (splitConfig.survivalPercent / 100.0)
-        val investAmt = totalIncome * (splitConfig.investmentPercent / 100.0)
-        val lifestyleAmt = totalIncome * (splitConfig.lifestylePercent / 100.0)
-
-        val survivalHex = String.format("#%06X", 0xFFFFFF and p.survivalSlice)
-        val investHex = String.format("#%06X", 0xFFFFFF and p.investmentSlice)
-        val lifestyleHex = String.format("#%06X", 0xFFFFFF and p.lifestyleSlice)
-
-        splitStackedBar.setSegments(
-            listOf(
-                BarDatum("Essentials", splitConfig.survivalPercent.toFloat(), p.survivalSlice),
-                BarDatum("Savings", splitConfig.investmentPercent.toFloat(), p.investmentSlice),
-                BarDatum("Extras", splitConfig.lifestylePercent.toFloat(), p.lifestyleSlice)
-            )
-        )
-
-        splitLegendText.text = String.format(
-            Locale.getDefault(),
-            "Essentials %.0f%% (₹%.0f)  ·  Savings %.0f%% (₹%.0f)  ·  Extras %.0f%% (₹%.0f)",
-            splitConfig.survivalPercent, survivalAmt,
-            splitConfig.investmentPercent, investAmt,
-            splitConfig.lifestylePercent, lifestyleAmt
-        )
-
-        val paletteHexes = listOf(
-            survivalHex, investHex, lifestyleHex,
-            "#4B6B66", "#4D6282", "#8A734E", "#8A565A", "#685B7D"
-        )
-        val fundBars = funds.mapIndexed { idx, f ->
-            BarDatum(
-                label = "${f.name} (${f.market})",
-                value = (investAmt * (f.allocationPercent / 100.0)).toFloat().coerceAtLeast(f.allocationPercent.toFloat()),
-                color = Color.parseColor(paletteHexes[idx % paletteHexes.size])
-            )
-        }.ifEmpty { listOf(BarDatum("No funds yet", 0f, p.border)) }
-        fundBarsChart.setData(fundBars, p.textSecondary, p.border)
-
-        val totalFundPct = funds.sumOf { it.allocationPercent }
-        val indiaPct = funds.filter { it.market.contains("India", ignoreCase = true) }.sumOf { it.allocationPercent }
-        val globalPct = funds.filter { it.market.contains("Global", ignoreCase = true) }.sumOf { it.allocationPercent }
-        val pctWarning = if (abs(totalFundPct - 100.0) > 0.01) " · total ${totalFundPct.toInt()}%" else ""
-
-        investmentLegendText.text = String.format(
-            Locale.getDefault(),
-            "India %.0f%%  ·  Global %.0f%%%s",
-            indiaPct, globalPct, pctWarning
-        )
-
-        fundsListContainer.removeAllViews()
-        for ((idx, fund) in funds.withIndex()) {
-            val row = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 8, 0, 8)
-            }
-            val amt = investAmt * (fund.allocationPercent / 100.0)
-            val pricePart = if (fund.lastPrice != null) {
-                String.format(Locale.getDefault(), " · %.2f", fund.lastPrice)
-            } else {
-                ""
-            }
-            val info = TextView(this).apply {
-                text = String.format(
-                    Locale.getDefault(),
-                    "%s [%s] · %.0f%% (₹%.0f)%s",
-                    fund.name, fund.market, fund.allocationPercent, amt, pricePart
-                )
-                textSize = 13f
-                setTextColor(Color.parseColor(paletteHexes[idx % paletteHexes.size]))
-                setTypeface(null, Typeface.BOLD)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                ThemeTokens.applyTabularNumbers(this)
-            }
-            val delBtn = TextView(this).apply {
-                text = "Remove"
-                textSize = 12f
-                setTextColor(p.textMuted)
-                setPadding(12, 4, 4, 4)
-                setOnClickListener {
-                    funds.removeAll { it.id == fund.id }
-                    FinanceStorage.saveFunds(this@FinanceActivity, funds)
-                    renderFinance()
-                }
-            }
-            row.addView(info)
-            row.addView(delBtn)
-            fundsListContainer.addView(row)
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 18 }
         }
 
-        cashflowBarChart.setData(
-            listOf(
-                BarDatum("In", totalIncome.toFloat(), p.positive),
-                BarDatum("Out", totalExpense.toFloat(), p.negative),
-                BarDatum("Left", balance.toFloat(), p.accent)
-            ),
-            p.textSecondary,
-            p.border
-        )
-
-        var running = 0.0
-        val trendValues = entries.reversed().map { entry ->
-            running += if (entry.isIncome) entry.amount else -entry.amount
-            running.toFloat()
-        }
-        balanceTrendChart.setSeries(trendValues, p.accent, p.textMuted)
-
-        val expenseByCategory = entries
-            .filter { !it.isIncome }
-            .groupBy { it.category.ifBlank { "General" } }
-            .map { (cat, list) -> BarDatum(cat, list.sumOf { it.amount }.toFloat(), p.warning) }
-            .ifEmpty { listOf(BarDatum("No spending yet", 0f, p.border)) }
-        bucketBarChart.setData(expenseByCategory, p.textSecondary, p.border)
-
-        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
-        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
-        val cashflowSlices = listOf(
-            ChartSlice("Money In", totalIncome.toFloat(), posHex),
-            ChartSlice("Money Out", totalExpense.toFloat(), negHex)
-        )
-        cashflowChart.setData(cashflowSlices)
-        cashflowLegendContainer.removeAllViews()
-        cashflowLegendContainer.addView(ChartLegendHelper.buildLegend(this, cashflowSlices, p))
-
-        listContainer.removeAllViews()
-        if (entries.isEmpty()) {
-            listContainer.addView(TextView(this).apply {
-                text = "No entries yet."
-                textSize = 14f
-                setTextColor(p.textMuted)
-                setPadding(0, 20, 0, 0)
-            })
-            return
+        val title = TextView(this).apply {
+            text = "Today"
+            textSize = 28f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
-        for (entry in entries) {
-            val card = LinearLayout(this).apply {
-                orientation = LinearLayout.VERTICAL
-                setPadding(20, 16, 20, 16)
-                background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
+        val themeBtn = TextView(this).apply {
+            text = ThemeTokens.loadMode(this@MainActivity).label
+            ThemeTokens.stylePillChip(this, p, filled = false)
+            setOnClickListener {
+                val modes = AppThemeMode.entries
+                val nextIdx = (modes.indexOf(ThemeTokens.loadMode(this@MainActivity)) + 1) % modes.size
+                ThemeTokens.saveMode(this@MainActivity, modes[nextIdx])
+                UiShell.broadcastThemeChange(this@MainActivity)
+                buildScreen()
+            }
+        }
+
+        headerRow.addView(title)
+        headerRow.addView(themeBtn)
+        dashboardContent.addView(headerRow)
+        dashboardContent.addView(
+            VoiceControl.buildBar(this, p) { renderDashboardCards() }.apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = 20 }
             }
+        )
 
-            val topLine = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-            }
-            val titleLabel = TextView(this).apply {
-                text = entry.title
-                textSize = 15f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(p.textPrimary)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            val amountLabel = TextView(this).apply {
-                val sign = if (entry.isIncome) "+" else "-"
-                text = String.format(Locale.getDefault(), "%s₹%.0f", sign, entry.amount)
-                textSize = 15f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(if (entry.isIncome) p.positive else p.negative)
-                ThemeTokens.applyTabularNumbers(this)
-            }
-            topLine.addView(titleLabel)
-            topLine.addView(amountLabel)
-            card.addView(topLine)
+        val finEntries = FinanceStorage.loadEntries(this)
+        val income = finEntries.filter { it.isIncome }.sumOf { it.amount }
+        val expense = finEntries.filter { !it.isIncome }.sumOf { it.amount }
 
-            val footer = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER_VERTICAL
-                setPadding(0, 8, 0, 0)
-            }
-            val meta = TextView(this).apply {
-                val notePart = if (entry.note.isNotBlank()) " · ${entry.note}" else ""
-                text = "${entry.category} · ${FinanceStorage.formatDate(entry.createdAt)}$notePart"
-                textSize = 12f
-                setTextColor(p.textMuted)
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-            }
-            val editBtn = TextView(this).apply {
-                text = "Edit"
-                textSize = 12f
-                setTypeface(null, Typeface.BOLD)
-                setTextColor(p.accent)
-                setPadding(12, 2, 8, 2)
-                setOnClickListener { openEditEntryDialog(entry) }
-            }
-            val deleteBtn = TextView(this).apply {
-                text = "Delete"
-                textSize = 12f
-                setTextColor(p.negative)
-                setPadding(10, 2, 0, 2)
-                setOnClickListener {
-                    entries.removeAll { it.id == entry.id }
-                    FinanceStorage.saveEntries(this@FinanceActivity, entries)
-                    renderFinance()
-                }
-            }
-            footer.addView(meta)
-            footer.addView(editBtn)
-            footer.addView(deleteBtn)
-            card.addView(footer)
-
-            listContainer.addView(card)
-        }
-    }
-
-    private fun openEditSplitDialog() {
-        val p = ThemeTokens.palette(this)
-        val layout = LinearLayout(this).apply {
+        val heroCard = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(36, 28, 36, 16)
-        }
-        val survivalInput = EditText(this).apply {
-            hint = "Essentials %"
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(splitConfig.survivalPercent.toString())
-        }
-        val investInput = EditText(this).apply {
-            hint = "Savings %"
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(splitConfig.investmentPercent.toString())
-        }
-        val lifestyleInput = EditText(this).apply {
-            hint = "Extras %"
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-            setText(splitConfig.lifestylePercent.toString())
-        }
-        layout.addView(survivalInput); layout.addView(investInput); layout.addView(lifestyleInput)
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Paycheck Plan (100%)")
-            .setView(layout)
-            .setPositiveButton("Save") { _, _ ->
-                val s = survivalInput.text.toString().toDoubleOrNull() ?: 0.0
-                val i = investInput.text.toString().toDoubleOrNull() ?: 0.0
-                val l = lifestyleInput.text.toString().toDoubleOrNull() ?: 0.0
-                val sum = s + i + l
-                if (s < 0 || i < 0 || l < 0 || abs(sum - 100.0) > 0.01) {
-                    Toast.makeText(this, "Total must equal 100% (currently $sum%)", Toast.LENGTH_LONG).show()
-                    return@setPositiveButton
-                }
-                splitConfig = IncomeSplitConfig(s, i, l)
-                FinanceStorage.saveIncomeSplit(this, splitConfig)
-                renderFinance()
+            setPadding(24, 22, 24, 22)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 22 }
+            setOnClickListener {
+                startActivity(Intent(this@MainActivity, FinanceActivity::class.java))
             }
-            .setNegativeButton("Cancel", null)
-            .create()
-        dialog.show()
-        UiShell.styleDialog(dialog, this)
-    }
-
-    private fun openAddFundDialog() {
-        val p = ThemeTokens.palette(this)
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 28, 36, 16)
         }
-        val nameInput = EditText(this).apply {
-            hint = "Fund name (e.g. Nifty 50 Index, S&P 500 ETF)"
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-        }
-        val pctInput = EditText(this).apply {
-            hint = "Share % (e.g. 25)"
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        }
-        val indiaCheck = CheckBox(this).apply { text = "India"; isChecked = true; setTextColor(p.textPrimary) }
-        val globalCheck = CheckBox(this).apply { text = "Global"; isChecked = false; setTextColor(p.textPrimary) }
-        val marketRow = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            addView(indiaCheck); addView(globalCheck)
-        }
-        layout.addView(nameInput); layout.addView(pctInput); layout.addView(marketRow)
-
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Add Fund")
-            .setView(layout)
-            .setPositiveButton("Add") { _, _ ->
-                val cleanName = nameInput.text.toString().trim()
-                val pct = pctInput.text.toString().toDoubleOrNull()
-                if (cleanName.isEmpty() || pct == null || pct <= 0.0 || pct > 100.0) {
-                    Toast.makeText(this, "Enter a valid fund name and %", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val market = when {
-                    indiaCheck.isChecked && globalCheck.isChecked -> "India + Global"
-                    globalCheck.isChecked -> "Global"
-                    indiaCheck.isChecked -> "India"
-                    else -> "Unassigned"
-                }
-                funds.add(InvestmentFund(name = cleanName, market = market, allocationPercent = pct))
-                FinanceStorage.saveFunds(this, funds)
-                renderFinance()
-            }
-            .setNegativeButton("Cancel", null)
-            .create()
-        dialog.show()
-        UiShell.styleDialog(dialog, this)
-    }
-
-    private fun openEditEntryDialog(existing: FinanceEntry?) {
-        val p = ThemeTokens.palette(this)
-        val isEdit = existing != null
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 28, 36, 16)
-        }
-        val titleInput = EditText(this).apply {
-            hint = "Title (e.g. Lunch, Rent)"
-            setText(existing?.title.orEmpty())
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-        }
-        val amountInput = EditText(this).apply {
-            hint = "Amount"
-            setText(existing?.amount?.takeIf { it > 0.0 }?.toString().orEmpty())
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
-        }
-        val categoryInput = EditText(this).apply {
-            hint = "Category (Essentials, Savings, Extras, Income)"
-            setText(existing?.category ?: "Essentials")
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-        }
-        val noteInput = EditText(this).apply {
-            hint = "Note (optional)"
-            setText(existing?.note.orEmpty())
-            setTextColor(p.textPrimary); setHintTextColor(p.textMuted)
-        }
-        val incomeCheck = CheckBox(this).apply {
-            text = "Money In (unchecked = Money Out)"
-            isChecked = existing?.isIncome ?: false
+        heroCard.addView(TextView(this).apply {
+            text = "LEFT TO SPEND"
+            textSize = 11f
+            letterSpacing = 0.12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textMuted)
+        })
+        heroCard.addView(TextView(this).apply {
+            text = String.format(Locale.getDefault(), "₹%.2f", income - expense)
+            textSize = 30f
+            setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
-        }
+            setPadding(0, 6, 0, 4)
+            ThemeTokens.applyTabularNumbers(this)
+        })
+        heroCard.addView(TextView(this).apply {
+            text = String.format(Locale.getDefault(), "+₹%.0f in  ·  -₹%.0f out", income, expense)
+            textSize = 13f
+            setTextColor(p.textSecondary)
+            ThemeTokens.applyTabularNumbers(this)
+        })
+        dashboardContent.addView(heroCard)
 
-        layout.addView(titleInput); layout.addView(amountInput); layout.addView(categoryInput)
-        layout.addView(noteInput); layout.addView(incomeCheck)
+        dashboardContent.addView(buildCalendarCard(p))
 
-        val dialog = AlertDialog.Builder(this)
-            .setTitle(if (isEdit) "Edit Money Entry" else "New Money Entry")
-            .setView(layout)
-            .setPositiveButton("Save") { _, _ ->
-                val cleanTitle = titleInput.text.toString().trim()
-                val amountVal = amountInput.text.toString().trim().toDoubleOrNull()
-                if (cleanTitle.isEmpty() || amountVal == null || amountVal <= 0.0) {
-                    Toast.makeText(this, "Enter a valid title and amount", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val cleanCat = categoryInput.text.toString().trim().ifEmpty { "General" }
-                val cleanNote = noteInput.text.toString().trim()
-                if (existing != null) {
-                    existing.title = cleanTitle
-                    existing.amount = amountVal
-                    existing.isIncome = incomeCheck.isChecked
-                    existing.category = cleanCat
-                    existing.note = cleanNote
-                } else {
-                    entries.add(
-                        0,
-                        FinanceEntry(
-                            title = cleanTitle,
-                            amount = amountVal,
-                            isIncome = incomeCheck.isChecked,
-                            category = cleanCat,
-                            note = cleanNote
-                        )
-                    )
-                }
-                FinanceStorage.saveEntries(this, entries)
-                renderFinance()
+        val alarmRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = 6
+                bottomMargin = 22
             }
-            .setNegativeButton("Cancel", null)
-            .create()
-        dialog.show()
-        UiShell.styleDialog(dialog, this)
-    }
-
-    private fun refreshInline(label: TextView) {
-        if (funds.isEmpty()) {
-            Toast.makeText(this, "Add a fund first", Toast.LENGTH_SHORT).show()
-            return
         }
-        val symbolMap = funds.associateWith { MarketDataClient.defaultSymbolFor(it) }
-        label.isEnabled = false
-        label.text = "..."
-        MarketDataClient.fetchQuotes(symbolMap.values.toList()) { quotes, error ->
-            runOnUiThread {
-                label.isEnabled = true
-                label.text = "Refresh"
-                var updatedCount = 0
-                for ((fund, sym) in symbolMap) {
-                    val q = quotes[sym]
-                    if (q != null) {
-                        fund.symbol = sym
-                        fund.lastPrice = q.price
-                        fund.lastUpdatedAt = q.fetchedAt
-                        updatedCount++
+        val test30Btn = Button(this).apply {
+            text = "30s Alarm"
+            ThemeTokens.styleActionButton(this, p, primary = true)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                rightMargin = 10
+            }
+            setOnClickListener { scheduleTestAlarm(delayMillis = 30_000L) }
+        }
+        val stopBtn = Button(this).apply {
+            text = "Stop Alarm"
+            ThemeTokens.styleActionButton(this, p, primary = false)
+            setTextColor(p.negative)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                leftMargin = 10
+            }
+            setOnClickListener {
+                AlarmReceiver.stopActiveAlarm(this@MainActivity)
+                Toast.makeText(this@MainActivity, "Alarm stopped", Toast.LENGTH_SHORT).show()
+            }
+        }
+        alarmRow.addView(test30Btn)
+        alarmRow.addView(stopBtn)
+        dashboardContent.addView(alarmRow)
+
+        val upcomingAlarms = CalendarStorage.loadEvents(this)
+            .filter { it.status == AlarmStatus.UPCOMING }
+            .take(3)
+
+        if (upcomingAlarms.isNotEmpty()) {
+            dashboardContent.addView(ThemeTokens.sectionLabel(this, "Upcoming Alarms"))
+            for (ev in upcomingAlarms) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(20, 16, 20, 16)
+                    background = ThemeTokens.surfaceDrawable(p.surface, p.border, 16f, 1)
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 14 }
+                }
+                card.addView(TextView(this).apply {
+                    text = ev.title.ifBlank { "Finance Alarm" }
+                    textSize = 15f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(p.textPrimary)
+                })
+                card.addView(TextView(this).apply {
+                    text = "${CalendarStorage.formatDateLabel(ev.startAtMillis)} · ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
+                    textSize = 12f
+                    setTextColor(p.textMuted)
+                    setPadding(0, 4, 0, 12)
+                })
+                val btnRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                val stopItemBtn = Button(this).apply {
+                    text = "Stop"
+                    ThemeTokens.styleActionButton(this, p, primary = false)
+                    setTextColor(p.negative)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { rightMargin = 8 }
+                    setOnClickListener {
+                        AlarmReceiver.stopActiveAlarm(this@MainActivity)
+                        CalendarStorage.markSkipped(this@MainActivity, ev.id)
+                        renderDashboardCards()
                     }
                 }
-                if (updatedCount > 0) {
-                    FinanceStorage.saveFunds(this, funds)
-                    renderFinance()
-                    Toast.makeText(this, "Updated $updatedCount fund(s)", Toast.LENGTH_SHORT).show()
-                } else {
-                    Toast.makeText(this, error ?: "No quotes updated", Toast.LENGTH_LONG).show()
+                val updateItemBtn = Button(this).apply {
+                    text = "Update"
+                    ThemeTokens.styleActionButton(this, p, primary = false)
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                        .apply { leftMargin = 8 }
+                    setOnClickListener { openUpdateAlarmDialog(ev) }
                 }
+                btnRow.addView(stopItemBtn)
+                btnRow.addView(updateItemBtn)
+                card.addView(btnRow)
+                dashboardContent.addView(card)
             }
         }
+
+        val notes = NoteStorage.loadNotes(this).filter { it.pinned && !it.archived }.take(2)
+        if (notes.isNotEmpty()) {
+            dashboardContent.addView(ThemeTokens.sectionLabel(this, "Pinned Notes"))
+            for (note in notes) {
+                val card = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setPadding(22, 18, 22, 18)
+                    background = ThemeTokens.surfaceDrawable(
+                        fillColor = ThemeTokens.noteSurfaceColor(this@MainActivity, note.colorHex),
+                        strokeColor = if (note.pinned) p.borderStrong else p.border,
+                        radiusPx = 16f,
+                        strokeWidthPx = 1
+                    )
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { bottomMargin = 22 }
+                    setOnClickListener {
+                        startActivity(Intent(this@MainActivity, NotesActivity::class.java))
+                    }
+                }
+                card.addView(TextView(this).apply {
+                    val prefix = if (note.pinned) "Pinned · " else ""
+                    text = "$prefix${note.title.ifBlank { "(Untitled)" }}"
+                    textSize = 15f
+                    setTypeface(null, Typeface.BOLD)
+                    setTextColor(p.textPrimary)
+                })
+
+                if (note.content.isNotBlank()) {
+                    val bodyBox = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(0, 8, 0, 0)
+                    }
+                    MarkdownRenderer.renderInto(this, bodyBox, note.content, p, maxLinesForPreview = 4)
+                    card.addView(bodyBox)
+                } else if (note.checklist.isNotEmpty()) {
+                    card.addView(TextView(this).apply {
+                        text = "${note.checklist.count { it.checked }}/${note.checklist.size} done"
+                        textSize = 13f
+                        setTextColor(p.textSecondary)
+                        setPadding(0, 6, 0, 0)
+                    })
+                }
+                dashboardContent.addView(card)
+            }
+        }
+    }
+
+    private fun openUpdateAlarmDialog(event: CalendarEventItem) {
+        val p = ThemeTokens.palette(this)
+        var updatedMillis = event.startAtMillis
+        val layout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(32, 24, 32, 12)
+        }
+        val timeBtn = TextView(this).apply {
+            text = "New Time: ${CalendarStorage.formatTimeLabel(updatedMillis)}"
+            ThemeTokens.stylePillChip(this, p, filled = false)
+            setOnClickListener {
+                val c = Calendar.getInstance().apply { timeInMillis = updatedMillis }
+                TimePickerDialog(this@MainActivity, { _, h, m ->
+                    val upd = Calendar.getInstance().apply {
+                        timeInMillis = updatedMillis
+                        set(Calendar.HOUR_OF_DAY, h)
+                        set(Calendar.MINUTE, m)
+                        set(Calendar.SECOND, 0)
+                    }
+                    updatedMillis = upd.timeInMillis
+                    text = "New Time: ${CalendarStorage.formatTimeLabel(updatedMillis)}"
+                }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show()
+            }
+        }
+        layout.addView(timeBtn)
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Update ${event.title}")
+            .setView(layout)
+            .setPositiveButton("Update") { _, _ ->
+                CalendarStorage.updateAlarmTime(this, event.id, updatedMillis)
+                renderDashboardCards()
+            }
+            .setNegativeButton("Cancel", null)
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
+    }
+
+    private fun buildCalendarCard(p: ThemePalette): LinearLayout {
+        val now = Calendar.getInstance()
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(20, 18, 20, 18)
+            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 20 }
+        }
+        card.addView(TextView(this).apply {
+            text = "${CalendarStorage.formatDateLabel(now.timeInMillis)} · ${CalendarStorage.formatTimeLabel(now.timeInMillis)}"
+            textSize = 14f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textPrimary)
+            setPadding(0, 0, 0, 12)
+            ThemeTokens.applyTabularNumbers(this)
+        })
+
+        val weekdayRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = 8 }
+        }
+        for (label in listOf("M", "T", "W", "T", "F", "S", "S")) {
+            weekdayRow.addView(TextView(this).apply {
+                text = label
+                textSize = 11f
+                setTypeface(null, Typeface.BOLD)
+                setTextColor(p.textMuted)
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            })
+        }
+        card.addView(weekdayRow)
+
+        val notes = NoteStorage.loadNotes(this)
+        val events = CalendarStorage.loadEvents(this)
+        val monthCal = (now.clone() as Calendar).apply {
+            set(Calendar.DAY_OF_MONTH, 1)
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val daysInMonth = now.getActualMaximum(Calendar.DAY_OF_MONTH)
+        val todayDay = now.get(Calendar.DAY_OF_MONTH)
+        val firstDayOffset = (monthCal.get(Calendar.DAY_OF_WEEK) - Calendar.MONDAY + 7) % 7
+
+        val grid = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+        }
+
+        var day = 1
+        var isFirstRow = true
+        while (day <= daysInMonth) {
+            val weekRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { bottomMargin = 8 }
+            }
+            for (col in 0 until 7) {
+                if ((isFirstRow && col < firstDayOffset) || day > daysInMonth) {
+                    weekRow.addView(Space(this).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                            rightMargin = 5
+                            leftMargin = 5
+                        }
+                    })
+                    continue
+                }
+                val d = day
+                val dayStart = (monthCal.clone() as Calendar).apply { set(Calendar.DAY_OF_MONTH, d) }.timeInMillis
+                val dayEnd = dayStart + 86_400_000L
+                val matchingEvents = events.filter { it.startAtMillis in dayStart until dayEnd }
+                val matchingNotes = notes.filter {
+                    val remMatch = it.reminderAtMillis != null && it.reminderAtMillis!! in dayStart until dayEnd
+                    val pinToday = it.pinned && d == todayDay
+                    remMatch || pinToday
+                }
+                val hasDot = matchingEvents.isNotEmpty() || matchingNotes.isNotEmpty()
+                val isToday = d == todayDay
+
+                val cell = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(8, 8, 2, 8)
+                    background = ThemeTokens.surfaceDrawable(
+                        fillColor = if (isToday) p.accent else p.surfaceElevated,
+                        strokeColor = if (hasDot && !isToday) p.borderStrong else p.border,
+                        radiusPx = 12f,
+                        strokeWidthPx = 1
+                    )
+                    layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                        rightMargin = 5
+                        leftMargin = 5
+                    }
+                    setOnClickListener {
+                        showDayDetailsDialog(d, matchingEvents, matchingNotes)
+                    }
+                }
+
+                cell.addView(TextView(this).apply {
+                    text = "$d"
+                    textSize = 12f
+                    setTypeface(null, if (isToday) Typeface.BOLD else Typeface.NORMAL)
+                    setTextColor(if (isToday) p.onAccent else p.textPrimary)
+                    ThemeTokens.applyTabularNumbers(this)
+                })
+                cell.addView(TextView(this).apply {
+                    text = if (hasDot) "•" else " "
+                    textSize = 11f
+                    gravity = Gravity.CENTER
+                    setPadding(0, 2, 0, 0)
+                    setTextColor(if (isToday) p.onAccent else p.textSecondary)
+                })
+                weekRow.addView(cell)
+                day++
+            }
+            grid.addView(weekRow)
+            isFirstRow = false
+        }
+        card.addView(grid)
+        return card
+    }
+
+    private fun showDayDetailsDialog(
+        day: Int,
+        events: List<CalendarEventItem>,
+        notes: List<NoteItem>
+    ) {
+        val message = buildString {
+            append("Day $day\n\n")
+            if (events.isNotEmpty()) {
+                append("Events & Alarms:\n")
+                for (ev in events) {
+                    append("- ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}: ${ev.title} [${ev.status.name}]\n")
+                }
+                append("\n")
+            }
+            if (notes.isNotEmpty()) {
+                append("Notes & Reminders:\n")
+                for (n in notes) {
+                    val tag = if (n.pinned) "[Pinned] " else ""
+                    append("- $tag${n.title.ifBlank { "(Untitled)" }}\n")
+                }
+            }
+            if (events.isEmpty() && notes.isEmpty()) {
+                append("Nothing scheduled for this day.")
+            }
+        }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle("Schedule Details")
+            .setMessage(message.trim())
+            .setPositiveButton("OK", null)
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    1001
+                )
+            }
+        }
+    }
+
+    private fun scheduleTestAlarm(delayMillis: Long) {
+        val alarmManager = getSystemService(Context.ALARM_SERVICE) as AlarmManager
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            Toast.makeText(this, "Enable Alarms & reminders permission", Toast.LENGTH_LONG).show()
+            val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                data = Uri.parse("package:$packageName")
+            }
+            startActivity(intent)
+            return
+        }
+
+        val triggerAtMillis = System.currentTimeMillis() + delayMillis
+
+        val receiverIntent = Intent(this, AlarmReceiver::class.java)
+        val alarmPendingIntent = PendingIntent.getBroadcast(
+            this,
+            2001,
+            receiverIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val showIntent = Intent(this, MainActivity::class.java)
+        val showPendingIntent = PendingIntent.getActivity(
+            this,
+            2002,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val alarmClockInfo = AlarmManager.AlarmClockInfo(triggerAtMillis, showPendingIntent)
+        alarmManager.setAlarmClock(alarmClockInfo, alarmPendingIntent)
+
+        Toast.makeText(this, "Alarm set for 30 seconds", Toast.LENGTH_SHORT).show()
     }
 }

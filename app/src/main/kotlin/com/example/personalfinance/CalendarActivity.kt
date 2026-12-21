@@ -474,8 +474,8 @@ class CalendarActivity : AppCompatActivity() {
                     }
                     else -> {
                         AlarmReceiver.stopActiveAlarm(this@CalendarActivity)
-                        CalendarStorage.markCompleted(this@CalendarActivity, ev.id)
-                        Toast.makeText(this@CalendarActivity, "Marked completed", Toast.LENGTH_SHORT).show()
+                        CalendarStorage.deleteNow(this@CalendarActivity, ev.id)
+                        Toast.makeText(this@CalendarActivity, "Alarm stopped", Toast.LENGTH_SHORT).show()
                     }
                 }
                 allEvents = CalendarStorage.loadEvents(this@CalendarActivity)
