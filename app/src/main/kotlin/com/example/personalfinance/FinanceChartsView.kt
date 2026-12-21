@@ -18,5 +18,8 @@ class BarChartView(context: Context) : View(context) {
     
     private var bars: List<BarDatum> = emptyList()
     private var textColor: Int = Color.GRAY
-    
+    private var gridColor: Int = Color.DKGRAY
+
+    private val barPaint = Paint(Paint.ANTI_ALIS_FLAG).apply { style = Paint.Style.FILL }
+    private 
 }
