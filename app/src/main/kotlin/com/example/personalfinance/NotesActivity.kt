@@ -166,6 +166,7 @@ class NotesActivity : AppCompatActivity() {
         sortModeBtn = TextView(this).apply {
             text = sortMode.label
             ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(archiveToggleBtn, p, filled = showArchivedOnly)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT

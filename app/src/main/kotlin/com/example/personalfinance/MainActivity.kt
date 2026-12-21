@@ -159,7 +159,7 @@ class MainActivity : AppCompatActivity() {
 
         val themeBtn = TextView(this).apply {
             text = ThemeTokens.loadMode(this@MainActivity).label
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             setTextColor(p.textPrimary)
             setOnClickListener {
                 val modes = AppThemeMode.entries

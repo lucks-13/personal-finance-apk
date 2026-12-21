@@ -139,7 +139,7 @@ class FinanceActivity : AppCompatActivity() {
         }
         val addBtn = TextView(this).apply {
             text = "+ Entry"
-            ThemeTokens.styleHeaderChip(this, p, primary = true)
+            ThemeTokens.stylePillChip(this, p, filled = true)
             setOnClickListener { openAddEntryDialog() }
         }
         topBar.addView(titleView)
