@@ -80,7 +80,11 @@ class BarChartView(context: Context) : View(context) {
     }
 }
 
+class HorizontalBarChartView(context: Context) : View(context) {
 
+    private var bars: List<BarDatum> = emptyList()
+    private var textColor: Int = Color.G
+}
 
 class TrendLineView(context: Context) : View(context) {
 
