@@ -32,8 +32,9 @@ class FinanceActivity : AppCompatActivity() {
     private lateinit var investmentLegendText: TextView
     private lateinit var investmentPieChart: PieChartView
     private lateinit var cashflowChart: PieChartView
-    private lateinit var 
-
+    private lateinit var marketChart: PieChartView
+    private lateinit var cashflowBarChart: BarChartView
+    private lateinit var balanceTrendChart: TrendLineView
     private lateinit var fundsListContainer: LinearLayout
     private lateinit var listContainer: LinearLayout
 
@@ -235,50 +236,35 @@ class FinanceActivity : AppCompatActivity() {
         fundsListContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
-        investCard.addView(fundsListContainer)
-        contentWrap.addView(investCard)
-
-        investCard.addView(fundsListContainer)
-        contentWrap.addView(investCard)
-
-        val chartsCard = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(20, 16, 20, 16)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 18f, 1)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { bottomMargin = 16 }
-        }
-        val chartsTitle = TextView(this).apply {
-            text = "Cashflow & Market Mix"
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            setPadding(0, 0, 0, 10)
-        }
-        val cashflowChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
-            setData(
-                listOf(
-                    ChartSlice("Income", totalIncome.toFloat(), String.format("#%06X", 0xFFFFFF and p.positive)),
-                    ChartSlice("Expense", totalExpense.toFloat(), String.format("#%06X", 0xFFFFFF and p.negative))
-                )
+        val posHex = String.format("#%06X", 0xFFFFFF and p.positive)
+        val negHex = String.format("#%06X", 0xFFFFFF and p.negative)
+        cashflowChart.setData(
+            listOf(
+                ChartSlice("Income", totalIncome.toFloat(), posHex),
+                ChartSlice("Expense", totalExpense.toFloat(), negHex)
             )
-        }
-        val marketChart = PieChartView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 240)
-            setData(
-                listOf(
-                    ChartSlice("India", indiaPct.toFloat(), survivalHex),
-                    ChartSlice("Global", globalPct.toFloat(), investHex)
-                )
+        )
+        marketChart.setData(
+            listOf(
+                ChartSlice("India", indiaPct.toFloat(), survivalHex),
+                ChartSlice("Global", globalPct.toFloat(), investHex)
             )
+        )
+        cashflowBarChart.setData(
+            listOf(
+                BarDatum("Income", totalIncome.toFloat(), p.positive),
+                BarDatum("Expense", totalExpense.toFloat(), p.negative),
+                BarDatum("Net", balance.toFloat(), p.accent)
+            ),
+            p.textSecondary,
+            p.border
+        )
+        var running = 0.0
+        val trendValues = entries.reversed().map { entry ->
+            running += if (entry.isIncome) entry.amount else -entry.amount
+            running.toFloat()
         }
-        chartsCard.addView(chartsTitle)
-        chartsCard.addView(cashflowChart)
-        chartsCard.addView(marketChart)
-        contentWrap.addView(chartsCard)
+        balanceTrendChart.setSeries(trendValues, p.accent, p.textMuted)
 
         listContainer = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
