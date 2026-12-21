@@ -33,20 +33,20 @@ object UiShell {
 
         val wrapper = FrameLayout(activity).apply {
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(36, 8, 36, 18)
+            setPadding(24, 6, 24, 16)
         }
 
         val pill = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(16, 10, 16, 10)
+            setPadding(12, 8, 12, 8)
             background = ThemeTokens.surfaceDrawable(
-                fillColor = p.surface,
+                fillColor = p.navOverlay,
                 strokeColor = p.borderStrong,
                 radiusPx = 64f,
                 strokeWidthPx = 1
             )
-            elevation = 8f
+            elevation = 10f
             layoutParams = FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT
@@ -57,7 +57,8 @@ object UiShell {
             return LinearLayout(activity).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                setPadding(12, 10, 12, 10)
+                minimumHeight = 112
+                setPadding(6, 10, 6, 10)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 setOnClickListener { onClick() }
                 setOnLongClickListener { view ->
@@ -67,14 +68,14 @@ object UiShell {
 
                 val tv = TextView(activity).apply {
                     text = label
-                    textSize = 13f
+                    textSize = 11.5f
+                    maxLines = 1
                     setTypeface(null, if (isActive) Typeface.BOLD else Typeface.NORMAL)
                     setTextColor(if (isActive) p.textPrimary else p.textMuted)
                     gravity = Gravity.CENTER
                 }
                 val indicator = View(activity).apply {
-                    setBackgroundColor(if (isActive) p.accent else Color.TRANSPARENT)
-                    layoutParams = LinearLayout.LayoutParams(28, 5).apply {
+                    layoutParams = LinearLayout.LayoutParams(24, 4).apply {
                         topMargin = 6
                     }
                     background = ThemeTokens.surfaceDrawable(
@@ -91,7 +92,7 @@ object UiShell {
 
         val homeTab = navTab(
             label = "Home",
-            isActive = currentSection == AppSection.DASHBOARD || currentSection == AppSection.CALENDAR
+            isActive = currentSection == AppSection.DASHBOARD
         ) {
             navigateTo(activity, MainActivity::class.java, currentSection == AppSection.DASHBOARD)
         }
@@ -105,7 +106,7 @@ object UiShell {
 
         val addCircle = TextView(activity).apply {
             text = "+"
-            textSize = 22f
+            textSize = 21f
             gravity = Gravity.CENTER
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.onAccent)
@@ -116,8 +117,8 @@ object UiShell {
                 strokeWidthPx = 0
             )
             layoutParams = LinearLayout.LayoutParams(96, 96).apply {
-                leftMargin = 8
-                rightMargin = 8
+                leftMargin = 6
+                rightMargin = 6
             }
             setOnClickListener {
                 showAddChooser(
@@ -140,10 +141,21 @@ object UiShell {
             navigateTo(activity, NotesActivity::class.java, currentSection == AppSection.NOTES)
         }
 
+        val calendarTab = navTab(
+            label = "Calendar",
+            isActive = currentSection == AppSection.CALENDAR
+        ) {
+            onQuickCreateEvent()
+            if (currentSection != AppSection.DASHBOARD) {
+                navigateTo(activity, MainActivity::class.java, false)
+            }
+        }
+
         pill.addView(homeTab)
         pill.addView(financeTab)
         pill.addView(addCircle)
         pill.addView(notesTab)
+        pill.addView(calendarTab)
         wrapper.addView(pill)
 
         return wrapper
@@ -156,7 +168,7 @@ object UiShell {
         onThemeChanged: (() -> Unit)?
     ) {
         val popup = PopupMenu(activity, anchor)
-        popup.menu.add(0, 1, 0, "Dashboard")
+        popup.menu.add(0, 1, 0, "Home")
         popup.menu.add(0, 2, 1, "Finance")
         popup.menu.add(0, 3, 2, "Notes")
         popup.menu.add(1, 10, 3, "Theme: ${ThemeTokens.loadMode(activity).label}")
@@ -197,8 +209,8 @@ object UiShell {
         onQuickCreateFinance: () -> Unit
     ) {
         val options = arrayOf(
-            "New Finance Entry",
-            "Create Note"
+            "New Money Entry",
+            "New Note"
         )
         AlertDialog.Builder(activity)
             .setTitle("Quick Add")
