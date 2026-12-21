@@ -235,8 +235,25 @@ object ThemeTokens {
         when {
             filled -> {
                 val bg = tintColor ?: palette.accent
-                chip.set
+                chip.setTextColor(palette.onAccent)
+                chip.background = surfaceDrawable(bg, bg, 999f, 0)
+            }
+            tintColor != null -> {
+                chip.setTextColor(tintColor)
+                chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 999f, 1)
+            }
+            else ->{
+                chip.setTextColor(palette.textPrimary)
+                chip.background = surfaceDrawable(palette.surfaceElevated, palette.border, 999f, 1)
             }
         }
+    }
+
+    fun styleIconStepper(chip: TextView, palette: ThemePalette) {
+        chip.textSize = 15f
+        chip.gravity = Gravity.CENTER
+        chip.minHeight = 72
+        chip.minWidth = 72
+        chip.setPadding()
     }
 }
