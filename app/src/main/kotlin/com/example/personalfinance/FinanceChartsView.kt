@@ -112,7 +112,19 @@ class HorizontalBarChartView(context: Context) : View(context) {
         val maxVal = bars.maxOf { abs(it.value) }.coerceAtLeast(1f)
         val rowHeight = (height.toFloat() / bars.size).coerceAtLeast(48f)
         val barTopOffset = 34f
-        val barHeight = (row)
+        val barHeight = (rowHeight - barTopOffset - 14f).coerceAtLeast(16f)
+        val barLeft = 16f
+        val barRightLimit = (width - 16f).coerceAtLeast(barLeft + 20f)
+        val barMaxWidth = barRightLimit - barLeft
+
+        bars.forEachIndexed { idx, bar ->
+            val top = idx * rowHeight + barTopOffset
+            canvas.drawText(bar.label, barLeft, idx * rowHeight + 24f, labelPaint)
+
+            valText = if (abs(bar.value) >= 1000f) {
+                String.format()
+            }
+        }
     }
 }
 
