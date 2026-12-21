@@ -30,8 +30,7 @@ data class InvestmentFund(
     var market: String = "India",
     var allocationPercent: Double = 0.0,
     var symbol: String = "",
-    var lastPrice: Double? = null,
-    var lastUpdatedAt: Long? = null
+    var lastPrice: Double? = null
 )
 
 object FinanceStorage {
@@ -115,7 +114,6 @@ object FinanceStorage {
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
             val lastPriceVal = if (obj.has("lastPrice") && !obj.isNull("lastPrice")) obj.optDouble("lastPrice") else null
-            val updatedVal = if (obj.has("lastUpdatedAt") && !obj.isNull("lastUpdatedAt")) obj.optLong("lastUpdatedAt") else null
             result.add(
                 InvestmentFund(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -123,8 +121,7 @@ object FinanceStorage {
                     market = obj.optString("market", "India"),
                     allocationPercent = obj.optDouble("allocationPercent", 0.0),
                     symbol = obj.optString("symbol", ""),
-                    lastPrice = lastPriceVal,
-                    lastUpdatedAt = updatedVal
+                    lastPrice = lastPriceVal
                 )
             )
         }
@@ -142,7 +139,6 @@ object FinanceStorage {
                     put("allocationPercent", fund.allocationPercent)
                     put("symbol", fund.symbol)
                     if (fund.lastPrice != null) put("lastPrice", fund.lastPrice) else put("lastPrice", JSONObject.NULL)
-                    if (fund.lastUpdatedAt != null) put("lastUpdatedAt", fund.lastUpdatedAt) else put("lastUpdatedAt", JSONObject.NULL)
                 }
             )
         }

@@ -101,15 +101,6 @@ object CalendarStorage {
             .apply()
     }
 
-    fun markCompleted(context: Context, eventId: String) {
-        val events = loadEvents(context)
-        events.firstOrNull { it.id == eventId }?.apply {
-            status = AlarmStatus.COMPLETED
-            alarmEnabled = false
-        }
-        saveEvents(context, events)
-    }
-
     fun markSkipped(context: Context, eventId: String) {
         val events = loadEvents(context)
         events.firstOrNull { it.id == eventId }?.apply {
