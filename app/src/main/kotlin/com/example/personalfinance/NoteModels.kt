@@ -36,14 +36,7 @@ data class NoteItem(
     var archived: Boolean = false,
     var reminderAtMillis: Long? = null,
     var remainderRing: Boolean = true,
-    var remainderRepeat: Boolean = false,
-    var repeatMode: String = "ONCE",
-    var reminderEndMillis: Long? = null,
-    var reminderIndefinite: Boolean = true,
     val remainderDays: MutableList<Int> = mutableListOf(),
-    val irregularTimes: MutableList<Long> = mutableListOf(),
-    var deleteAfterNotify: Boolean = false,
-    var deleteAtMillis: Long? = null,
     val labels: MutableList<String> = mutableListOf(),
     var textStyle: TextStyleMode = TextStyleMode.BODY,
     var isBold: Boolean = false,
@@ -51,45 +44,10 @@ data class NoteItem(
     var isUnderlined: Boolean = false,
     var imageUri: String = "",
     var audioUri: String = "",
-    var drawingSummary: String = "",
     var customOrder: Int = 0,
     var createdAt: Long = System.currentTimeMillis(),
     var updatedAt: Long = System.currentTimeMillis()
-) {
-    fun duplicate(): NoteItem {
-        val now = System.currentTimeMillis()
-        return NoteItem(
-            id = UUID.randomUUID().toString(),
-            title = if (title.isBlank()) "" else "$title (Copy)",
-            content = content,
-            checklist = checklist.map { it.copy(id = UUID.randomUUID().toString()) }.toMutableList(),
-            colorHex = colorHex,
-            pinned = false,
-            archived = false,
-            reminderAtMillis = null,
-            remainderRing = true,
-            remainderRepeat = false,
-            repeatMode = "ONCE",
-            reminderEndMillis = null,
-            reminderIndefinite = true,
-            remainderDays = mutableListOf(),
-            irregularTimes = mutableListOf(),
-            deleteAfterNotify = false,
-            deleteAtMillis = null,
-            labels = labels.toMutableList(),
-            textStyle = textStyle,
-            isBold = isBold,
-            isItalic = isItalic,
-            isUnderlined = isUnderlined,
-            imageUri = imageUri,
-            audioUri = audioUri,
-            drawingSummary = drawingSummary,
-            customOrder = customOrder + 1,
-            createdAt = now,
-            updatedAt = now
-        )
-    }
-}
+)
 
 object NoteStorage {
     private const val PREFS_NAME = "keep_notes_prefs"
@@ -108,14 +66,6 @@ object NoteStorage {
         "#632E52" to "Blossom",
         "#FFF475" to "Yellow",
         "#CBF0F8" to "Sky"
-    )
-
-    val KEEP_BACKGROUNDS = listOf(
-        "None",
-        "Groceries",
-        "Finance",
-        "Travel",
-        "Work"
     )
 
     fun loadSortMode(context: Context): NoteSortMode {
@@ -168,11 +118,6 @@ object NoteStorage {
             for (j in 0 until remDaysArr.length()) {
                 remDays.add(remDaysArr.optInt(j))
             }
-            val irrTimes = mutableListOf<Long>()
-            val irrArr = obj.optJSONArray("irregularTimes") ?: JSONArray()
-            for (j in 0 until irrArr.length()) {
-                irrTimes.add(irrArr.optLong(j))
-            }
             result.add(
                 NoteItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -184,14 +129,7 @@ object NoteStorage {
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
                     remainderRing = obj.optBoolean("remainderRing", true),
-                    remainderRepeat = obj.optBoolean("remainderRepeat", false),
-                    repeatMode = obj.optString("repeatMode", "ONCE"),
-                    reminderEndMillis = if (obj.has("reminderEndMillis") && !obj.isNull("reminderEndMillis")) obj.optLong("reminderEndMillis") else null,
-                    reminderIndefinite = obj.optBoolean("reminderIndefinite", true),
                     remainderDays = remDays,
-                    irregularTimes = irrTimes,
-                    deleteAfterNotify = obj.optBoolean("deleteAfterNotify", false),
-                    deleteAtMillis = if (obj.has("deleteAtMillis") && !obj.isNull("deleteAtMillis")) obj.optLong("deleteAtMillis") else null,
                     labels = labels,
                     textStyle = style,
                     isBold = obj.optBoolean("isBold", false),
@@ -199,7 +137,6 @@ object NoteStorage {
                     isUnderlined = obj.optBoolean("isUnderlined", false),
                     imageUri = obj.optString("imageUri", ""),
                     audioUri = obj.optString("audioUri", ""),
-                    drawingSummary = obj.optString("drawingSummary", ""),
                     customOrder = obj.optInt("customOrder", i),
                     createdAt = obj.optLong("createdAt", obj.optLong("updatedAt", System.currentTimeMillis())),
                     updatedAt = obj.optLong("updatedAt", System.currentTimeMillis())
@@ -238,21 +175,10 @@ object NoteStorage {
                     put("archived", note.archived)
                     val remDaysArr = JSONArray()
                     for (d in note.remainderDays) remDaysArr.put(d)
-                    val irrArr = JSONArray()
-                    for (t in note.irregularTimes) irrArr.put(t)
                     if (note.reminderAtMillis != null) put("reminderAtMillis", note.reminderAtMillis)
                     else put("reminderAtMillis", JSONObject.NULL)
                     put("reminderRing", note.remainderRing)
-                    put("reminderRepeat", note.remainderRepeat)
-                    put("repeatMode", note.repeatMode)
-                    if (note.reminderEndMillis != null) put("reminderEndMillis", note.reminderEndMillis)
-                    else put("reminderEndMillis", JSONObject.NULL)
-                    put("reminderIndefinite", note.reminderIndefinite)
                     put("reminderDays", remDaysArr)
-                    put("irregularTimes", irrArr)
-                    put("deleteAfterNotify", note.deleteAfterNotify)
-                    if (note.deleteAtMillis != null) put("deleteAtMillis", note.deleteAtMillis)
-                    else put("deleteAtMillis", JSONObject.NULL)
                     put("labels", labelsArr)
                     put("textStyle", note.textStyle.name)
                     put("isBold", note.isBold)
@@ -260,7 +186,6 @@ object NoteStorage {
                     put("isUnderlined", note.isUnderlined)
                     put("imageUri", note.imageUri)
                     put("audioUri", note.audioUri)
-                    put("drawingSummary", note.drawingSummary)
                     put("customOrder", note.customOrder)
                     put("createdAt", note.createdAt)
                     put("updatedAt", note.updatedAt)
@@ -289,13 +214,6 @@ object NoteStorage {
                     .thenByDescending { it.updatedAt }
             )
         }.toMutableList()
-    }
-
-    fun formatEditedLabel(updatedAt: Long): String {
-        val diff = (System.currentTimeMillis() - updatedAt).coerceAtLeast(0L)
-        if (diff < 60_000L) return "Edited just now"
-        val fmt = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
-        return "Edited ${fmt.format(Date(updatedAt))}"
     }
 
     private fun seedSampleNotes(context: Context): MutableList<NoteItem> {

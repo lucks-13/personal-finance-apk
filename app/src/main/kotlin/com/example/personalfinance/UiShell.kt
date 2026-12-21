@@ -185,99 +185,6 @@ object UiShell {
         return wrapper
     }
 
-    fun openCalendarHubDialog(activity: Activity, onChanged: () -> Unit) {
-        val p = ThemeTokens.palette(activity)
-        val events = CalendarStorage.loadEvents(activity)
-        val upcoming = events.filter { it.status == AlarmStatus.UPCOMING }
-        val completed = events.filter { it.status == AlarmStatus.COMPLETED }
-        val skipped = events.filter { it.status == AlarmStatus.SKIPPED }
-
-        val root = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(28, 22, 28, 18)
-        }
-
-        fun addSection(title: String, items: List<CalendarEventItem>, mode: String) {
-            root.addView(ThemeTokens.sectionLabel(activity, "$title (${items.size})"))
-            if (items.isEmpty()) {
-                root.addView(TextView(activity).apply {
-                    text = "None"
-                    textSize = 13f
-                    setTextColor(p.textMuted)
-                    setPadding(4, 4, 0, 10)
-                })
-                return
-            }
-            for (ev in items) {
-                val row = LinearLayout(activity).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                    setPadding(16, 12, 16, 12)
-                    background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 14f, 1)
-                    layoutParams = LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                    ).apply { bottomMargin = 10 }
-                }
-                val info = TextView(activity).apply {
-                    text = "${ev.title.ifBlank { "Alarm" }}\n${CalendarStorage.formatDateLabel(ev.startAtMillis)} · ${CalendarStorage.formatTimeLabel(ev.startAtMillis)}"
-                    textSize = 13f
-                    setTextColor(p.textPrimary)
-                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
-                }
-                val actionBtn = TextView(activity).apply {
-                    text = when (mode) {
-                        "COMPLETED" -> "Delete Now"
-                        "SKIPPED" -> "Retry"
-                        else -> "Stop"
-                    }
-                    ThemeTokens.styleHeaderChip(this, p, primary = false)
-                    setTextColor(if (mode == "COMPLETED") p.negative else p.warning)
-                    setOnClickListener {
-                        when (mode) {
-                            "COMPLETED" -> {
-                                CalendarStorage.deleteNow(activity, ev.id)
-                                Toast.makeText(activity, "Deleted", Toast.LENGTH_SHORT).show()
-                            }
-                            "SKIPPED" -> {
-                                CalendarStorage.updateAlarmTime(
-                                    activity,
-                                    ev.id,
-                                    System.currentTimeMillis() + 300_000L
-                                )
-                                Toast.makeText(activity, "Rescheduled +5m", Toast.LENGTH_SHORT).show()
-                            }
-                            else -> {
-                                AlarmReceiver.stopActiveAlarm(activity)
-                                CalendarStorage.markCompleted(activity, ev.id)
-                                Toast.makeText(activity, "Marked completed", Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                        onChanged()
-                        openCalendarHubDialog(activity, onChanged)
-                    }
-                }
-                row.addView(info)
-                row.addView(actionBtn)
-                root.addView(row)
-            }
-        }
-
-        addSection("Upcoming Alarms", upcoming, "UPCOMING")
-        addSection("Completed (Waiting to Delete)", completed, "COMPLETED")
-        addSection("Skipped / Unable to Ring", skipped, "SKIPPED")
-
-        val scroll = ScrollView(activity).apply { addView(root) }
-        val dialog = AlertDialog.Builder(activity)
-            .setTitle("Calendar & Alarms")
-            .setView(scroll)
-            .setPositiveButton("+ New Alarm") { _, _ -> openCreateAlarmDialog(activity, onChanged) }
-            .setNegativeButton("Close", null)
-            .create()
-        dialog.show()
-        styleDialog(dialog, activity)
-    }
-
     fun openCreateAlarmDialog(activity: Activity, onChanged: () -> Unit) {
         val p = ThemeTokens.palette(activity)
         val layout = LinearLayout(activity).apply {
@@ -294,12 +201,11 @@ object UiShell {
             setTextColor(p.textPrimary)
             setHintTextColor(p.textMuted)
         }
-        val cal = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }
-        var chosenMillis = cal.timeInMillis
+        var chosenMillis = Calendar.getInstance().apply { add(Calendar.MINUTE, 10) }.timeInMillis
 
         val timeBtn = TextView(activity).apply {
             text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            ThemeTokens.stylePillChip(this, p, filled = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -430,9 +336,4 @@ object UiShell {
             Intent(activity, target).apply { flags = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT }
         )
     }
-
-    fun cardDrawable(bgHex: String = "#FFFFFF", borderHex: String = "#DADCE0", radius: Float = 20f) =
-        ThemeTokens.surfaceDrawable(Color.parseColor(bgHex), Color.parseColor(borderHex), radius, 1)
-
-    fun sectionLabel(activity: Activity, text: String): TextView = ThemeTokens.sectionLabel(activity, text)
 }

@@ -54,8 +54,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::rootContainer.isInitialized) {
-            buildScreen()
+        if (::dashboardContent.isInitialized) {
+            renderDashboardCards()
         }
     }
 
