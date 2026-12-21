@@ -107,6 +107,12 @@ class HorizontalBarChartView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        if (bars.isEmpty()) return
+
+        val maxVal = bars.maxOf { abs(it.value) }.coerceAtLeast(1f)
+        val rowHeight = (height.toFloat() / bars.size).coerceAtLeast(48f)
+        val barTopOffset = 34f
+        val barHeight = (row)
     }
 }
 
