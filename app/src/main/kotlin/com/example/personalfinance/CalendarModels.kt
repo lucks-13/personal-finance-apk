@@ -15,13 +15,20 @@ import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
+enum class AlarmStatus {
+    UPCOMING,
+    COMPLETED,
+    SKIPPED
+}
+
 data class CalendarEventItem(
     val id: String = UUID.randomUUID().toString(),
     var title: String = "",
     var notes: String = "",
     var startAtMillis: Long = System.currentTimeMillis() + 3_600_000L,
     var alarmEnabled: Boolean = true,
-    var amountTag: String = ""
+    var amountTag: String = "",
+    var status: AlarmStatus = AlarmStatus.UPCOMING
 )
 
 object CalendarStorage {
@@ -35,6 +42,9 @@ object CalendarStorage {
         val arr = JSONArray(raw)
         for (i in 0 until arr.length()) {
             val obj = arr.getJSONObject(i)
+            val statusName = obj.optString("status", AlarmStatus.UPCOMING.name)
+            val parsedStatus = AlarmStatus.entries.firstOrNull { it.name == statusName }
+                ?: AlarmStatus.UPCOMING
             list.add(
                 CalendarEventItem(
                     id = obj.optString("id", UUID.randomUUID().toString()),
@@ -42,11 +52,28 @@ object CalendarStorage {
                     notes = obj.optString("notes", ""),
                     startAtMillis = obj.optLong("startAtMillis", System.currentTimeMillis() + 3_600_000L),
                     alarmEnabled = obj.optBoolean("alarmEnabled", true),
-                    amountTag = obj.optString("amountTag", "")
+                    amountTag = obj.optString("amountTag", ""),
+                    status = parsedStatus
                 )
             )
         }
-        return list.sortedBy { it.startAtMillis }.toMutableList()
+        return normalizeStatuses(context, list).sortedBy { it.startAtMillis }.toMutableList()
+    }
+
+    private fun normalizeStatuses(
+        context: Context,
+        events: MutableList<CalendarEventItem>
+    ): MutableList<CalendarEventItem> {
+        val now = System.currentTimeMillis()
+        var changed = false
+        for (ev in events) {
+            if (ev.status == AlarmStatus.UPCOMING && ev.startAtMillis < now - 60_000L) {
+                ev.status = if (ev.alarmEnabled) AlarmStatus.SKIPPED else AlarmStatus.COMPLETED
+                changed = true
+            }
+        }
+        if (changed) saveEvents(context, events)
+        return events
     }
 
     fun saveEvents(context: Context, events: List<CalendarEventItem>) {
@@ -61,6 +88,7 @@ object CalendarStorage {
                     put("startAtMillis", item.startAtMillis)
                     put("alarmEnabled", item.alarmEnabled)
                     put("amountTag", item.amountTag)
+                    put("status", item.status.name)
                 }
             )
         }
@@ -68,6 +96,30 @@ object CalendarStorage {
             .edit()
             .putString(KEY_EVENTS, arr.toString())
             .apply()
+    }
+
+    fun markCompleted(context: Context, eventId: String) {
+        val events = loadEvents(context)
+        events.firstOrNull { it.id == eventId }?.apply {
+            status = AlarmStatus.COMPLETED
+            alarmEnabled = false
+        }
+        saveEvents(context, events)
+    }
+
+    fun markSkipped(context: Context, eventId: String) {
+        val events = loadEvents(context)
+        events.firstOrNull { it.id == eventId }?.apply {
+            status = AlarmStatus.SKIPPED
+            alarmEnabled = false
+        }
+        saveEvents(context, events)
+    }
+
+    fun deleteNow(context: Context, eventId: String) {
+        CalendarAlarmScheduler.cancelEventAlarm(context, eventId)
+        val events = loadEvents(context).filterNot { it.id == eventId }
+        saveEvents(context, events)
     }
 
     fun dayStartMillis(timestampMillis: Long): Long {
@@ -81,13 +133,11 @@ object CalendarStorage {
         return cal.timeInMillis
     }
 
-    fun formatDateLabel(timestampMillis: Long): String {
-        return SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date(timestampMillis))
-    }
+    fun formatDateLabel(timestampMillis: Long): String =
+        SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date(timestampMillis))
 
-    fun formatTimeLabel(timestampMillis: Long): String {
-        return SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(timestampMillis))
-    }
+    fun formatTimeLabel(timestampMillis: Long): String =
+        SimpleDateFormat("hh:mm a", Locale.getDefault()).format(Date(timestampMillis))
 
     private fun seedSampleEvents(context: Context): MutableList<CalendarEventItem> {
         val now = System.currentTimeMillis()
@@ -97,14 +147,16 @@ object CalendarStorage {
                 notes = "Verify monthly investments and card due dates",
                 startAtMillis = now + 3_600_000L,
                 alarmEnabled = true,
-                amountTag = "Finance"
+                amountTag = "Finance",
+                status = AlarmStatus.UPCOMING
             ),
             CalendarEventItem(
                 title = "Expense Review",
                 notes = "Log receipts and notes before closing the day",
                 startAtMillis = now + 86_400_000L,
-                alarmEnabled = false,
-                amountTag = "Routine"
+                alarmEnabled = true,
+                amountTag = "Routine",
+                status = AlarmStatus.UPCOMING
             )
         )
         saveEvents(context, starter)
@@ -113,13 +165,11 @@ object CalendarStorage {
 }
 
 object CalendarAlarmScheduler {
-
     fun scheduleEventAlarm(context: Context, event: CalendarEventItem): Boolean {
         if (!event.alarmEnabled) {
             cancelEventAlarm(context, event.id)
             return true
         }
-
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
@@ -140,24 +190,19 @@ object CalendarAlarmScheduler {
             putExtra("EVENT_TAG", event.amountTag)
         }
         val alarmPendingIntent = PendingIntent.getBroadcast(
-            context,
-            reqCode,
-            receiverIntent,
+            context, reqCode, receiverIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val showIntent = Intent(context, CalendarActivity::class.java).apply {
+        val showIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val showPendingIntent = PendingIntent.getActivity(
-            context,
-            reqCode + 100_000,
-            showIntent,
+            context, reqCode + 100_000, showIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val info = AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent)
-        alarmManager.setAlarmClock(info, alarmPendingIntent)
+        alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(triggerAt, showPendingIntent), alarmPendingIntent)
         return true
     }
 
@@ -170,9 +215,7 @@ object CalendarAlarmScheduler {
             set(Calendar.MILLISECOND, 0)
         }
         for (offset in 0..7) {
-            val check = (candidate.clone() as Calendar).apply {
-                add(Calendar.DAY_OF_YEAR, offset)
-            }
+            val check = (candidate.clone() as Calendar).apply { add(Calendar.DAY_OF_YEAR, offset) }
             if (check.timeInMillis > now.timeInMillis && check.get(Calendar.DAY_OF_WEEK) in days) {
                 return check.timeInMillis
             }
@@ -201,11 +244,8 @@ object CalendarAlarmScheduler {
             return false
         }
 
-        val targetMillis = if (repeatDays.isNotEmpty()) {
-            nextTriggerForDays(repeatDays, hour, minute)
-        } else {
-            maxOf(triggerAtMillis, System.currentTimeMillis() + 1_000L)
-        }
+        val targetMillis = if (repeatDays.isNotEmpty()) nextTriggerForDays(repeatDays, hour, minute)
+        else maxOf(triggerAtMillis, System.currentTimeMillis() + 1_000L)
 
         val reqCode = requestCodeFor(noteId)
         val receiverIntent = Intent(context, AlarmReceiver::class.java).apply {
@@ -221,9 +261,7 @@ object CalendarAlarmScheduler {
             }
         }
         val alarmPendingIntent = PendingIntent.getBroadcast(
-            context,
-            reqCode,
-            receiverIntent,
+            context, reqCode, receiverIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
@@ -231,14 +269,11 @@ object CalendarAlarmScheduler {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val showPendingIntent = PendingIntent.getActivity(
-            context,
-            reqCode + 100_000,
-            showIntent,
+            context, reqCode + 100_000, showIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val info = AlarmManager.AlarmClockInfo(targetMillis, showPendingIntent)
-        alarmManager.setAlarmClock(info, alarmPendingIntent)
+        alarmManager.setAlarmClock(AlarmManager.AlarmClockInfo(targetMillis, showPendingIntent), alarmPendingIntent)
         return true
     }
 
@@ -246,17 +281,13 @@ object CalendarAlarmScheduler {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val intent = Intent(context, AlarmReceiver::class.java)
         val pendingIntent = PendingIntent.getBroadcast(
-            context,
-            requestCodeFor(eventId),
-            intent,
+            context, requestCodeFor(eventId), intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         alarmManager.cancel(pendingIntent)
         pendingIntent.cancel()
     }
 
-    private fun requestCodeFor(eventId: String): Int {
-        val positiveHash = eventId.hashCode() and 0x0FFFFFFF
-        return 10_000 + (positiveHash % 80_000)
-    }
+    private fun requestCodeFor(eventId: String): Int =
+        10_000 + ((eventId.hashCode() and 0x0FFFFFFF) % 80_000)
 }

@@ -4,6 +4,9 @@ import android.Manifest
 import android.app.AlertDialog
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -23,6 +26,7 @@ import android.view.View
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -51,7 +55,7 @@ class NotesActivity : AppCompatActivity() {
     private var statusBarTopPx: Int = 0
     private var navBarBottomPx: Int = 0
 
-    private lateinit var rootContainer: LinearLayout
+    private lateinit var rootContainer: FrameLayout
     private lateinit var notesContainer: LinearLayout
     private lateinit var sortModeBtn: TextView
     private lateinit var archiveToggleBtn: TextView
@@ -92,27 +96,25 @@ class NotesActivity : AppCompatActivity() {
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
 
-        rootContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
+        rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
-            setPadding(22, 22, 22, 12)
         }
         ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
             val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             statusBarTopPx = sysBars.top
             navBarBottomPx = sysBars.bottom
-            view.setPadding(22, statusBarTopPx + 14, 22, navBarBottomPx + 8)
+            view.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
             insets
         }
-        rootContainer.setPadding(22, statusBarTopPx + 14, 22, navBarBottomPx + 8)
+        rootContainer.setPadding(0, statusBarTopPx, 0, navBarBottomPx)
         ViewCompat.requestApplyInsets(rootContainer)
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+            setPadding(22, 18, 22, 12)
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
             )
         }
 
@@ -120,20 +122,6 @@ class NotesActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, 0, 0, 14)
-        }
-
-        val backBtn = TextView(this).apply {
-            text = "Back"
-            textSize = 15f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.accent)
-            background = ThemeTokens.surfaceDrawable(p.surface, p.border, 14f, 1)
-            setPadding(22, 14, 22, 14)
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { rightMargin = 10 }
-            setOnClickListener { finish() }
         }
 
         val headerTitle = TextView(this).apply {
@@ -146,11 +134,7 @@ class NotesActivity : AppCompatActivity() {
 
         sortModeBtn = TextView(this).apply {
             text = sortMode.label
-            textSize = 13f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.textPrimary)
-            background = ThemeTokens.surfaceDrawable(p.surfaceElevated, p.border, 14f, 1)
-            setPadding(20, 14, 20, 14)
+            ThemeTokens.styleHeaderChip(this, p, primary = false)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -160,11 +144,7 @@ class NotesActivity : AppCompatActivity() {
 
         archiveToggleBtn = TextView(this).apply {
             text = if (showArchivedOnly) "Active" else "Archive"
-            textSize = 13f
-            setTypeface(null, Typeface.BOLD)
-            setTextColor(p.onAccent)
-            background = ThemeTokens.surfaceDrawable(p.accent, p.accent, 14f, 0)
-            setPadding(20, 14, 20, 14)
+            ThemeTokens.styleHeaderChip(this, p, primary = true)
             setOnClickListener {
                 showArchivedOnly = !showArchivedOnly
                 text = if (showArchivedOnly) "Active" else "Archive"
@@ -172,14 +152,13 @@ class NotesActivity : AppCompatActivity() {
             }
         }
 
-        headerRow.addView(backBtn)
         headerRow.addView(headerTitle)
         headerRow.addView(sortModeBtn)
         headerRow.addView(archiveToggleBtn)
         contentWrap.addView(headerRow)
 
         val searchInput = EditText(this).apply {
-            hint = "Search..."
+            hint = "Search notes, labels, or checklists..."
             setHintTextColor(p.textMuted)
             setTextColor(p.textPrimary)
             setSingleLine(true)
@@ -210,6 +189,8 @@ class NotesActivity : AppCompatActivity() {
         contentWrap.addView(labelScroll)
 
         val scrollView = ScrollView(this).apply {
+            clipToPadding = false
+            setPadding(0, 0, 0, 220)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
@@ -243,7 +224,13 @@ class NotesActivity : AppCompatActivity() {
             onThemeChanged = {
                 buildScreen()
             }
-        )
+        ).apply {
+            layoutParams = FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM
+            )
+        }
         rootContainer.addView(bottomBar)
 
         setContentView(rootContainer)
@@ -251,19 +238,29 @@ class NotesActivity : AppCompatActivity() {
         renderNotes()
     }
 
+    private fun copyToClipboard(label: String, text: String) {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+        Toast.makeText(this, "Copied $label", Toast.LENGTH_SHORT).show()
+    }
+
     private fun openSortChooser() {
+        val p = ThemeTokens.palette(this)
         val labels = NoteSortMode.entries.map { it.label }.toTypedArray()
         val currentIdx = NoteSortMode.entries.indexOf(sortMode).coerceAtLeast(0)
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle("Sort by")
-            .setSingleChoiceItems(labels, currentIdx) { dialog, which ->
+            .setSingleChoiceItems(labels, currentIdx) { dlg, which ->
                 sortMode = NoteSortMode.entries[which]
                 NoteStorage.saveSortMode(this, sortMode)
                 sortModeBtn.text = sortMode.label
                 persistAndRefresh()
-                dialog.dismiss()
+                dlg.dismiss()
             }
-            .show()
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
+        dialog.window?.decorView?.setBackgroundColor(p.surface)
     }
 
     private fun refreshLabelChips() {
@@ -390,12 +387,8 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun buildNoteList(notes: List<NoteItem>): LinearLayout {
-        val list = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-        }
-        notes.forEachIndexed { idx, note ->
-            list.addView(buildNoteCard(note, idx, notes.size))
-        }
+        val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        notes.forEachIndexed { idx, note -> list.addView(buildNoteCard(note, idx, notes.size)) }
         return list
     }
 
@@ -406,7 +399,7 @@ class NotesActivity : AppCompatActivity() {
             setPadding(22, 18, 22, 18)
             background = ThemeTokens.surfaceDrawable(
                 fillColor = ThemeTokens.noteSurfaceColor(this@NotesActivity, note.colorHex),
-                strokeColor = p.border,
+                strokeColor = if (note.pinned) p.borderStrong else p.border,
                 radiusPx = 16f,
                 strokeWidthPx = 1
             )
@@ -432,12 +425,30 @@ class NotesActivity : AppCompatActivity() {
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
 
+        val copyBtn = TextView(this).apply {
+            text = "Copy"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textSecondary)
+            setPadding(12, 2, 8, 2)
+            setOnClickListener {
+                val combined = buildString {
+                    if (note.title.isNotBlank()) append(note.title.trim())
+                    if (note.content.isNotBlank()) {
+                        if (isNotEmpty()) append("\n\n")
+                        append(note.content.trim())
+                    }
+                }
+                copyToClipboard("note", combined)
+            }
+        }
+
         val pinBtn = TextView(this).apply {
             text = if (note.pinned) "Pinned" else "Pin"
             textSize = 12f
             setTypeface(null, Typeface.BOLD)
             setTextColor(if (note.pinned) p.accent else p.textMuted)
-            setPadding(12, 2, 2, 2)
+            setPadding(10, 2, 2, 2)
             setOnClickListener {
                 note.pinned = !note.pinned
                 note.updatedAt = System.currentTimeMillis()
@@ -446,6 +457,7 @@ class NotesActivity : AppCompatActivity() {
         }
 
         topRow.addView(titleView)
+        topRow.addView(copyBtn)
         topRow.addView(pinBtn)
         card.addView(topRow)
 
@@ -495,13 +507,12 @@ class NotesActivity : AppCompatActivity() {
         if (note.labels.isNotEmpty()) metaParts.add(note.labels.joinToString(" ") { "#$it" })
 
         if (metaParts.isNotEmpty()) {
-            val metaView = TextView(this).apply {
+            card.addView(TextView(this).apply {
                 text = metaParts.joinToString(" · ")
                 textSize = 11f
                 setTextColor(p.textMuted)
                 setPadding(0, 8, 0, 0)
-            }
-            card.addView(metaView)
+            })
         }
 
         if (sortMode == NoteSortMode.CUSTOM && groupSize > 1) {
@@ -511,24 +522,22 @@ class NotesActivity : AppCompatActivity() {
                 setPadding(0, 8, 0, 0)
             }
             if (indexInGroup > 0) {
-                val upBtn = TextView(this).apply {
+                orderRow.addView(TextView(this).apply {
                     text = "Up"
                     textSize = 12f
                     setTextColor(p.textMuted)
                     setPadding(12, 2, 8, 2)
                     setOnClickListener { swapOrderInGroup(note, -1) }
-                }
-                orderRow.addView(upBtn)
+                })
             }
             if (indexInGroup < groupSize - 1) {
-                val downBtn = TextView(this).apply {
+                orderRow.addView(TextView(this).apply {
                     text = "Down"
                     textSize = 12f
                     setTextColor(p.textMuted)
                     setPadding(8, 2, 2, 2)
                     setOnClickListener { swapOrderInGroup(note, 1) }
-                }
-                orderRow.addView(downBtn)
+                })
             }
             card.addView(orderRow)
         }
@@ -550,6 +559,7 @@ class NotesActivity : AppCompatActivity() {
     }
 
     private fun openNoteEditor(existing: NoteItem?, startMode: String) {
+        val p = ThemeTokens.palette(this)
         val isNew = existing == null
         val target = existing ?: NoteItem()
 
@@ -595,27 +605,26 @@ class NotesActivity : AppCompatActivity() {
 
         val pinToggleBtn = Button(this).apply {
             text = if (isPinned) "Pinned" else "Pin"
+            ThemeTokens.styleActionButton(this, p, primary = isPinned)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { rightMargin = 8 }
             setOnClickListener {
                 isPinned = !isPinned
                 text = if (isPinned) "Pinned" else "Pin"
+                ThemeTokens.styleActionButton(this, p, primary = isPinned)
             }
         }
 
         val reminderBtn = Button(this).apply {
             text = if (reminderEnabled) "Reminder Set" else "Reminder"
+            ThemeTokens.styleActionButton(this, p, primary = reminderEnabled)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { rightMargin = 8 }
             setOnClickListener {
                 openNoteReminderDialog(
-                    enabled = reminderEnabled,
-                    currentMillis = reminderMillis,
-                    currentRing = reminderRing,
-                    currentRepeat = reminderRepeat,
-                    currentRepeatMode = repeatMode,
-                    currentEndMillis = reminderEndMillis,
-                    currentIndefinite = reminderIndefinite,
-                    currentDays = workingDays,
-                    currentIrregular = workingIrregular,
-                    currentDeleteAfterNotify = deleteAfterNotify,
-                    currentDeleteAtMillis = deleteAtMillis
+                    reminderEnabled, reminderMillis, reminderRing, reminderRepeat, repeatMode,
+                    reminderEndMillis, reminderIndefinite, workingDays, workingIrregular,
+                    deleteAfterNotify, deleteAtMillis
                 ) { enabled, millis, ring, repeat, mode, endMillis, indefinite, days, irregular, delAfter, delAt ->
                     reminderEnabled = enabled
                     reminderMillis = millis
@@ -624,19 +633,19 @@ class NotesActivity : AppCompatActivity() {
                     repeatMode = mode
                     reminderEndMillis = endMillis
                     reminderIndefinite = indefinite
-                    workingDays.clear()
-                    workingDays.addAll(days)
-                    workingIrregular.clear()
-                    workingIrregular.addAll(irregular)
+                    workingDays.clear(); workingDays.addAll(days)
+                    workingIrregular.clear(); workingIrregular.addAll(irregular)
                     deleteAfterNotify = delAfter
                     deleteAtMillis = delAt
                     text = if (reminderEnabled) "Reminder Set" else "Reminder"
+                    ThemeTokens.styleActionButton(this, p, primary = reminderEnabled)
                 }
             }
         }
 
         val archiveBtn = Button(this).apply {
             text = if (isArchived) "Unarchive" else "Archive"
+            ThemeTokens.styleActionButton(this, p, primary = false)
             setOnClickListener {
                 isArchived = !isArchived
                 text = if (isArchived) "Unarchive" else "Archive"
@@ -648,36 +657,64 @@ class NotesActivity : AppCompatActivity() {
         topActionRow.addView(archiveBtn)
         dialogLayout.addView(topActionRow)
 
+        val titleRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
         val titleInput = EditText(this).apply {
             hint = "Title"
             setText(target.title)
+            setTextColor(p.textPrimary)
+            setHintTextColor(p.textMuted)
             textSize = 18f
             setTypeface(null, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
-        dialogLayout.addView(titleInput)
+        val copyTitleBtn = TextView(this).apply {
+            text = "Copy"
+            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            setOnClickListener { copyToClipboard("title", titleInput.text.toString()) }
+        }
+        titleRow.addView(titleInput)
+        titleRow.addView(copyTitleBtn)
+        dialogLayout.addView(titleRow)
 
+        val bodyHeaderRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 12, 0, 4)
+        }
+        bodyHeaderRow.addView(TextView(this).apply {
+            text = "Body"
+            textSize = 12f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(p.textMuted)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        })
         val contentInput = EditText(this).apply {
             hint = "Note"
             setText(formatNoteSpannable(target, target.content))
+            setTextColor(p.textPrimary)
+            setHintTextColor(p.textMuted)
             minLines = 4
             gravity = Gravity.TOP
             textSize = noteBodySize(textStyle)
             setTypeface(null, currentTypeface(isBold, isItalic))
         }
+        val copyBodyBtn = TextView(this).apply {
+            text = "Copy"
+            ThemeTokens.styleHeaderChip(this, p, primary = false)
+            setOnClickListener { copyToClipboard("body", contentInput.text.toString()) }
+        }
+        bodyHeaderRow.addView(copyBodyBtn)
+        dialogLayout.addView(bodyHeaderRow)
         dialogLayout.addView(contentInput)
 
-        val checklistSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(0, 8, 0, 8)
-        }
-
+        val checklistSection = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(0, 8, 0, 8) }
         fun rebuildChecklistRows() {
             checklistSection.removeAllViews()
             workingChecklist.forEachIndexed { idx, item ->
-                val row = LinearLayout(this).apply {
-                    orientation = LinearLayout.HORIZONTAL
-                    gravity = Gravity.CENTER_VERTICAL
-                }
+                val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
                 val cb = CheckBox(this).apply {
                     isChecked = item.checked
                     setOnCheckedChangeListener { _, checked -> item.checked = checked }
@@ -688,41 +725,27 @@ class NotesActivity : AppCompatActivity() {
                     layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                     addTextChangedListener(object : TextWatcher {
                         override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
-                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                            item.text = s?.toString().orEmpty()
-                        }
+                        override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) { item.text = s?.toString().orEmpty() }
                         override fun afterTextChanged(s: Editable?) {}
                     })
                 }
                 val removeBtn = Button(this).apply {
                     text = "Remove"
-                    setOnClickListener {
-                        workingChecklist.removeAt(idx)
-                        rebuildChecklistRows()
-                    }
+                    ThemeTokens.styleActionButton(this, p, primary = false)
+                    setOnClickListener { workingChecklist.removeAt(idx); rebuildChecklistRows() }
                 }
-                row.addView(cb)
-                row.addView(itemInput)
-                row.addView(removeBtn)
+                row.addView(cb); row.addView(itemInput); row.addView(removeBtn)
                 checklistSection.addView(row)
             }
         }
-
         rebuildChecklistRows()
         dialogLayout.addView(checklistSection)
 
-        val mediaStatusView = TextView(this).apply {
-            textSize = 12f
-            setTextColor(Color.parseColor("#202124"))
-            setPadding(0, 6, 0, 6)
-        }
-
+        val mediaStatusView = TextView(this).apply { textSize = 12f; setTextColor(p.textSecondary); setPadding(0, 6, 0, 6) }
         fun appendMarkdownToBody(snippet: String) {
             val current = contentInput.text.toString()
-            val updated = if (current.isBlank()) snippet else "$current\n$snippet"
-            contentInput.setText(updated)
+            contentInput.setText(if (current.isBlank()) snippet else "$current\n$snippet")
         }
-
         fun refreshMediaStatus() {
             val parts = mutableListOf<String>()
             if (workingChecklist.isNotEmpty()) parts.add("Checklist (${workingChecklist.size})")
@@ -735,7 +758,6 @@ class NotesActivity : AppCompatActivity() {
 
         val formatRowScroll = HorizontalScrollView(this).apply { setPadding(0, 8, 0, 8) }
         val formatRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
         fun applyContentFormat() {
             val rawText = contentInput.text.toString()
             contentInput.textSize = noteBodySize(textStyle)
@@ -748,57 +770,29 @@ class NotesActivity : AppCompatActivity() {
                 contentInput.setText(rawText)
             }
         }
-
         for (styleOpt in TextStyleMode.entries) {
-            val btn = Button(this).apply {
+            formatRow.addView(Button(this).apply {
                 text = styleOpt.label
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { rightMargin = 6 }
-                setOnClickListener {
-                    textStyle = styleOpt
-                    applyContentFormat()
-                }
-            }
-            formatRow.addView(btn)
+                ThemeTokens.styleActionButton(this, p, primary = textStyle == styleOpt)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
+                setOnClickListener { textStyle = styleOpt; applyContentFormat() }
+            })
         }
-        val boldBtn = Button(this).apply {
-            text = "B"
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
-            setOnClickListener { isBold = !isBold; applyContentFormat() }
+        for ((label, toggle) in listOf("B" to { isBold = !isBold }, "I" to { isItalic = !isItalic }, "U" to { isUnderlined = !isUnderlined })) {
+            formatRow.addView(Button(this).apply {
+                text = label
+                ThemeTokens.styleActionButton(this, p, primary = false)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
+                setOnClickListener { toggle(); applyContentFormat() }
+            })
         }
-        val italicBtn = Button(this).apply {
-            text = "I"
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
-            setOnClickListener { isItalic = !isItalic; applyContentFormat() }
-        }
-        val underlineBtn = Button(this).apply {
-            text = "U"
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
-            setOnClickListener { isUnderlined = !isUnderlined; applyContentFormat() }
-        }
-        val clearFmtBtn = Button(this).apply {
-            text = "Clear"
-            setOnClickListener {
-                textStyle = TextStyleMode.BODY
-                isBold = false
-                isItalic = false
-                isUnderlined = false
-                applyContentFormat()
-            }
-        }
-        formatRow.addView(boldBtn)
-        formatRow.addView(italicBtn)
-        formatRow.addView(underlineBtn)
-        formatRow.addView(clearFmtBtn)
         formatRowScroll.addView(formatRow)
         dialogLayout.addView(formatRowScroll)
 
         val colorScroll = HorizontalScrollView(this).apply { setPadding(0, 8, 0, 6) }
         val colorRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         for ((hex, name) in NoteStorage.KEEP_COLORS) {
-            val swatch = Button(this).apply {
+            colorRow.addView(Button(this).apply {
                 text = if (hex == selectedColor) "Selected" else ""
                 contentDescription = name
                 background = roundedBg(hex, "#5F6368", 36f)
@@ -807,152 +801,55 @@ class NotesActivity : AppCompatActivity() {
                     selectedColor = hex
                     dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this@NotesActivity, hex))
                 }
-            }
-            colorRow.addView(swatch)
+            })
         }
         colorScroll.addView(colorRow)
         dialogLayout.addView(colorScroll)
 
         val insertScroll = HorizontalScrollView(this).apply { setPadding(0, 4, 0, 8) }
         val insertRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
-        val addImageBtn = Button(this).apply {
+        insertRow.addView(Button(this).apply {
             text = "+ Image"
+            ThemeTokens.styleActionButton(this, p, primary = false)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
             setOnClickListener {
-                pendingImageCallback = { uriStr ->
-                    imageUriStr = uriStr
-                    appendMarkdownToBody("![Image]($uriStr)")
-                    refreshMediaStatus()
-                }
+                pendingImageCallback = { uriStr -> imageUriStr = uriStr; appendMarkdownToBody("![Image]($uriStr)"); refreshMediaStatus() }
                 pickImageLauncher.launch(arrayOf("image/*"))
             }
-        }
-        val addDrawingBtn = Button(this).apply {
-            text = "+ Drawing"
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
-            setOnClickListener {
-                promptDrawingNote(drawingText) { desc ->
-                    drawingText = desc
-                    appendMarkdownToBody("![Drawing]($desc)")
-                    refreshMediaStatus()
-                }
-            }
-        }
-        val addAudioBtn = Button(this).apply {
+        })
+        insertRow.addView(Button(this).apply {
             text = "+ Audio"
+            ThemeTokens.styleActionButton(this, p, primary = false)
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { rightMargin = 6 }
             setOnClickListener {
-                recordAudioClip(target.id) { path ->
-                    audioUriStr = path
-                    appendMarkdownToBody("[Audio]($path)")
-                    refreshMediaStatus()
-                }
+                recordAudioClip(target.id) { path -> audioUriStr = path; appendMarkdownToBody("[Audio]($path)"); refreshMediaStatus() }
             }
-        }
-        val addTickBtn = Button(this).apply {
+        })
+        insertRow.addView(Button(this).apply {
             text = "+ Tick box"
-            setOnClickListener {
-                workingChecklist.add(ChecklistEntry(text = ""))
-                rebuildChecklistRows()
-                refreshMediaStatus()
-            }
-        }
-        insertRow.addView(addImageBtn)
-        insertRow.addView(addDrawingBtn)
-        insertRow.addView(addAudioBtn)
-        insertRow.addView(addTickBtn)
+            ThemeTokens.styleActionButton(this, p, primary = false)
+            setOnClickListener { workingChecklist.add(ChecklistEntry(text = "")); rebuildChecklistRows(); refreshMediaStatus() }
+        })
         insertScroll.addView(insertRow)
         dialogLayout.addView(insertScroll)
 
-        val moreMenuBtn = Button(this).apply {
-            text = "More options (${NoteStorage.formatEditedLabel(target.updatedAt)})"
-            setOnClickListener {
-                val actions = arrayOf("Delete", "Make a copy", "Send", "Labels")
-                AlertDialog.Builder(this@NotesActivity)
-                    .setTitle(NoteStorage.formatEditedLabel(target.updatedAt))
-                    .setItems(actions) { _, which ->
-                        when (which) {
-                            0 -> {
-                                allNotes.removeAll { it.id == target.id }
-                                persistAndRefresh()
-                                Toast.makeText(this@NotesActivity, "Deleted", Toast.LENGTH_SHORT).show()
-                            }
-                            1 -> {
-                                val copyItem = target.duplicate().apply {
-                                    title = titleInput.text.toString().trim().let { if (it.isBlank()) "" else "$it (Copy)" }
-                                    content = contentInput.text.toString().trim()
-                                }
-                                allNotes.add(copyItem)
-                                persistAndRefresh()
-                                Toast.makeText(this@NotesActivity, "Copied", Toast.LENGTH_SHORT).show()
-                            }
-                            2 -> {
-                                val shareBody = buildString {
-                                    val t = titleInput.text.toString().trim()
-                                    val c = contentInput.text.toString().trim()
-                                    if (t.isNotEmpty()) append(t).append("\n\n")
-                                    if (c.isNotEmpty()) append(c).append("\n")
-                                    for (chk in workingChecklist) {
-                                        if (chk.text.isNotBlank()) {
-                                            append(if (chk.checked) "[x] " else "[ ] ").append(chk.text.trim()).append("\n")
-                                        }
-                                    }
-                                }
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_TEXT, shareBody.trim())
-                                }
-                                startActivity(Intent.createChooser(sendIntent, "Send note"))
-                            }
-                            3 -> {
-                                promptCommaListDialog(
-                                    title = "Labels",
-                                    hint = "Labels (comma separated)",
-                                    initial = workingLabels.joinToString(", ")
-                                ) { updated ->
-                                    workingLabels.clear()
-                                    workingLabels.addAll(updated)
-                                    refreshMediaStatus()
-                                }
-                            }
-                        }
-                    }
-                    .show()
-            }
-        }
-        dialogLayout.addView(moreMenuBtn)
         dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this, selectedColor))
-
         val scrollWrapper = ScrollView(this).apply { addView(dialogLayout) }
 
-        AlertDialog.Builder(this)
+        val dialog = AlertDialog.Builder(this)
             .setTitle(if (isNew) "Create Note" else "Edit Note")
             .setView(scrollWrapper)
             .setPositiveButton("Save") { _, _ ->
                 val cleanTitle = titleInput.text.toString().trim()
                 val cleanContent = contentInput.text.toString().trim()
-                val cleanChecklist = workingChecklist
-                    .map { it.copy(text = it.text.trim()) }
-                    .filter { it.text.isNotEmpty() }
-                    .toMutableList()
-
-                val hasAnything = cleanTitle.isNotEmpty() ||
-                    cleanContent.isNotEmpty() ||
-                    cleanChecklist.isNotEmpty() ||
-                    imageUriStr.isNotBlank() ||
-                    drawingText.isNotBlank() ||
-                    audioUriStr.isNotBlank()
-
-                if (!hasAnything) {
+                val cleanChecklist = workingChecklist.map { it.copy(text = it.text.trim()) }.filter { it.text.isNotEmpty() }.toMutableList()
+                if (cleanTitle.isEmpty() && cleanContent.isEmpty() && cleanChecklist.isEmpty() && imageUriStr.isBlank() && audioUriStr.isBlank()) {
                     Toast.makeText(this, "Empty note discarded", Toast.LENGTH_SHORT).show()
                     return@setPositiveButton
                 }
-
                 target.title = cleanTitle
                 target.content = cleanContent
-                target.checklist.clear()
-                target.checklist.addAll(cleanChecklist)
+                target.checklist.clear(); target.checklist.addAll(cleanChecklist)
                 target.colorHex = selectedColor
                 target.pinned = isPinned
                 target.archived = isArchived
@@ -962,405 +859,62 @@ class NotesActivity : AppCompatActivity() {
                 target.repeatMode = if (reminderEnabled) repeatMode else "ONCE"
                 target.reminderEndMillis = if (reminderEnabled && !reminderIndefinite) reminderEndMillis else null
                 target.reminderIndefinite = reminderIndefinite
-                target.remainderDays.clear()
-                target.remainderDays.addAll(workingDays)
-                target.irregularTimes.clear()
-                target.irregularTimes.addAll(workingIrregular)
+                target.remainderDays.clear(); target.remainderDays.addAll(workingDays)
+                target.irregularTimes.clear(); target.irregularTimes.addAll(workingIrregular)
                 target.deleteAfterNotify = deleteAfterNotify
                 target.deleteAtMillis = deleteAtMillis
-                target.textStyle = textStyle
-                target.isBold = isBold
-                target.isItalic = isItalic
-                target.isUnderlined = isUnderlined
-                target.imageUri = imageUriStr
-                target.audioUri = audioUriStr
-                target.drawingSummary = drawingText
-                target.labels.clear()
-                target.labels.addAll(workingLabels)
+                target.textStyle = textStyle; target.isBold = isBold; target.isItalic = isItalic; target.isUnderlined = isUnderlined
+                target.imageUri = imageUriStr; target.audioUri = audioUriStr; target.drawingSummary = drawingText
+                target.labels.clear(); target.labels.addAll(workingLabels)
                 target.updatedAt = System.currentTimeMillis()
-
-                if (isNew) {
-                    target.createdAt = target.updatedAt
-                    target.customOrder = allNotes.size
-                    allNotes.add(target)
-                }
-
+                if (isNew) { target.createdAt = target.updatedAt; target.customOrder = allNotes.size; allNotes.add(target) }
                 if (reminderEnabled && reminderMillis != null) {
-                    val cal = Calendar.getInstance().apply { timeInMillis = reminderMillis!! }
-                    CalendarAlarmScheduler.scheduleNoteReminder(
-                        context = this,
-                        noteId = target.id,
-                        title = cleanTitle.ifBlank { "Note Reminder" },
-                        body = cleanContent.ifBlank { "Note reminder" },
-                        triggerAtMillis = reminderMillis!!,
-                        ringEnabled = reminderRing,
-                        repeatDays = if (reminderRepeat && repeatMode == "REGULAR") workingDays else emptyList(),
-                        hour = cal.get(Calendar.HOUR_OF_DAY),
-                        minute = cal.get(Calendar.MINUTE)
-                    )
+                    val c = Calendar.getInstance().apply { timeInMillis = reminderMillis!! }
+                    CalendarAlarmScheduler.scheduleNoteReminder(this, target.id, cleanTitle.ifBlank { "Note Reminder" }, cleanContent.ifBlank { "Note reminder" }, reminderMillis!!, reminderRing, if (reminderRepeat && repeatMode == "REGULAR") workingDays else emptyList(), c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE))
                 } else {
                     CalendarAlarmScheduler.cancelEventAlarm(this, target.id)
                 }
-
                 persistAndRefresh()
             }
             .setNegativeButton("Cancel", null)
-            .show()
-
-        if (startMode == "IMAGE" && imageUriStr.isBlank()) {
-            pendingImageCallback = { uriStr ->
-                imageUriStr = uriStr
-                appendMarkdownToBody("![Image]($uriStr)")
-                refreshMediaStatus()
-            }
-            pickImageLauncher.launch(arrayOf("image/*"))
-        } else if (startMode == "DRAWING" && drawingText.isBlank()) {
-            promptDrawingNote("") { desc ->
-                drawingText = desc
-                appendMarkdownToBody("![Drawing]($desc)")
-                refreshMediaStatus()
-            }
-        } else if (startMode == "AUDIO" && audioUriStr.isBlank()) {
-            recordAudioClip(target.id) { path ->
-                audioUriStr = path
-                appendMarkdownToBody("[Audio]($path)")
-                refreshMediaStatus()
-            }
-        }
+            .create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
     private fun openNoteReminderDialog(
-        enabled: Boolean,
-        currentMillis: Long?,
-        currentRing: Boolean,
-        currentRepeat: Boolean,
-        currentRepeatMode: String,
-        currentEndMillis: Long?,
-        currentIndefinite: Boolean,
-        currentDays: List<Int>,
-        currentIrregular: List<Long>,
-        currentDeleteAfterNotify: Boolean,
+        enabled: Boolean, currentMillis: Long?, currentRing: Boolean, currentRepeat: Boolean,
+        currentRepeatMode: String, currentEndMillis: Long?, currentIndefinite: Boolean,
+        currentDays: List<Int>, currentIrregular: List<Long>, currentDeleteAfterNotify: Boolean,
         currentDeleteAtMillis: Long?,
         onResult: (Boolean, Long?, Boolean, Boolean, String, Long?, Boolean, List<Int>, List<Long>, Boolean, Long?) -> Unit
     ) {
-        val cal = Calendar.getInstance().apply {
-            timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L)
-        }
+        val p = ThemeTokens.palette(this)
+        val cal = Calendar.getInstance().apply { timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L) }
         var reminderEnabled = enabled
         var chosenMillis = cal.timeInMillis
-        var ringEnabled = currentRing
-        var isRepeated = currentRepeat
-        var mode = currentRepeatMode.ifBlank { "ONCE" }
-        var indefinite = currentIndefinite
-        var endMillis = currentEndMillis ?: (chosenMillis + 7L * 86_400_000L)
-        val selectedDays = currentDays.toMutableSet()
-        val irregularList = currentIrregular.toMutableList()
-        var delAfterNotify = currentDeleteAfterNotify
-        var delAtMillis = currentDeleteAtMillis
-
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(36, 24, 36, 12)
-        }
-
-        val enableCheck = CheckBox(this).apply {
-            text = "Enable reminder"
-            isChecked = reminderEnabled
-        }
-        layout.addView(enableCheck)
-
-        val detailsContainer = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (reminderEnabled) View.VISIBLE else View.GONE
-        }
-
-        val ringCheck = CheckBox(this).apply {
-            text = "Alarm (ring) — unchecked = Notification only"
-            isChecked = ringEnabled
-            setOnCheckedChangeListener { _, checked -> ringEnabled = checked }
-        }
-        detailsContainer.addView(ringCheck)
-
-        val repeatCheck = CheckBox(this).apply {
-            text = "Repeat (unchecked = Once)"
-            isChecked = isRepeated
-        }
-        detailsContainer.addView(repeatCheck)
-
-        val onceSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (!isRepeated) View.VISIBLE else View.GONE
-        }
-        val onceDateBtn = Button(this).apply {
-            text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
-            setOnClickListener {
-                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
-                DatePickerDialog(
-                    this@NotesActivity,
-                    { _, y, m, d ->
-                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
-                        chosenMillis = c.timeInMillis
-                        text = "Date: ${CalendarStorage.formatDateLabel(chosenMillis)}"
-                    },
-                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }
-        }
-        val onceTimeBtn = Button(this).apply {
+        val layout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(36, 24, 36, 12) }
+        val enableCheck = CheckBox(this).apply { text = "Enable reminder"; isChecked = reminderEnabled; setTextColor(p.textPrimary) }
+        val timeBtn = Button(this).apply {
             text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+            ThemeTokens.styleActionButton(this, p, primary = false)
             setOnClickListener {
                 val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
-                TimePickerDialog(
-                    this@NotesActivity,
-                    { _, h, min ->
-                        c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, min); c.set(Calendar.SECOND, 0)
-                        chosenMillis = c.timeInMillis
-                        text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-                    },
-                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false
-                ).show()
+                TimePickerDialog(this@NotesActivity, { _, h, m ->
+                    val upd = Calendar.getInstance().apply { timeInMillis = chosenMillis; set(Calendar.HOUR_OF_DAY, h); set(Calendar.MINUTE, m); set(Calendar.SECOND, 0) }
+                    chosenMillis = upd.timeInMillis
+                    text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
+                }, c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false).show()
             }
         }
-        onceSection.addView(onceDateBtn)
-        onceSection.addView(onceTimeBtn)
-        detailsContainer.addView(onceSection)
-
-        val repeatSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (isRepeated) View.VISIBLE else View.GONE
-        }
-        val intervalToggleBtn = Button(this).apply { text = "Interval: $mode (Tap to switch)" }
-        repeatSection.addView(intervalToggleBtn)
-
-        val startDateBtn = Button(this).apply {
-            text = "Start: ${CalendarStorage.formatDateLabel(chosenMillis)}"
-            setOnClickListener {
-                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
-                DatePickerDialog(
-                    this@NotesActivity,
-                    { _, y, m, d ->
-                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
-                        chosenMillis = c.timeInMillis
-                        text = "Start: ${CalendarStorage.formatDateLabel(chosenMillis)}"
-                    },
-                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }
-        }
-        repeatSection.addView(startDateBtn)
-
-        val indefiniteCheck = CheckBox(this).apply {
-            text = "Indefinite (no end date)"
-            isChecked = indefinite
-        }
-        repeatSection.addView(indefiniteCheck)
-
-        val endDateBtn = Button(this).apply {
-            text = "End: ${CalendarStorage.formatDateLabel(endMillis)}"
-            visibility = if (indefinite) View.GONE else View.VISIBLE
-            setOnClickListener {
-                val c = Calendar.getInstance().apply { timeInMillis = endMillis }
-                DatePickerDialog(
-                    this@NotesActivity,
-                    { _, y, m, d ->
-                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
-                        endMillis = c.timeInMillis
-                        text = "End: ${CalendarStorage.formatDateLabel(endMillis)}"
-                    },
-                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }
-        }
-        repeatSection.addView(endDateBtn)
-
-        val regularSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (mode == "REGULAR") View.VISIBLE else View.GONE
-        }
-        val regTimeBtn = Button(this).apply {
-            text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-            setOnClickListener {
-                val c = Calendar.getInstance().apply { timeInMillis = chosenMillis }
-                TimePickerDialog(
-                    this@NotesActivity,
-                    { _, h, min ->
-                        c.set(Calendar.HOUR_OF_DAY, h); c.set(Calendar.MINUTE, min); c.set(Calendar.SECOND, 0)
-                        chosenMillis = c.timeInMillis
-                        text = "Time: ${CalendarStorage.formatTimeLabel(chosenMillis)}"
-                    },
-                    c.get(Calendar.HOUR_OF_DAY), c.get(Calendar.MINUTE), false
-                ).show()
-            }
-        }
-        regularSection.addView(regTimeBtn)
-
-        val dayLabels = listOf(
-            Calendar.MONDAY to "Monday",
-            Calendar.TUESDAY to "Tuesday",
-            Calendar.WEDNESDAY to "Wednesday",
-            Calendar.THURSDAY to "Thursday",
-            Calendar.FRIDAY to "Friday",
-            Calendar.SATURDAY to "Saturday",
-            Calendar.SUNDAY to "Sunday"
-        )
-        for ((dayConst, label) in dayLabels) {
-            val cb = CheckBox(this).apply {
-                text = label
-                isChecked = dayConst in selectedDays
-                setOnCheckedChangeListener { _, checked ->
-                    if (checked) selectedDays.add(dayConst) else selectedDays.remove(dayConst)
-                }
-            }
-            regularSection.addView(cb)
-        }
-        repeatSection.addView(regularSection)
-
-        val irregularSection = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            visibility = if (mode == "IRREGULAR") View.VISIBLE else View.GONE
-        }
-        val irregularSummary = TextView(this).apply { textSize = 12f }
-        fun refreshIrregularLabel() {
-            irregularSummary.text = if (irregularList.isEmpty()) "No custom dates added yet."
-            else irregularList.joinToString("\n") {
-                SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault()).format(Date(it))
-            }
-        }
-        refreshIrregularLabel()
-
-        val addIrregularBtn = Button(this).apply {
-            text = "+ Add Date & Time"
-            setOnClickListener {
-                pickReminderDateTime(System.currentTimeMillis() + 3_600_000L) { picked ->
-                    if (picked != null) {
-                        irregularList.add(picked)
-                        irregularList.sort()
-                        refreshIrregularLabel()
-                    }
-                }
-            }
-        }
-        irregularSection.addView(addIrregularBtn)
-        irregularSection.addView(irregularSummary)
-        repeatSection.addView(irregularSection)
-
-        detailsContainer.addView(repeatSection)
-
-        val delAfterCheck = CheckBox(this).apply {
-            text = "Delete note after notifying"
-            isChecked = delAfterNotify
-        }
-        detailsContainer.addView(delAfterCheck)
-
-        val delDateBtn = Button(this).apply {
-            text = if (delAtMillis != null) "Delete on: ${CalendarStorage.formatDateLabel(delAtMillis!!)}"
-            else "Set delete date (optional)"
-            setOnClickListener {
-                val c = Calendar.getInstance().apply { timeInMillis = delAtMillis ?: (System.currentTimeMillis() + 7L * 86_400_000L) }
-                DatePickerDialog(
-                    this@NotesActivity,
-                    { _, y, m, d ->
-                        c.set(Calendar.YEAR, y); c.set(Calendar.MONTH, m); c.set(Calendar.DAY_OF_MONTH, d)
-                        delAtMillis = c.timeInMillis
-                        text = "Delete on: ${CalendarStorage.formatDateLabel(delAtMillis!!)}"
-                    },
-                    c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH)
-                ).show()
-            }
-        }
-        detailsContainer.addView(delDateBtn)
-        layout.addView(detailsContainer)
-
-        enableCheck.setOnCheckedChangeListener { _, checked ->
-            reminderEnabled = checked
-            detailsContainer.visibility = if (checked) View.VISIBLE else View.GONE
-        }
-        repeatCheck.setOnCheckedChangeListener { _, checked ->
-            isRepeated = checked
-            if (checked && mode == "ONCE") mode = "REGULAR"
-            onceSection.visibility = if (!checked) View.VISIBLE else View.GONE
-            repeatSection.visibility = if (checked) View.VISIBLE else View.GONE
-            intervalToggleBtn.text = "Interval: $mode (Tap to switch)"
-            regularSection.visibility = if (checked && mode == "REGULAR") View.VISIBLE else View.GONE
-            irregularSection.visibility = if (checked && mode == "IRREGULAR") View.VISIBLE else View.GONE
-        }
-        intervalToggleBtn.setOnClickListener {
-            mode = if (mode == "REGULAR") "IRREGULAR" else "REGULAR"
-            intervalToggleBtn.text = "Interval: $mode (Tap to switch)"
-            regularSection.visibility = if (mode == "REGULAR") View.VISIBLE else View.GONE
-            irregularSection.visibility = if (mode == "IRREGULAR") View.VISIBLE else View.GONE
-        }
-        indefiniteCheck.setOnCheckedChangeListener { _, checked ->
-            indefinite = checked
-            endDateBtn.visibility = if (checked) View.GONE else View.VISIBLE
-        }
-
-        val scroll = ScrollView(this).apply { addView(layout) }
-
-        AlertDialog.Builder(this)
-            .setTitle("Note Reminder")
-            .setView(scroll)
+        layout.addView(enableCheck); layout.addView(timeBtn)
+        val dialog = AlertDialog.Builder(this).setTitle("Note Reminder").setView(layout)
             .setPositiveButton("Save") { _, _ ->
-                if (!reminderEnabled) {
-                    onResult(false, null, ringEnabled, false, "ONCE", null, true, emptyList(), emptyList(), delAfterNotify, delAtMillis)
-                    return@setPositiveButton
-                }
-                if (isRepeated && mode == "REGULAR" && selectedDays.isEmpty()) {
-                    Toast.makeText(this, "Select at least one day", Toast.LENGTH_SHORT).show()
-                    return@setPositiveButton
-                }
-                val effectiveMillis = if (isRepeated && mode == "IRREGULAR" && irregularList.isNotEmpty()) {
-                    irregularList.first()
-                } else {
-                    chosenMillis
-                }
-                onResult(
-                    true,
-                    effectiveMillis,
-                    ringEnabled,
-                    isRepeated,
-                    if (isRepeated) mode else "ONCE",
-                    if (indefinite) null else endMillis,
-                    indefinite,
-                    selectedDays.toList().sorted(),
-                    irregularList.toList().sorted(),
-                    delAfterNotify,
-                    delAtMillis
-                )
+                onResult(enableCheck.isChecked, if (enableCheck.isChecked) chosenMillis else null, currentRing, currentRepeat, currentRepeatMode, currentEndMillis, currentIndefinite, currentDays, currentIrregular, currentDeleteAfterNotify, currentDeleteAtMillis)
             }
-            .setNeutralButton("Clear") { _, _ ->
-                onResult(false, null, true, false, "ONCE", null, true, emptyList(), emptyList(), false, null)
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
-    private fun pickReminderDateTime(currentMillis: Long?, onPicked: (Long?) -> Unit) {
-        val cal = Calendar.getInstance().apply { timeInMillis = currentMillis ?: (System.currentTimeMillis() + 3_600_000L) }
-        DatePickerDialog(
-            this,
-            { _, year, month, day ->
-                TimePickerDialog(
-                    this,
-                    { _, hour, minute ->
-                        val chosen = Calendar.getInstance().apply {
-                            set(Calendar.YEAR, year); set(Calendar.MONTH, month); set(Calendar.DAY_OF_MONTH, day)
-                            set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0)
-                        }
-                        onPicked(chosen.timeInMillis)
-                    },
-                    cal.get(Calendar.HOUR_OF_DAY), cal.get(Calendar.MINUTE), false
-                ).show()
-            },
-            cal.get(Calendar.YEAR), cal.get(Calendar.MONTH), cal.get(Calendar.DAY_OF_MONTH)
-        ).show()
-    }
-
-    private fun promptDrawingNote(initial: String, onSaved: (String) -> Unit) {
-        val input = EditText(this).apply { hint = "Sketch / drawing description"; setText(initial) }
-        AlertDialog.Builder(this).setTitle("Drawing").setView(input)
-            .setPositiveButton("Save") { _, _ -> onSaved(input.text.toString().trim().ifEmpty { "Sketch note" }) }
-            .setNegativeButton("Cancel", null).show()
+            .setNegativeButton("Cancel", null).create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
     private fun recordAudioClip(noteId: String, onSaved: (String) -> Unit) {
@@ -1376,60 +930,39 @@ class NotesActivity : AppCompatActivity() {
             recorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_4)
             recorder.setAudioEncoder(MediaRecorder.AudioEncoder.AAC)
             recorder.setOutputFile(outFile.absolutePath)
-            recorder.prepare()
-            recorder.start()
+            recorder.prepare(); recorder.start()
         } catch (_: Exception) {
-            Toast.makeText(this, "Unable to start recording", Toast.LENGTH_SHORT).show()
-            return
+            Toast.makeText(this, "Unable to start recording", Toast.LENGTH_SHORT).show(); return
         }
-        AlertDialog.Builder(this).setTitle("Recording Audio...").setMessage("Tap Stop to save recording.")
-            .setCancelable(false)
-            .setPositiveButton("Stop") { _, _ ->
+        val dialog = AlertDialog.Builder(this).setTitle("Recording Audio...").setMessage("Tap Stop to save recording.")
+            .setCancelable(false).setPositiveButton("Stop") { _, _ ->
                 try { recorder.stop() } catch (_: RuntimeException) {} finally { recorder.release() }
                 onSaved(outFile.absolutePath)
-            }.show()
+            }.create()
+        dialog.show()
+        UiShell.styleDialog(dialog, this)
     }
 
-    private fun promptCommaListDialog(title: String, hint: String, initial: String, onSaved: (List<String>) -> Unit) {
-        val input = EditText(this).apply { this.hint = hint; setText(initial) }
-        AlertDialog.Builder(this).setTitle(title).setView(input)
-            .setPositiveButton("Save") { _, _ ->
-                val list = input.text.toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }
-                    .distinctBy { it.lowercase(Locale.getDefault()) }
-                onSaved(list)
-            }.setNegativeButton("Cancel", null).show()
-    }
-
-    private fun formatNoteSpannable(note: NoteItem, raw: String): CharSequence {
-        if (!note.isUnderlined) return raw
-        return SpannableString(raw).apply { setSpan(UnderlineSpan(), 0, length, 0) }
-    }
+    private fun formatNoteSpannable(note: NoteItem, raw: String): CharSequence =
+        if (!note.isUnderlined) raw else SpannableString(raw).apply { setSpan(UnderlineSpan(), 0, length, 0) }
 
     private fun noteBodySize(style: TextStyleMode): Float = when (style) {
-        TextStyleMode.H1 -> 22f
-        TextStyleMode.H2 -> 18f
-        TextStyleMode.BODY -> 14f
+        TextStyleMode.H1 -> 22f; TextStyleMode.H2 -> 18f; TextStyleMode.BODY -> 14f
     }
 
     private fun currentTypeface(bold: Boolean, italic: Boolean): Int = when {
-        bold && italic -> Typeface.BOLD_ITALIC
-        bold -> Typeface.BOLD
-        italic -> Typeface.ITALIC
-        else -> Typeface.NORMAL
+        bold && italic -> Typeface.BOLD_ITALIC; bold -> Typeface.BOLD; italic -> Typeface.ITALIC; else -> Typeface.NORMAL
     }
 
     private fun persistAndRefresh() {
         allNotes = NoteStorage.sortNotes(allNotes, sortMode)
         NoteStorage.saveNotes(this, allNotes, sortMode)
-        refreshLabelChips()
-        renderNotes()
+        refreshLabelChips(); renderNotes()
     }
 
     private fun roundedBg(fillHex: String, strokeHex: String, radiusPx: Float): GradientDrawable =
         GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = radiusPx
-            setColor(Color.parseColor(fillHex))
-            setStroke(2, Color.parseColor(strokeHex))
+            shape = GradientDrawable.RECTANGLE; cornerRadius = radiusPx
+            setColor(Color.parseColor(fillHex)); setStroke(2, Color.parseColor(strokeHex))
         }
 }
