@@ -80,6 +80,8 @@ class BarChartView(context: Context) : View(context) {
     }
 }
 
+
+
 class TrendLineView(context: Context) : View(context) {
 
     private var points: List<Float> = emptyList()

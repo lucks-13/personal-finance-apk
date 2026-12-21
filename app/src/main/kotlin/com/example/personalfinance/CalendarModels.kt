@@ -65,10 +65,13 @@ object CalendarStorage {
         events: MutableList<CalendarEventItem>
     ): MutableList<CalendarEventItem> {
         val now = System.currentTimeMillis()
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val exactAllowed = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarmManager.canScheduleExactAlarms()
         var changed = false
         for (ev in events) {
             if (ev.status == AlarmStatus.UPCOMING && ev.startAtMillis < now - 60_000L) {
-                ev.status = if (ev.alarmEnabled) AlarmStatus.SKIPPED else AlarmStatus.COMPLETED
+                ev.status = if (!exactAllowed || ev.alarmEnabled) AlarmStatus.SKIPPED else AlarmStatus.COMPLETED
+                ev.alarmEnabled = false
                 changed = true
             }
         }
@@ -114,6 +117,17 @@ object CalendarStorage {
             alarmEnabled = false
         }
         saveEvents(context, events)
+    }
+
+    fun updateAlarmTime(context: Context, eventId: String, newStartAtMillis: Long): CalendarEventItem? {
+        val events = loadEvents(context)
+        val target = events.firstOrNull { it.id == eventId } ?: return null
+        target.startAtMillis = newStartAtMillis
+        target.alarmEnabled = true
+        target.status = AlarmStatus.UPCOMING
+        saveEvents(context, events)
+        CalendarAlarmScheduler.scheduleEventAlarm(context, target)
+        return target
     }
 
     fun deleteNow(context: Context, eventId: String) {
@@ -172,6 +186,7 @@ object CalendarAlarmScheduler {
         }
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !alarmManager.canScheduleExactAlarms()) {
+            CalendarStorage.markSkipped(context, event.id)
             val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                 data = Uri.parse("package:${context.packageName}")
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
