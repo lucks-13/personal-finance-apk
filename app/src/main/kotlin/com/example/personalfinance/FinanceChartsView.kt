@@ -88,6 +88,12 @@ class TrendLineView(context: Context) : View(context) {
     }
 
     override fun onDraw(canvas: Canvas) {
-        
+        super.onDraw(canvas)
+        if (points.size < 2) {
+            canvas.drawText("Add more entries for trend", width / 2f, height / 2f, emptyPaint)
+            return
+        }
+
+        val minV = points
     }
 }
