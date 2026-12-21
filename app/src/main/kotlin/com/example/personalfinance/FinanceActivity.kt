@@ -776,7 +776,6 @@ class FinanceActivity : AppCompatActivity() {
                     if (q != null) {
                         fund.symbol = sym
                         fund.lastPrice = q.price
-                        fund.lastUpdatedAt = q.fetchedAt
                         updatedCount++
                     }
                 }
