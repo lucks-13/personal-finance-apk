@@ -40,6 +40,10 @@ class BarChartView(context: Context) : View(context) {
         super.onDraw(canvas)
         if (bars.ifEmpty()) return
 
-        val maxVal = bars.maxOf { kotlin.math.abs(it.value) }.coer
+        val maxVal = bars.maxOf { kotlin.math.abs(it.value) }.coerceAtLeast(1f)
+        val bottomPad = 56f
+        val topPad = 24f
+        val chartHeight = (height - bottomPad - topPad).coerceAtLeast(1f)
+        val baselineY
     }
 }
