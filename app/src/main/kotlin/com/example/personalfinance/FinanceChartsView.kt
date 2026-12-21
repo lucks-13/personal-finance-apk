@@ -121,7 +121,7 @@ class HorizontalBarChartView(context: Context) : View(context) {
             val top = idx * rowHeight + barTopOffset
             canvas.drawText(bar.label, barLeft, idx * rowHeight + 24f, labelPaint)
 
-            valText = if (abs(bar.value) >= 1000f) {
+            val valueText = if (abs(bar.value) >= 1000f) {
                 String.format(Locale.getDefault(), "₹%.1fk", bar.value / 1000f)
             } else {
                 String.format(Locale.getDefault(), "₹%.0f", bar.value)
@@ -159,7 +159,16 @@ class StackedBarView(context: Context) : View(context) {
         val top = 8f
         val bottom = (height - 8f).coerceAtLeast(top + 12f)
         var currentX = pad
-        val usuableW = (width - pad * 2f).coerceAtLeast
+        val usableW = (width - pad * 2f).coerceAtLeast(1f)
+
+        segments.forEachIndexed { idx, seg ->
+            val w = (seg.value / total) * usableW
+            val endX = if (idx == segments.lastIndex) width - pad else currentX + w
+            rect.set(currentX, top, endX, bottom)
+            segPaint.color = seg.color
+            canvas.drawRoundRect(rect, 14f, 14f, segPaint)
+            currentX = endX + 4f
+        }
     }
 }
 
