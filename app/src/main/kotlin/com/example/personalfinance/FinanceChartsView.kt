@@ -144,6 +144,23 @@ class StackedBarView(context: Context) : View(context) {
     private var segments: List<BarDatum> = emptyList()
     private val segPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val rect = RectF()
+
+    fun setSegments(data: List<BarDatum>) {
+        segments = data.filter { it.value > 0f }
+        invalidate()
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val total = segments.sumOf { it.value.toDouble() }.toFloat()
+        if (total <= 0f) return
+
+        val pad = 8f
+        val top = 8f
+        val bottom = (height - 8f).coerceAtLeast(top + 12f)
+        var currentX = pad
+        val usuableW = (width - pad * 2f).coerceAtLeast
+    }
 }
 
 class TrendLineView(context: Context) : View(context) {
