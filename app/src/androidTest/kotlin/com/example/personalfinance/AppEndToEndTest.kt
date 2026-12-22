@@ -54,7 +54,15 @@ class AppEndToEndTest {
         val entries = FinanceStorage.loadEntries(context)
         assertTrue(entries.any { it.title == "Coffee" && it.amount == 250.0 && !it.isIncome })
 
-        val 
+        val notes = NoteStorage.loadNotes(context)
+        assertTrue(notes.any { it.title == "Pay SIP" })
+        assertTrue(notes.any { it.title == "Review UPI" })
+        assertTrue(notes.any { it.title == "DeepLinkNote" })
+    }
+
+    @Test
+    fun financeFlow() {
+        
     }
 
 }
