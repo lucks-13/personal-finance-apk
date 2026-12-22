@@ -35,8 +35,15 @@ class AppEndToEndTest {
             "stop alarm",
             "open finance",
             "open notes",
-            "open "
+            "open home",
+            "dashboard"
         )
+        for (cmd in commands) {
+            val intent = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND).apply {
+                putExtra(VoiceControl.EXTRA_ASSISTANT_COMMAND, cmd)
+            }
+            assertTrue("Expected command to be handled: $cmd", V)
+        }
     }
 
     @Test
