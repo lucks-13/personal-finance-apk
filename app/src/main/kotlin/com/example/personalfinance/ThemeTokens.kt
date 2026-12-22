@@ -9,8 +9,8 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 enum class AppThemeMode(val label: String) {
@@ -123,15 +123,15 @@ object ThemeTokens {
         textPrimary = Color.parseColor("#E2D7C8"),
         textSecondary = Color.parseColor("#B9AFA2"),
         textMuted = Color.parseColor("#7C756C"),
-        accent = Color.parseColor("#9CA6B2"),
-        accentSoft = Color.parseColor("#181B20"),
+        accent = Color.parseColor("#C49A45"),
+        accentSoft = Color.parseColor("#1A1815"),
         onAccent = Color.parseColor("#0C0C0E"),
-        positive = Color.parseColor("#C9B47E"),
-        negative = Color.parseColor("#D96B5B"),
-        warning = Color.parseColor("#7C756C"),
-        survivalSlice = Color.parseColor("#D96B5B"),
+        positive = Color.parseColor("#9AA39C"),
+        negative = Color.parseColor("#C86D5F"),
+        warning = Color.parseColor("#A68B5B"),
+        survivalSlice = Color.parseColor("#C86D5F"),
         investmentSlice = Color.parseColor("#59606B"),
-        lifestyleSlice = Color.parseColor("#7C756C")
+        lifestyleSlice = Color.parseColor("#9E8A6A")
     )
 
     fun loadMode(context: Context): AppThemeMode {
@@ -159,13 +159,13 @@ object ThemeTokens {
     fun applySystemBars(activity: Activity, palette: ThemePalette) {
         val window = activity.window ?: return
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        @Suppress("DEPRECATION")
         window.statusBarColor = Color.TRANSPARENT
+        @Suppress("DEPRECATION")
         window.navigationBarColor = Color.TRANSPARENT
-        val decor = window.decorView
-        val controller = WindowInsetsControllerCompat(window, decor)
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
         controller.isAppearanceLightStatusBars = !palette.isDark
         controller.isAppearanceLightNavigationBars = !palette.isDark
-        decor.post { ViewCompat.requestApplyInsets(decor) }
     }
 
     fun surfaceDrawable(
@@ -200,71 +200,62 @@ object ThemeTokens {
     }
 
     fun noteSurfaceColor(context: Context, storedHex: String): Int {
-        val p = palette(context)
         val mode = loadMode(context)
-        return when (storedHex.uppercase()) {
-            "#FFFFFF" -> p.surface
-            "#FFF475" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#E8B87A")
-                AppThemeMode.LIGHT -> Color.parseColor("#FFC9A8")
-                AppThemeMode.DARK -> Color.parseColor("#2A2E1A")
-                AppThemeMode.BLACK -> Color.parseColor("#1A1916")
+        val p = palette(context)
+        val key = storedHex.uppercase()
+        return when (mode) {
+            AppThemeMode.LATTE -> when (key) {
+                "#FFFFFF" -> Color.parseColor("#F4F1E8")
+                "#FFF475" -> Color.parseColor("#E8B87A")
+                "#CBF0F8" -> Color.parseColor("#C9D6A3")
+                "#7C2D36" -> Color.parseColor("#D8B4A8")
+                "#6E3524" -> Color.parseColor("#DFC1A6")
+                "#7A5214" -> Color.parseColor("#E3CFA1")
+                "#29543B" -> Color.parseColor("#B8CCA0")
+                "#1E524E" -> Color.parseColor("#B6C9BE")
+                "#244866" -> Color.parseColor("#BAC8CE")
+                "#483366" -> Color.parseColor("#C9C0D1")
+                "#632E52" -> Color.parseColor("#D4B9C6")
+                else -> p.surfaceElevated
             }
-            "#CBF0F8" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#B8C9B2")
-                AppThemeMode.LIGHT -> Color.parseColor("#FFD9C4")
-                AppThemeMode.DARK -> Color.parseColor("#1B2426")
-                AppThemeMode.BLACK -> Color.parseColor("#12161A")
+            AppThemeMode.LIGHT -> when (key) {
+                "#FFFFFF" -> Color.parseColor("#FFF4EC")
+                "#FFF475" -> Color.parseColor("#FFC9A8")
+                "#CBF0F8" -> Color.parseColor("#FFE4D1")
+                "#7C2D36" -> Color.parseColor("#F2B8A8")
+                "#6E3524" -> Color.parseColor("#F5C4A2")
+                "#7A5214" -> Color.parseColor("#F7D49E")
+                "#29543B" -> Color.parseColor("#D2DFC2")
+                "#1E524E" -> Color.parseColor("#CCE0D8")
+                "#244866" -> Color.parseColor("#D4DFEA")
+                "#483366" -> Color.parseColor("#E2D4EA")
+                "#632E52" -> Color.parseColor("#ECC8DC")
+                else -> p.surfaceElevated
             }
-            "#7C2D36" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#D8A89A")
-                AppThemeMode.LIGHT -> Color.parseColor("#F2A697")
-                AppThemeMode.DARK -> Color.parseColor("#38191E")
-                AppThemeMode.BLACK -> Color.parseColor("#1D0E11")
+            AppThemeMode.DARK -> when (key) {
+                "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#1F1F1F")
+                "#7C2D36" -> Color.parseColor("#2E191C")
+                "#6E3524" -> Color.parseColor("#2D1D16")
+                "#7A5214" -> Color.parseColor("#2E2514")
+                "#29543B" -> Color.parseColor("#1B291E")
+                "#1E524E" -> Color.parseColor("#172826")
+                "#244866" -> Color.parseColor("#18242E")
+                "#483366" -> Color.parseColor("#231B2E")
+                "#632E52" -> Color.parseColor("#2B1925")
+                else -> Color.parseColor("#1F1F1F")
             }
-            "#6E3524" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#D6B29B")
-                AppThemeMode.LIGHT -> Color.parseColor("#E89B7A")
-                AppThemeMode.DARK -> Color.parseColor("#341E17")
-                AppThemeMode.BLACK -> Color.parseColor("#1B100C")
+            AppThemeMode.BLACK -> when (key) {
+                "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#0C0C0E")
+                "#7C2D36" -> Color.parseColor("#1C1012")
+                "#6E3524" -> Color.parseColor("#1B120E")
+                "#7A5214" -> Color.parseColor("#1A1812")
+                "#29543B" -> Color.parseColor("#101713")
+                "#1E524E" -> Color.parseColor("#0F1716")
+                "#244866" -> Color.parseColor("#10151A")
+                "#483366" -> Color.parseColor("#15111A")
+                "#632E52" -> Color.parseColor("#191016")
+                else -> Color.parseColor("#0C0C0E")
             }
-            "#7A5214" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#DEC292")
-                AppThemeMode.LIGHT -> Color.parseColor("#F4BE8C")
-                AppThemeMode.DARK -> Color.parseColor("#382912")
-                AppThemeMode.BLACK -> Color.parseColor("#1E160A")
-            }
-            "#29543B" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#B5C9A3")
-                AppThemeMode.LIGHT -> Color.parseColor("#C7DEC2")
-                AppThemeMode.DARK -> Color.parseColor("#172E22")
-                AppThemeMode.BLACK -> Color.parseColor("#0D1912")
-            }
-            "#1E524E" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#AEC7BE")
-                AppThemeMode.LIGHT -> Color.parseColor("#BFD9D4")
-                AppThemeMode.DARK -> Color.parseColor("#142E2C")
-                AppThemeMode.BLACK -> Color.parseColor("#0B1918")
-            }
-            "#244866" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#B4C4D1")
-                AppThemeMode.LIGHT -> Color.parseColor("#C5D2E3")
-                AppThemeMode.DARK -> Color.parseColor("#162838")
-                AppThemeMode.BLACK -> Color.parseColor("#0C151E")
-            }
-            "#483366" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#C6BCD4")
-                AppThemeMode.LIGHT -> Color.parseColor("#D8C7E3")
-                AppThemeMode.DARK -> Color.parseColor("#251B36")
-                AppThemeMode.BLACK -> Color.parseColor("#150F1E")
-            }
-            "#632E52" -> when (mode) {
-                AppThemeMode.LATTE -> Color.parseColor("#D4B5C7")
-                AppThemeMode.LIGHT -> Color.parseColor("#E8B9CE")
-                AppThemeMode.DARK -> Color.parseColor("#33192B")
-                AppThemeMode.BLACK -> Color.parseColor("#1C0E18")
-            }
-            else -> p.surfaceElevated
         }
     }
 
