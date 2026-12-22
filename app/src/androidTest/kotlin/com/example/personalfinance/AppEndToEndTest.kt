@@ -70,7 +70,8 @@ class AppEndToEndTest {
         assertEquals(15.0, loadedSplit.lifestylePercent, 0.001)
 
         val funds = mutableListOf(
-            In
+            InvestmentFund(name = "Nify 50 Index", market = "India", allocationPercent = 70.0, symbol = "^NSEI", lastPrice = 24000.0),
+            InvestmentFund(name = "S&P 500 ETF", market = "Global", allocationPercent = 30.0, symbol = "SPY", lastPrice = 590.0)
         )
 
     }
