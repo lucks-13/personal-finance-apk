@@ -122,7 +122,7 @@ class HorizontalBarChartView(context: Context) : View(context) {
             canvas.drawText(bar.label, barLeft, idx * rowHeight + 24f, labelPaint)
 
             val valueText = if (abs(bar.value) >= 1000f) {
-                String.format(Locale.getDefault(), "₹%.1fk", bar.value / 1000f)
+                String.format(Locale.getDefault(), " ₹ %.1f k", bar.value / 1000f)
             } else {
                 String.format(Locale.getDefault(), "₹%.0f", bar.value)
             }
