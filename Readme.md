@@ -16,7 +16,8 @@ it an android personal finance, notes and alarm app build with kotlin with voice
 # To Build, Install and Test Locally
 
 ```
-cd 
+git clone https://github.com/lucks-13/personal-finance-apk.git
+cd personal-finance-apk
 ```
 ```
 $env:PATH = "$env:LOCALAPPDATA\Android\Sdk\platform-tools;" + $env:PATH
@@ -25,8 +26,12 @@ adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 gradle connectedDebugAndroidTest
 ```
 
+# What I learned
+
+* Building 
+
 # Ai Disclosure
 
 used AI alot this a very complicated project so technically i cannot build them without using ai { here ai means chatgpt, gemini, claude not ai agent like claude code, codex } so i use ai as learning.
 
-the ai helped me to identify bugs, formatting the code etc.
+i choose color pallete and told ai to restructure the ui for professional and presentable use case, the ai also helped me to identify bugs, formatting the code etc.
