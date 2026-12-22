@@ -3,8 +3,6 @@ package com.example.personalfinance
 import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import java.util.UUID
 
@@ -31,7 +29,7 @@ data class NoteItem(
     var title: String = "",
     var content: String = "",
     val checklist: MutableList<ChecklistEntry> = mutableListOf(),
-    var colorHex: String = "#FFFFFF",
+    var colorHex: String = "SLOT_0",
     var pinned: Boolean = false,
     var archived: Boolean = false,
     var reminderAtMillis: Long? = null,
@@ -54,19 +52,28 @@ object NoteStorage {
     private const val KEY_NOTES = "notes_json"
     private const val KEY_SORT_MODE = "sort_mode"
 
-    val KEEP_COLORS = listOf(
-        "#FFFFFF" to "Default",
-        "#7C2D36" to "Berry",
-        "#6E3524" to "Terracotta",
-        "#7A5214" to "Amber",
-        "#29543B" to "Sage",
-        "#1E524E" to "Teal",
-        "#244866" to "Cerulean",
-        "#483366" to "Dusk",
-        "#632E52" to "Blossom",
-        "#FFF475" to "Yellow",
-        "#CBF0F8" to "Sky"
+    val NOTE_COLOR_SLOTS = listOf(
+        "SLOT_0" to "Default",
+        "SLOT_1" to "Sage",
+        "SLOT_2" to "Sand",
+        "SLOT_3" to "Amber",
+        "SLOT_4" to "Clay",
+        "SLOT_5" to "Slate"
     )
+
+    fun normalizeColorSlot(raw: String?): String {
+        val value = raw?.trim()?.uppercase(Locale.ROOT).orEmpty()
+        if (NOTE_COLOR_SLOTS.any { it.first == value }) return value
+        return when (value) {
+            "", "#FFFFFF" -> "SLOT_0"
+            "#29543B", "#1E524E", "#B8CCA0", "#B6C9BE", "#D2DFC2", "#CCE0D8" -> "SLOT_1"
+            "#CBF0F8", "#E6E2D3", "#FFE4D1" -> "SLOT_2"
+            "#FFF475", "#7A5214", "#E3CFA1", "#F7D49E" -> "SLOT_3"
+            "#7C2D36", "#6E3524", "#632E52", "#FFC9A8", "#DFC1A6" -> "SLOT_4"
+            "#244866", "#483366", "#BAC8CE", "#D4DFEA" -> "SLOT_5"
+            else -> "SLOT_0"
+        }
+    }
 
     fun loadSortMode(context: Context): NoteSortMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -124,7 +131,7 @@ object NoteStorage {
                     title = obj.optString("title", ""),
                     content = obj.optString("content", ""),
                     checklist = checklist,
-                    colorHex = obj.optString("colorHex", "#FFFFFF"),
+                    colorHex = normalizeColorSlot(obj.optString("colorHex", "SLOT_0")),
                     pinned = obj.optBoolean("pinned", false),
                     archived = obj.optBoolean("archived", false),
                     reminderAtMillis = rem,
@@ -151,6 +158,7 @@ object NoteStorage {
         val arr = JSONArray()
         sorted.forEachIndexed { index, note ->
             note.customOrder = index
+            note.colorHex = normalizeColorSlot(note.colorHex)
             val checklistArr = JSONArray()
             for (item in note.checklist) {
                 checklistArr.put(
@@ -226,7 +234,7 @@ object NoteStorage {
                     ChecklistEntry(text = "Transfer 20% to savings", checked = false),
                     ChecklistEntry(text = "Review UPI subscriptions", checked = false)
                 ),
-                colorHex = "#FFF475",
+                colorHex = "SLOT_3",
                 pinned = true,
                 labels = mutableListOf("Budget"),
                 customOrder = 0,
@@ -236,7 +244,7 @@ object NoteStorage {
             NoteItem(
                 title = "Quick Finance Idea",
                 content = "Log daily cash expenses right after dinner so nothing gets missed.",
-                colorHex = "#CBF0F8",
+                colorHex = "SLOT_2",
                 pinned = false,
                 customOrder = 1,
                 createdAt = now,
