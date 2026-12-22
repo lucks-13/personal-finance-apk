@@ -48,6 +48,21 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermissionIfNeeded()
         registerThemeReceiver()
         buildScreen()
+        VoiceControl.handleAssistantIntent(this, intent) {
+            if (::dashboardContent.isInitialized) {
+                renderDashboardCards()
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        VoiceControl.handleAssistantIntent(this, intent) {
+            if (::dashboardContent.isInitialized) {
+                renderDashboardCards()
+            }
+        }
     }
 
     override fun onResume() {
