@@ -109,7 +109,12 @@ class AppEndToEndTest {
         )
         CalendarStorage.saveEvents(context, listOf(item))
 
-        val receiver = AlarmRe
+        val receiver = AlarmReceiver()
+        val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("EVENT_ID", item.id)
+            putExtra("EVENT_TITLE", item.title)
+            
+        }
     }
 
 }
