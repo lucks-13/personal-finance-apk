@@ -113,8 +113,13 @@ class AppEndToEndTest {
         val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("EVENT_ID", item.id)
             putExtra("EVENT_TITLE", item.title)
-            putExtra("RING")
+            putExtra("RING_ENABLED", false)
         }
+        receiver.onReceive(context, fireIntent)
+
+        val updated = CalendarStorage.loadEvents(context, fireIntent)
+
+        val upated = CalendarStorage.loadEvents(context).first { it.id ==  }
     }
 
 }
