@@ -127,17 +127,6 @@ object CalendarStorage {
         saveEvents(context, events)
     }
 
-    fun dayStartMillis(timestampMillis: Long): Long {
-        val cal = Calendar.getInstance().apply {
-            timeInMillis = timestampMillis
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }
-        return cal.timeInMillis
-    }
-
     fun formatDateLabel(timestampMillis: Long): String =
         SimpleDateFormat("EEE, dd MMM yyyy", Locale.getDefault()).format(Date(timestampMillis))
 

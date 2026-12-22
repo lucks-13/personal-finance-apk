@@ -123,4 +123,7 @@ class AppEndToEndTest {
         CalendarStorage.deleteNow(context, item.id)
         assertTrue(CalendarStorage.loadEvents(context).none { it.id == item.id })
     }
+
+    @Test
+
 }
