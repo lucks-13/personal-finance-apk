@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.TextView
+import androidx.core.graphics.Insets
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
@@ -28,6 +29,9 @@ enum class AppSection {
 object UiShell {
 
     const val ACTION_THEME_CHANGED = "com.example.personalfinance.ACTION_THEME_CHANGED"
+
+    @Volatile
+    private var lastSystemBars: Insets = Insets.NONE
 
     fun styleDialog(dialog: AlertDialog, activity: Activity) {
         val p = ThemeTokens.palette(activity)
@@ -82,13 +86,17 @@ object UiShell {
 
         val wrapper = FrameLayout(activity).apply {
             setBackgroundColor(Color.TRANSPARENT)
-            setPadding(24, 6, 24, 16)
+            setPadding(24, 6, 24, 16 + lastSystemBars.bottom)
         }
         ViewCompat.setOnApplyWindowInsetsListener(wrapper) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
-            view.setPadding(24, 6, 24, 16 + navBar.bottom)
+            val bottomInset = maxOf(sysBars.bottom, navBar.bottom)
+            lastSystemBars = Insets.of(sysBars.left, sysBars.top, sysBars.right, bottomInset)
+            view.setPadding(24, 6, 24, 16 + bottomInset)
             insets
         }
+        wrapper.post { ViewCompat.requestApplyInsets(wrapper) }
 
         val pill = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
