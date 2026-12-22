@@ -28,7 +28,8 @@ gradle connectedDebugAndroidTest
 
 # What I learned
 
-* Building 
+* Building a multi screen android app
+
 
 # Ai Disclosure
 
