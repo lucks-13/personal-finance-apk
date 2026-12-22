@@ -201,7 +201,7 @@ object VoiceControl {
                     val entries = FinanceStorage.loadEntries(context)
                     entries.add(0, FinanceEntry(title = title, amount = amount, isIncome = false, category = "Survival"))
                     FinanceStorage.saveEntries(context, entries)
-                    showToast(context, "Logged expense ₹$amount")
+                    showToast(context, "Logged expense ₹ $amount")
                     onCommandExecuted()
                 }
             }

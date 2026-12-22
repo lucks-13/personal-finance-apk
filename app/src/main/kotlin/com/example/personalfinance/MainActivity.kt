@@ -215,7 +215,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(p.textMuted)
         })
         heroCard.addView(TextView(this).apply {
-            text = String.format(Locale.getDefault(), "₹ %.2f", income - expense)
+            text = String.format(Locale.getDefault(), " ₹ %.2f", income - expense)
             textSize = 30f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
@@ -223,7 +223,7 @@ class MainActivity : AppCompatActivity() {
             ThemeTokens.applyTabularNumbers(this)
         })
         heroCard.addView(TextView(this).apply {
-            text = String.format(Locale.getDefault(), "+₹%.0f in  ·  -₹%.0f out", income, expense)
+            text = String.format(Locale.getDefault(), "+ ₹ %.0f in  ·  - ₹ %.0f out", income, expense)
             textSize = 13f
             setTextColor(p.textSecondary)
             ThemeTokens.applyTabularNumbers(this)

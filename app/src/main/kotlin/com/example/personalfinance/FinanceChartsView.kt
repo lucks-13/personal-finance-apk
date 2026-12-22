@@ -124,7 +124,7 @@ class HorizontalBarChartView(context: Context) : View(context) {
             val valueText = if (abs(bar.value) >= 1000f) {
                 String.format(Locale.getDefault(), " ₹ %.1f k", bar.value / 1000f)
             } else {
-                String.format(Locale.getDefault(), "₹%.0f", bar.value)
+                String.format(Locale.getDefault(), " ₹ %.0f", bar.value)
             }
             canvas.drawText(valueText, barRightLimit, idx * rowHeight + 24f, valuePaint)
 
@@ -249,8 +249,8 @@ class TrendLineView(context: Context) : View(context) {
             canvas.drawCircle(x, y, 7f, dotPaint)
         }
 
-        canvas.drawText(String.format(Locale.getDefault(), "Highest ₹%.0f", maxV), padX, 24f, labelPaint)
-        canvas.drawText(String.format(Locale.getDefault(), "Lowest ₹%.0f", minV), padX, height - 8f, labelPaint)
+        canvas.drawText(String.format(Locale.getDefault(), "Highest ₹ %.0f", maxV), padX, 24f, labelPaint)
+        canvas.drawText(String.format(Locale.getDefault(), "Lowest ₹ %.0f", minV), padX, height - 8f, labelPaint)
     }
 }
 
