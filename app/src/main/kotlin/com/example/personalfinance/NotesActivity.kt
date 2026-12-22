@@ -10,7 +10,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.media.MediaRecorder
@@ -569,7 +568,7 @@ class NotesActivity : AppCompatActivity() {
         val isNew = existing == null
         val target = existing ?: NoteItem()
 
-        var selectedColor = target.colorHex
+        var selectedColor = NoteStorage.normalizeColorSlot(target.colorHex)
         var isPinned = target.pinned
         var isArchived = target.archived
         var reminderEnabled = target.reminderAtMillis != null
@@ -839,27 +838,27 @@ class NotesActivity : AppCompatActivity() {
         }
         val swatchViews = mutableListOf<Pair<String, View>>()
         fun refreshSwatches() {
-            for ((hex, v) in swatchViews) {
-                val active = hex == selectedColor
+            for ((slotKey, v) in swatchViews) {
+                val active = slotKey == selectedColor
                 v.background = ThemeTokens.surfaceDrawable(
-                    fillColor = Color.parseColor(hex),
+                    fillColor = ThemeTokens.noteSurfaceColor(this@NotesActivity, slotKey),
                     strokeColor = if (active) p.textPrimary else p.borderStrong,
                     radiusPx = 999f,
                     strokeWidthPx = if (active) 5 else 2
                 )
             }
         }
-        for ((hex, name) in NoteStorage.KEEP_COLORS) {
+        for ((slotKey, name) in NoteStorage.NOTE_COLOR_SLOTS) {
             val dot = View(this).apply {
                 contentDescription = name
                 layoutParams = LinearLayout.LayoutParams(54, 54).apply { rightMargin = 12 }
                 setOnClickListener {
-                    selectedColor = hex
-                    dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this@NotesActivity, hex))
+                    selectedColor = slotKey
+                    dialogLayout.setBackgroundColor(ThemeTokens.noteSurfaceColor(this@NotesActivity, slotKey))
                     refreshSwatches()
                 }
             }
-            swatchViews.add(hex to dot)
+            swatchViews.add(slotKey to dot)
             colorRow.addView(dot)
         }
         refreshSwatches()
@@ -931,7 +930,7 @@ class NotesActivity : AppCompatActivity() {
                 target.title = cleanTitle
                 target.content = cleanContent
                 target.checklist.clear(); target.checklist.addAll(cleanChecklist)
-                target.colorHex = selectedColor
+                target.colorHex = NoteStorage.normalizeColorSlot(selectedColor)
                 target.pinned = isPinned
                 target.archived = isArchived
                 target.reminderAtMillis = if (reminderEnabled) reminderMillis else null

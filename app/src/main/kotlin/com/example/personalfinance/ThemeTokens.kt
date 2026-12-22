@@ -198,64 +198,45 @@ object ThemeTokens {
         }
     }
 
+    fun noteSlotPalette(mode: AppThemeMode): List<Int> = when (mode) {
+        AppThemeMode.LATTE -> listOf(
+            Color.parseColor("#F4F1E8"),
+            Color.parseColor("#C9D6A3"),
+            Color.parseColor("#E6E2D3"),
+            Color.parseColor("#E3CFA1"),
+            Color.parseColor("#DFC1A6"),
+            Color.parseColor("#BAC8CE") 
+        )
+        AppThemeMode.LIGHT -> listOf(
+            Color.parseColor("#FFF4EC"),
+            Color.parseColor("#D2DFC2"),
+            Color.parseColor("#FFE4D1"),
+            Color.parseColor("#F7D49E"),
+            Color.parseColor("#FFC9A8"),
+            Color.parseColor("#D4DFEA") 
+        )
+        AppThemeMode.DARK -> listOf(
+            Color.parseColor("#1F1F1F"),
+            Color.parseColor("#1B291E"),
+            Color.parseColor("#292929"),
+            Color.parseColor("#2E2514"),
+            Color.parseColor("#2D1D16"),
+            Color.parseColor("#18242E") 
+        )
+        AppThemeMode.BLACK -> listOf(
+            Color.parseColor("#0C0C0E"),
+            Color.parseColor("#101713"),
+            Color.parseColor("#16161A"),
+            Color.parseColor("#1B1914"),
+            Color.parseColor("#1C120F"),
+            Color.parseColor("#10151A") 
+        )
+    }
+
     fun noteSurfaceColor(context: Context, storedHex: String): Int {
-        val mode = loadMode(context)
-        val p = palette(context)
-        val key = storedHex.uppercase()
-        return when (mode) {
-            AppThemeMode.LATTE -> when (key) {
-                "#FFFFFF" -> Color.parseColor("#F4F1E8")
-                "#FFF475" -> Color.parseColor("#E6E2D3")
-                "#CBF0F8" -> Color.parseColor("#C9D6A3")
-                "#7C2D36" -> Color.parseColor("#D8B4A8")
-                "#6E3524" -> Color.parseColor("#DFC1A6")
-                "#7A5214" -> Color.parseColor("#E3CFA1")
-                "#29543B" -> Color.parseColor("#B8CCA0")
-                "#1E524E" -> Color.parseColor("#B6C9BE")
-                "#244866" -> Color.parseColor("#BAC8CE")
-                "#483366" -> Color.parseColor("#C9C0D1")
-                "#632E52" -> Color.parseColor("#D4B9C6")
-                else -> p.surfaceElevated
-            }
-            AppThemeMode.LIGHT -> when (key) {
-                "#FFFFFF" -> Color.parseColor("#FFF4EC")
-                "#FFF475" -> Color.parseColor("#FFC9A8")
-                "#CBF0F8" -> Color.parseColor("#FFE4D1")
-                "#7C2D36" -> Color.parseColor("#F2B8A8")
-                "#6E3524" -> Color.parseColor("#F5C4A2")
-                "#7A5214" -> Color.parseColor("#F7D49E")
-                "#29543B" -> Color.parseColor("#D2DFC2")
-                "#1E524E" -> Color.parseColor("#CCE0D8")
-                "#244866" -> Color.parseColor("#D4DFEA")
-                "#483366" -> Color.parseColor("#E2D4EA")
-                "#632E52" -> Color.parseColor("#ECC8DC")
-                else -> p.surfaceElevated
-            }
-            AppThemeMode.DARK -> when (key) {
-                "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#1F1F1F")
-                "#7C2D36" -> Color.parseColor("#2E191C")
-                "#6E3524" -> Color.parseColor("#2D1D16")
-                "#7A5214" -> Color.parseColor("#2E2514")
-                "#29543B" -> Color.parseColor("#1B291E")
-                "#1E524E" -> Color.parseColor("#172826")
-                "#244866" -> Color.parseColor("#18242E")
-                "#483366" -> Color.parseColor("#231B2E")
-                "#632E52" -> Color.parseColor("#2B1925")
-                else -> Color.parseColor("#1F1F1F")
-            }
-            AppThemeMode.BLACK -> when (key) {
-                "#FFFFFF", "#FFF475", "#CBF0F8" -> Color.parseColor("#0C0C0E")
-                "#7C2D36" -> Color.parseColor("#1C1012")
-                "#6E3524" -> Color.parseColor("#1B120E")
-                "#7A5214" -> Color.parseColor("#1A1812")
-                "#29543B" -> Color.parseColor("#101713")
-                "#1E524E" -> Color.parseColor("#0F1716")
-                "#244866" -> Color.parseColor("#10151A")
-                "#483366" -> Color.parseColor("#15111A")
-                "#632E52" -> Color.parseColor("#191016")
-                else -> Color.parseColor("#0C0C0E")
-            }
-        }
+        val slot = NoteStorage.normalizeColorSlot(storedHex)
+        val idx = NoteStorage.NOTE_COLOR_SLOTS.indexOfFirst { it.first == slot }.coerceAtLeast(0)
+        return noteSlotPalette(loadMode(context))[idx]
     }
 
     fun sectionLabel(context: Context, title: String): TextView {
