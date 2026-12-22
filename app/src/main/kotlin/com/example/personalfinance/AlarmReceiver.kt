@@ -20,6 +20,7 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
 
+        val eventId = intent.getStringExtra("EVENT_ID")?.trim().orEmpty()
         val eventTitle = intent.getStringExtra("EVENT_TITLE")?.takeIf { it.isNotBlank() }
             ?: "Personal Finance Alarm"
         val eventNotes = intent.getStringExtra("EVENT_NOTES")?.trim().orEmpty()
@@ -39,8 +40,18 @@ class AlarmReceiver : BroadcastReceiver() {
         }
         showAlarmNotification(context, eventTitle, reasonText, ringEnabled)
 
-        if (repeatDays != null && repeatDays.isNotEmpty()) {
-            val eventId = intent.getStringExtra("EVENT_ID").orEmpty()
+        val isRepeatingNote = repeatDays != null && repeatDays.isNotEmpty()
+        if (eventId.isNotEmpty() && !isRepeatingNote) {
+            val events = CalendarStorage.loadEvents(context)
+            val target = events.firstOrNull { it.id == eventId }
+            if (target != null) {
+                target.status = AlarmStatus.COMPLETED
+                target.alarmEnabled = false
+                CalendarStorage.saveEvents(context, events)
+            }
+        }
+
+        if (isRepeatingNote) {
             val hour = intent.getIntExtra("REPEAT_HOUR", 9)
             val minute = intent.getIntExtra("REPEAT_MINUTE", 0)
             if (eventId.isNotEmpty()) {
