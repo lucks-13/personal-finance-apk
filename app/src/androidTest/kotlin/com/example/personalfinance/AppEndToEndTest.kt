@@ -42,8 +42,14 @@ class AppEndToEndTest {
             val intent = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND).apply {
                 putExtra(VoiceControl.EXTRA_ASSISTANT_COMMAND, cmd)
             }
-            assertTrue("Expected command to be handled: $cmd", V)
+            assertTrue("Expected command to be handled: $cmd", VoiceControl.handleAssistantIntent(context, intent))
         }
+
+        val deepLink = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND)
+        assertFalse(VoiceControl.handleAssistantIntent(context, deepLink))
+
+        val emptyIntent = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND)
+        assertFalse()
     }
 
     @Test
