@@ -142,7 +142,7 @@ class NotesActivity : AppCompatActivity() {
             view.setPadding(22, sysBars.top + 14, 22, sysBars.bottom + 12)
             insets
         }
-        ViewCompat.requestApplyInsets(contentWrap)
+        contentWrap.post { ViewCompat.requestApplyInsets(contentWrap) }
 
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL

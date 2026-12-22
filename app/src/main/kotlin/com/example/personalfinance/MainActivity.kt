@@ -109,7 +109,7 @@ class MainActivity : AppCompatActivity() {
             view.setPadding(24, sysBars.top + 18, 24, sysBars.bottom + 240)
             insets
         }
-        ViewCompat.requestApplyInsets(scrollView)
+        scrollView.post { ViewCompat.requestApplyInsets(scrollView) }
 
         dashboardContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

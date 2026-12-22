@@ -113,7 +113,7 @@ class FinanceActivity : AppCompatActivity() {
             view.setPadding(24, sysBars.top + 18, 24, sysBars.bottom + 240)
             insets
         }
-        ViewCompat.requestApplyInsets(scrollView)
+        scrollView.post { ViewCompat.requestApplyInsets(scrollView) }
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -365,6 +365,7 @@ class FinanceActivity : AppCompatActivity() {
 
     private fun renderFinance() {
         val p = ThemeTokens.palette(this)
+        val mode = ThemeTokens.loadMode(this)
         val totalIncome = entries.filter { it.isIncome }.sumOf { it.amount }
         val totalExpense = entries.filter { !it.isIncome }.sumOf { it.amount }
         val balance = totalIncome - totalExpense
@@ -406,10 +407,17 @@ class FinanceActivity : AppCompatActivity() {
             "#4B6B66", "#4D6282", "#8A734E", "#8A565A", "#685B7D"
         )
         val fundBars = funds.mapIndexed { idx, f ->
+            val isLatteGlobal = mode == AppThemeMode.LATTE &&
+                f.market.contains("Global", ignoreCase = true)
+            val barColor = if (isLatteGlobal) {
+                p.borderStrong
+            } else {
+                Color.parseColor(paletteHexes[idx % paletteHexes.size])
+            }
             BarDatum(
                 label = "${f.name} (${f.market})",
                 value = (investAmt * (f.allocationPercent / 100.0)).toFloat().coerceAtLeast(f.allocationPercent.toFloat()),
-                color = Color.parseColor(paletteHexes[idx % paletteHexes.size])
+                color = barColor
             )
         }.ifEmpty { listOf(BarDatum("No funds yet", 0f, p.border)) }
         fundBarsChart.setData(fundBars, p.textSecondary, p.border)
@@ -426,7 +434,7 @@ class FinanceActivity : AppCompatActivity() {
         )
 
         fundsListContainer.removeAllViews()
-        for ((idx, fund) in funds.withIndex()) {
+        for (fund in funds) {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
@@ -439,6 +447,8 @@ class FinanceActivity : AppCompatActivity() {
             } else {
                 ""
             }
+            val isLatteGlobal = mode == AppThemeMode.LATTE &&
+                fund.market.contains("Global", ignoreCase = true)
             val info = TextView(this).apply {
                 text = String.format(
                     Locale.getDefault(),
@@ -446,7 +456,7 @@ class FinanceActivity : AppCompatActivity() {
                     fund.name, fund.market, fund.allocationPercent, amt, pricePart
                 )
                 textSize = 13f
-                setTextColor(Color.parseColor(paletteHexes[idx % paletteHexes.size]))
+                setTextColor(if (isLatteGlobal) p.textSecondary else p.textPrimary)
                 setTypeface(null, Typeface.BOLD)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 ThemeTokens.applyTabularNumbers(this)

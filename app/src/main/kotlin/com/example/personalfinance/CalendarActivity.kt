@@ -91,7 +91,7 @@ class CalendarActivity : AppCompatActivity() {
             view.setPadding(22, sysBars.top + 18, 22, sysBars.bottom + 240)
             insets
         }
-        ViewCompat.requestApplyInsets(scrollView)
+        scrollView.post { ViewCompat.requestApplyInsets(scrollView) }
 
         pageContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scrollView.addView(pageContent)
