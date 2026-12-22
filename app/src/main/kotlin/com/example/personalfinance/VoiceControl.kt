@@ -65,7 +65,7 @@ object VoiceControl {
         }
 
         val status = TextView(activity).apply {
-            text = "Voice: tap to speak (Google / Bixby ready)"
+            text = "Voice: tap to speak"
             textSize = 12f
             setTextColor(palette.textSecondary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)

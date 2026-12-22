@@ -373,7 +373,7 @@ class FinanceActivity : AppCompatActivity() {
         summaryText.text = String.format(Locale.getDefault(), "₹%.2f", balance)
         summarySubText.text = String.format(
             Locale.getDefault(),
-            "+₹%.0f in  ·  -₹%.0f out",
+            "+ ₹ %.0f in  ·  - ₹ %.0f out",
             totalIncome,
             totalExpense
         )

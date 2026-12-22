@@ -338,13 +338,14 @@ class CalendarActivity : AppCompatActivity() {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
-                ).apply { bottomMargin = 7 }
+                ).apply { bottomMargin = 8 }
             }
             for (col in 0 until 7) {
                 if ((firstRow && col < firstDayOffset) || day > daysInMonth) {
                     row.addView(Space(this).apply {
-                        layoutParams = LinearLayout.LayoutParams(0, 96, 1f).apply {
-                            leftMargin = 4; rightMargin = 4
+                        layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                            rightMargin = 5
+                            leftMargin = 5
                         }
                     })
                     continue
@@ -359,6 +360,7 @@ class CalendarActivity : AppCompatActivity() {
                 val cell = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
+                    setPadding(8, 8, 2, 8)
                     background = ThemeTokens.surfaceDrawable(
                         fillColor = when {
                             isSelected -> p.accentSoft
@@ -373,8 +375,9 @@ class CalendarActivity : AppCompatActivity() {
                         radiusPx = 12f,
                         strokeWidthPx = if (isSelected) 2 else 1
                     )
-                    layoutParams = LinearLayout.LayoutParams(0, 96, 1f).apply {
-                        leftMargin = 4; rightMargin = 4
+                    layoutParams = LinearLayout.LayoutParams(0, 104, 1f).apply {
+                        rightMargin = 5
+                        leftMargin = 5
                     }
                     setOnClickListener {
                         selectedDay = if (selectedDay == d) null else d
@@ -391,6 +394,8 @@ class CalendarActivity : AppCompatActivity() {
                 cell.addView(TextView(this).apply {
                     text = if (dayEvents.isNotEmpty()) "•" else " "
                     textSize = 11f
+                    gravity = Gravity.CENTER
+                    setPadding(0, 2, 0, 0)
                     setTextColor(if (isToday && !isSelected) p.onAccent else p.accent)
                 })
                 row.addView(cell)

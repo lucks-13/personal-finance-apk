@@ -215,7 +215,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(p.textMuted)
         })
         heroCard.addView(TextView(this).apply {
-            text = String.format(Locale.getDefault(), "₹%.2f", income - expense)
+            text = String.format(Locale.getDefault(), "₹ %.2f", income - expense)
             textSize = 30f
             setTypeface(null, Typeface.BOLD)
             setTextColor(p.textPrimary)
