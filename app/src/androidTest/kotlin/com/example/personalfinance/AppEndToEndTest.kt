@@ -12,7 +12,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
-class AppTest {
+class AppEndToEndTest {
+
     private lateinit var context: Context
 
     @Before
@@ -24,14 +25,14 @@ class AppTest {
     }
 
     @Test
-    fun financeFlow() {
+    fun financeAndAssistantExpenseFlow() {
         val intent = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND).apply {
-            putExtra(VoiceControl.ExTRA_ASSISTANT_COMMAND, "expense 250 Coffee")
+            putExtra(VoiceControl.EXTRA_ASSISTANT_COMMAND, "expense 250 Coffee")
         }
         assertTrue(VoiceControl.handleAssistantIntent(context, intent))
 
         val entries = FinanceStorage.loadEntries(context)
-        assertTrue(entries.any { it.title = "Coffee" && it.amount == 250.0 && !it.isIncome })
+        assertTrue(entries.any { it.title == "Coffee" && it.amount == 250.0 && !it.isIncome })
     }
 
     @Test
@@ -44,14 +45,14 @@ class AppTest {
     }
 
     @Test
-    fun alarmFlow() {
+    fun alarmLifecycleFlow() {
         val item = CalendarEventItem(
             title = "Rent Due",
             startAtMillis = System.currentTimeMillis() + 60_000L,
             alarmEnabled = false,
-            status = alarmStatus.UPCOMING
+            status = AlarmStatus.UPCOMING
         )
-        CalenderStorage.saveEvents(context, listOf(item))
+        CalendarStorage.saveEvents(context, listOf(item))
 
         val receiver = AlarmReceiver()
         val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
@@ -61,8 +62,10 @@ class AppTest {
         }
         receiver.onReceive(context, fireIntent)
 
-        val updated = CalenderStorage.loadEvents(context).first { it.id == item.id }
-        assertEquals(Al)
+        val updated = CalendarStorage.loadEvents(context).first { it.id == item.id }
+        assertEquals(AlarmStatus.COMPLETED, updated.status)
 
+        CalendarStorage.deleteNow(context, item.id)
+        assertTrue(CalendarStorage.loadEvents(context).none { it.id == item.id })
     }
 }
