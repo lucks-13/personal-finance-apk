@@ -89,17 +89,11 @@ class MainActivity : AppCompatActivity() {
 
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
+        ThemeTokens.applySystemBars(this, p)
 
         val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
-
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -107,8 +101,15 @@ class MainActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
             clipToPadding = false
-            setPadding(24, 22, 24, 220)
+            setPadding(24, 22, 24, 260)
         }
+
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(24, sysBars.top + 18, 24, sysBars.bottom + 240)
+            insets
+        }
+        ViewCompat.requestApplyInsets(scrollView)
 
         dashboardContent = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL

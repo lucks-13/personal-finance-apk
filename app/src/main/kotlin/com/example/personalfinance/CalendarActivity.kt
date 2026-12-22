@@ -73,15 +73,10 @@ class CalendarActivity : AppCompatActivity() {
 
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
+        ThemeTokens.applySystemBars(this, p)
         allEvents = CalendarStorage.loadEvents(this)
 
         val rootContainer = FrameLayout(this).apply { setBackgroundColor(p.canvas) }
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(rootContainer)
 
         val scrollView = ScrollView(this).apply {
             layoutParams = FrameLayout.LayoutParams(
@@ -89,8 +84,15 @@ class CalendarActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
             clipToPadding = false
-            setPadding(22, 18, 22, 220)
+            setPadding(22, 18, 22, 260)
         }
+        ViewCompat.setOnApplyWindowInsetsListener(scrollView) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(22, sysBars.top + 18, 22, sysBars.bottom + 240)
+            insets
+        }
+        ViewCompat.requestApplyInsets(scrollView)
+
         pageContent = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         scrollView.addView(pageContent)
         rootContainer.addView(scrollView)

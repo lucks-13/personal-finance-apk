@@ -123,16 +123,11 @@ class NotesActivity : AppCompatActivity() {
 
     private fun buildScreen() {
         val p = ThemeTokens.palette(this)
+        ThemeTokens.applySystemBars(this, p)
 
         val rootContainer = FrameLayout(this).apply {
             setBackgroundColor(p.canvas)
         }
-        ViewCompat.setOnApplyWindowInsetsListener(rootContainer) { view, insets ->
-            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(0, sysBars.top, 0, sysBars.bottom)
-            insets
-        }
-        ViewCompat.requestApplyInsets(rootContainer)
 
         val contentWrap = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -142,6 +137,12 @@ class NotesActivity : AppCompatActivity() {
                 FrameLayout.LayoutParams.MATCH_PARENT
             )
         }
+        ViewCompat.setOnApplyWindowInsetsListener(contentWrap) { view, insets ->
+            val sysBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            view.setPadding(22, sysBars.top + 14, 22, sysBars.bottom + 12)
+            insets
+        }
+        ViewCompat.requestApplyInsets(contentWrap)
 
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -216,7 +217,7 @@ class NotesActivity : AppCompatActivity() {
 
         val scrollView = ScrollView(this).apply {
             clipToPadding = false
-            setPadding(0, 0, 0, 220)
+            setPadding(0, 0, 0, 240)
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 0,
