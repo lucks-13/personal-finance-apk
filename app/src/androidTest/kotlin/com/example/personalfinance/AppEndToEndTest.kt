@@ -113,7 +113,7 @@ class AppEndToEndTest {
         val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("EVENT_ID", item.id)
             putExtra("EVENT_TITLE", item.title)
-            
+            putExtra("RING")
         }
     }
 
