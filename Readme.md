@@ -10,7 +10,20 @@ it an android personal finance, notes and alarm app build with kotlin with voice
 
 * `expense <amount> <title>` -> logs a expense entry eg: expense 100 lunch.
 * `new note <title>` / `create note <title>` -> Adds a new note.
-* ``
+* `stop alarm` -> stops the active ringtone and dismiss the alarm.
+* `open finance` / `open notes` / `open home` / `dashboard` -> brings the correspondind screen to front.
+
+# To Build, Install and Test Locally
+
+```
+cd 
+```
+```
+$env:PATH = "$env:LOCALAPPDATA\Android\Sdk\platform-tools;" + $env:PATH
+gradle assembleDebug
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
+gradle connectedDebugAndroidTest
+```
 
 # Ai Disclosure
 
