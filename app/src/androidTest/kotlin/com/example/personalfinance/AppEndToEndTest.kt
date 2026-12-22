@@ -70,7 +70,7 @@ class AppEndToEndTest {
         assertEquals(15.0, loadedSplit.lifestylePercent, 0.001)
 
         val funds = mutableListOf(
-            InvestmentFund(name = "Nify 50 Index", market = "India", allocationPercent = 70.0, symbol = "^NSEI", lastPrice = 24000.0),
+            InvestmentFund(name = "Nifty 50 Index", market = "India", allocationPercent = 70.0, symbol = "^NSEI", lastPrice = 24000.0),
             InvestmentFund(name = "S&P 500 ETF", market = "Global", allocationPercent = 30.0, symbol = "SPY", lastPrice = 590.0)
         )
         FinanceStorage.saveFunds(context, funds)
@@ -94,7 +94,22 @@ class AppEndToEndTest {
         assertEquals(NoteSortMode.DATE_MODIFIED, NoteStorage.loadSortMode(context))
         val loaded = NoteStorage.loadNotes(context)
         assertTrue(loaded.any { it.title == "Bills" && it.pinned && it.checklist.size == 1 })
-        
+    }
+
+    @Test
+    fun alarmFlow() {
+        ThemeTokens.saveMode(context, AppThemeMode.DARK)
+        assertEquals(AppThemeMode.DARK, ThemeTokens.loadMode(context))
+
+        val item = CalendarEventItem(
+            title = "Rent Due",
+            startAtMillis = System.currentTimeMillis() + 60_000L,
+            alarmEnabled = false,
+            status = AlarmStatus.UPCOMING
+        )
+        CalendarStorage.saveEvents(context, listOf(item))
+
+        val receiver = AlarmRe
     }
 
 }
