@@ -56,8 +56,13 @@ class AppTest {
         val receiver = AlarmReceiver()
         val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra("EVENT_ID", item.id)
+            putExtra("EVENT_TITLE", item.title)
+            putExtra("RING_ENABLED", false)
         }
+        receiver.onReceive(context, fireIntent)
+
+        val updated = CalenderStorage.loadEvents(context).first { it.id == item.id }
+        assertEquals(Al)
+
     }
-
-
 }
