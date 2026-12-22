@@ -64,7 +64,15 @@ class AppEndToEndTest {
     fun financeFlow() {
         val split = IncomeSplitConfig(survivalPercent = 60.0, investmentPercent = 25.0, lifestylePercent = 15.0)
         FinanceStorage.saveIncomeSplit(context, split)
-        val loadedSplit = FinanceStorage
+        val loadedSplit = FinanceStorage.loadIncomeSplit(context)
+        assertEquals(60.0, loadedSplit.survivalPercent, 0.001)
+        assertEquals(25.0, loadedSplit.investmentPercent, 0.001)
+        assertEquals(15.0, loadedSplit.lifestylePercent, 0.001)
+
+        val funds = mutableListOf(
+            In
+        )
+
     }
 
 }
