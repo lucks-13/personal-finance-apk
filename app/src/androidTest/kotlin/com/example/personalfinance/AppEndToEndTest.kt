@@ -62,7 +62,9 @@ class AppEndToEndTest {
 
     @Test
     fun financeFlow() {
-        
+        val split = IncomeSplitConfig(survivalPercent = 60.0, investmentPercent = 25.0, lifestylePercent = 15.0)
+        FinanceStorage.saveIncomeSplit(context, split)
+        val loadedSplit = FinanceStorage
     }
 
 }
