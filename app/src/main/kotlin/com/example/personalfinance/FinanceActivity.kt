@@ -420,7 +420,7 @@ class FinanceActivity : AppCompatActivity() {
 
         investmentLegendText.text = String.format(
             Locale.getDefault(),
-            "India %.0f%%  ·  Global %.0f%%%s",
+            "India %.0f%%  ·  Global %.0f%%%s  ·  idx = market benchmark (not ₹ balance)",
             indiaPct, globalPct, pctWarning
         )
 
@@ -433,7 +433,8 @@ class FinanceActivity : AppCompatActivity() {
             }
             val amt = investAmt * (fund.allocationPercent / 100.0)
             val pricePart = if (fund.lastPrice != null) {
-                String.format(Locale.getDefault(), " · %.2f", fund.lastPrice)
+                val sym = fund.symbol.ifBlank { MarketDataClient.defaultSymbolFor(fund) }
+                String.format(Locale.getDefault(), " · idx %.2f (%s)", fund.lastPrice, sym)
             } else {
                 ""
             }
