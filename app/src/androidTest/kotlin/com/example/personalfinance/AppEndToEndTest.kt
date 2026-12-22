@@ -27,6 +27,19 @@ class AppEndToEndTest {
     }
 
     @Test
+    fun VoiceCommandsAndDeepLinksFlow() {
+        val commands = listOf(
+            "expense 250 Coffee",
+            "new note Pay SIP",
+            "create note Review UPI",
+            "stop alarm",
+            "open finance",
+            "open notes",
+            "open "
+        )
+    }
+
+    @Test
     fun financeAndAssistantExpenseFlow() {
         val intent = Intent(VoiceControl.ACTION_ASSISTANT_COMMAND).apply {
             putExtra(VoiceControl.EXTRA_ASSISTANT_COMMAND, "expense 250 Coffee")
