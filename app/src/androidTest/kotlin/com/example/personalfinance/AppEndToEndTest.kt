@@ -6,6 +6,7 @@ import android.net.Uri
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -22,6 +23,7 @@ class AppEndToEndTest {
         context.getSharedPreferences("personal_finance_prefs", Context.MODE_PRIVATE).edit().clear().apply()
         context.getSharedPreferences("keep_notes_prefs", Context.MODE_PRIVATE).edit().clear().apply()
         context.getSharedPreferences("gcal_events_prefs", Context.MODE_PRIVATE).edit().clear().apply()
+        context.getSharedPreferences("app_theme_prefs", Context.MODE_PRIVATE).edit().clear().apply()
     }
 
     @Test
