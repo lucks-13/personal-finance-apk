@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -98,12 +100,12 @@ object VoiceControl {
                 arrayOf(Manifest.permission.RECORD_AUDIO),
                 REQUEST_RECORD_AUDIO
             )
-            Toast.makeText(activity, "Grant microphone permission and tap Mic again", Toast.LENGTH_SHORT).show()
+            showToast(activity, "Grant microphone permission and tap Mic again")
             return
         }
 
         if (!SpeechRecognizer.isRecognitionAvailable(activity)) {
-            Toast.makeText(activity, "Speech recognition unavailable on this device", Toast.LENGTH_SHORT).show()
+            showToast(activity, "Speech recognition unavailable on this device")
             return
         }
 
@@ -126,7 +128,7 @@ object VoiceControl {
 
             override fun onError(error: Int) {
                 statusView?.text = "Voice: tap to speak"
-                Toast.makeText(activity, "Voice error ($error)", Toast.LENGTH_SHORT).show()
+                showToast(activity, "Voice error ($error)")
                 recognizer.destroy()
             }
 
@@ -159,7 +161,7 @@ object VoiceControl {
         when {
             "stop alarm" in lower -> {
                 AlarmReceiver.stopActiveAlarm(context)
-                Toast.makeText(context, "Alarm stopped", Toast.LENGTH_SHORT).show()
+                showToast(context, "Alarm stopped")
                 onCommandExecuted()
             }
             "open finance" in lower -> {
@@ -187,7 +189,7 @@ object VoiceControl {
                     val mode = NoteStorage.loadSortMode(context)
                     notes.add(NoteItem(title = title, customOrder = notes.size))
                     NoteStorage.saveNotes(context, notes, mode)
-                    Toast.makeText(context, "Added note: $title", Toast.LENGTH_SHORT).show()
+                    showToast(context, "Added note: $title")
                     onCommandExecuted()
                 }
             }
@@ -199,12 +201,22 @@ object VoiceControl {
                     val entries = FinanceStorage.loadEntries(context)
                     entries.add(0, FinanceEntry(title = title, amount = amount, isIncome = false, category = "Survival"))
                     FinanceStorage.saveEntries(context, entries)
-                    Toast.makeText(context, "Logged expense ₹$amount", Toast.LENGTH_SHORT).show()
+                    showToast(context, "Logged expense ₹$amount")
                     onCommandExecuted()
                 }
             }
             else -> {
-                Toast.makeText(context, "Heard: \"$text\"", Toast.LENGTH_SHORT).show()
+                showToast(context, "Heard: \"$text\"")
+            }
+        }
+    }
+
+    private fun showToast(context: Context, message: String) {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+        } else {
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
             }
         }
     }
