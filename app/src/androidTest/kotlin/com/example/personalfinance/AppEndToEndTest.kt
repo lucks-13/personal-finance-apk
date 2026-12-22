@@ -74,8 +74,12 @@ class AppEndToEndTest {
             InvestmentFund(name = "S&P 500 ETF", market = "Global", allocationPercent = 30.0, symbol = "SPY", lastPrice = 590.0)
         )
         FinanceStorage.saveFunds(context, funds)
-        val loadedFunds = FinanceStorage.loadStorage.load
-
+        val loadedFunds = FinanceStorage.loadFunds(context)
+        assertEquals(2, loadedFunds.size)
+        assertEquals(24000.0, loadedFunds.first().lastPrice ?: 0.0, 0.001)
     }
+
+    @Test
+    fun no
 
 }
