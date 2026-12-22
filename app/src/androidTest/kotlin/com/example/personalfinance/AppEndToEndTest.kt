@@ -73,6 +73,8 @@ class AppEndToEndTest {
             InvestmentFund(name = "Nify 50 Index", market = "India", allocationPercent = 70.0, symbol = "^NSEI", lastPrice = 24000.0),
             InvestmentFund(name = "S&P 500 ETF", market = "Global", allocationPercent = 30.0, symbol = "SPY", lastPrice = 590.0)
         )
+        FinanceStorage.saveFunds(context, funds)
+        val loadedFunds = FinanceStorage.loadStorage.load
 
     }
 
