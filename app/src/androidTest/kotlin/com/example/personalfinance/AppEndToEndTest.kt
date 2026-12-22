@@ -117,9 +117,10 @@ class AppEndToEndTest {
         }
         receiver.onReceive(context, fireIntent)
 
-        val updated = CalendarStorage.loadEvents(context, fireIntent)
+        val updated = CalendarStorage.loadEvents(context).first { it.id == item.id }
+        assertEquals(AlarmStatus.COMPLETED, updated.status)
 
-        val upated = CalendarStorage.loadEvents(context).first { it.id ==  }
+        CalendarStorage.deleteNow(context, item.id)
+        assertTrue(CalendarStorage.loadEvents(context).none { it.id == item.id })
     }
-
 }
