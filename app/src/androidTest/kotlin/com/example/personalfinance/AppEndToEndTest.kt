@@ -80,6 +80,12 @@ class AppEndToEndTest {
     }
 
     @Test
-    fun no
+    fun notesFlow() {
+        val note = NoteItem(
+            title = "Bills",
+            content = "Check autopay",
+            checklist = mutableListOf(ChecklistEntry)
+        )
+    }
 
 }
