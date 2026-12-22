@@ -396,7 +396,7 @@ class FinanceActivity : AppCompatActivity() {
 
         splitLegendText.text = String.format(
             Locale.getDefault(),
-            "Essentials %.0f% % ( ₹ %.0f )  ·  Savings %.0f% % ( ₹ %.0f )  ·  LifeStyle %.0f% % ( ₹ %.0f )",
+            "Essentials %.0f%% (₹ %.0f)  ·  Savings %.0f%% (₹ %.0f)  ·  Lifestyle %.0f%% (₹ %.0f)",
             splitConfig.survivalPercent, survivalAmt,
             splitConfig.investmentPercent, investAmt,
             splitConfig.lifestylePercent, lifestyleAmt
@@ -452,7 +452,7 @@ class FinanceActivity : AppCompatActivity() {
             val info = TextView(this).apply {
                 text = String.format(
                     Locale.getDefault(),
-                    "%s [ %s ] · %.0f% % ( ₹ %.0f ) %s",
+                    "%s [%s] · %.0f%% (₹ %.0f)%s",
                     fund.name, fund.market, fund.allocationPercent, amt, pricePart
                 )
                 textSize = 13f
@@ -546,7 +546,7 @@ class FinanceActivity : AppCompatActivity() {
             }
             val amountLabel = TextView(this).apply {
                 val sign = if (entry.isIncome) "+" else "-"
-                text = String.format(Locale.getDefault(), "%s ₹ %.0f", sign, entry.amount)
+                text = String.format(Locale.getDefault(), "%s₹ %.0f", sign, entry.amount)
                 textSize = 15f
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(if (entry.isIncome) p.positive else p.negative)
