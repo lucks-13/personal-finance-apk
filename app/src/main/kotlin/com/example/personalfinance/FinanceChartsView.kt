@@ -84,7 +84,6 @@ class HorizontalBarChartView(context: Context) : View(context) {
 
     private var bars: List<BarDatum> = emptyList()
     private var textColor: Int = Color.GRAY
-    private var trackColor: Int = Color.DKGRAY
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
     private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
@@ -98,7 +97,6 @@ class HorizontalBarChartView(context: Context) : View(context) {
     fun setData(data: List<BarDatum>, textColor: Int, trackColor: Int) {
         bars = data
         this.textColor = textColor
-        this.trackColor = trackColor
         labelPaint.color = textColor
         valuePaint.color = textColor
         trackPaint.color = Color.argb(45, Color.red(trackColor), Color.green(trackColor), Color.blue(trackColor))

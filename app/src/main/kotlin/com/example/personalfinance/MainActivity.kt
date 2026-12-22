@@ -175,7 +175,6 @@ class MainActivity : AppCompatActivity() {
                 val nextIdx = (modes.indexOf(ThemeTokens.loadMode(this@MainActivity)) + 1) % modes.size
                 ThemeTokens.saveMode(this@MainActivity, modes[nextIdx])
                 UiShell.broadcastThemeChange(this@MainActivity)
-                buildScreen()
             }
         }
 
