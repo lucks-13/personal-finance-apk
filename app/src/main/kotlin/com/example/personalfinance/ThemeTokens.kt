@@ -10,7 +10,6 @@ import android.view.View
 import android.widget.Button
 import android.widget.TextView
 import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 
 enum class AppThemeMode(val label: String) {
@@ -57,15 +56,15 @@ object ThemeTokens {
         textPrimary = Color.parseColor("#2F3B24"),
         textSecondary = Color.parseColor("#475838"),
         textMuted = Color.parseColor("#6B8F47"),
-        accent = Color.parseColor("#E8B87A"),
+        accent = Color.parseColor("#6B8F47"),
         accentSoft = Color.parseColor("#EAE3CE"),
-        onAccent = Color.parseColor("#2F3B24"),
-        positive = Color.parseColor("#6B8F47"),
-        negative = Color.parseColor("#B54B3A"),
-        warning = Color.parseColor("#C98A3A"),
-        survivalSlice = Color.parseColor("#6B8F47"),
+        onAccent = Color.parseColor("#F4F1E8"),
+        positive = Color.parseColor("#5B7E3B"),
+        negative = Color.parseColor("#9E4B3C"),
+        warning = Color.parseColor("#B5894C"),
+        survivalSlice = Color.parseColor("#5B7E3B"),
         investmentSlice = Color.parseColor("#4D6B53"),
-        lifestyleSlice = Color.parseColor("#E8B87A")
+        lifestyleSlice = Color.parseColor("#8C967A")
     )
 
     val LightPalette = ThemePalette(
@@ -121,17 +120,17 @@ object ThemeTokens {
         border = Color.parseColor("#1F1F24"),
         borderStrong = Color.parseColor("#2E2E36"),
         textPrimary = Color.parseColor("#E2D7C8"),
-        textSecondary = Color.parseColor("#B9AFA2"),
-        textMuted = Color.parseColor("#7C756C"),
-        accent = Color.parseColor("#C49A45"),
-        accentSoft = Color.parseColor("#1A1815"),
+        textSecondary = Color.parseColor("#A8A6A3"),
+        textMuted = Color.parseColor("#7C7C7A"),
+        accent = Color.parseColor("#9E9C98"),
+        accentSoft = Color.parseColor("#18181B"),
         onAccent = Color.parseColor("#0C0C0E"),
-        positive = Color.parseColor("#9AA39C"),
-        negative = Color.parseColor("#C86D5F"),
-        warning = Color.parseColor("#A68B5B"),
-        survivalSlice = Color.parseColor("#C86D5F"),
-        investmentSlice = Color.parseColor("#59606B"),
-        lifestyleSlice = Color.parseColor("#9E8A6A")
+        positive = Color.parseColor("#8E9690"),
+        negative = Color.parseColor("#B86B60"),
+        warning = Color.parseColor("#8A8884"),
+        survivalSlice = Color.parseColor("#B86B60"),
+        investmentSlice = Color.parseColor("#7C7C7A"),
+        lifestyleSlice = Color.parseColor("#59606B")
     )
 
     fun loadMode(context: Context): AppThemeMode {
@@ -206,7 +205,7 @@ object ThemeTokens {
         return when (mode) {
             AppThemeMode.LATTE -> when (key) {
                 "#FFFFFF" -> Color.parseColor("#F4F1E8")
-                "#FFF475" -> Color.parseColor("#E8B87A")
+                "#FFF475" -> Color.parseColor("#E6E2D3")
                 "#CBF0F8" -> Color.parseColor("#C9D6A3")
                 "#7C2D36" -> Color.parseColor("#D8B4A8")
                 "#6E3524" -> Color.parseColor("#DFC1A6")
