@@ -48,8 +48,15 @@ class AppTest {
         val item = CalendarEventItem(
             title = "Rent Due",
             startAtMillis = System.currentTimeMillis() + 60_000L,
-            alarmEnabled = 
+            alarmEnabled = false,
+            status = alarmStatus.UPCOMING
         )
+        CalenderStorage.saveEvents(context, listOf(item))
+
+        val receiver = AlarmReceiver()
+        val fireIntent = Intent(context, AlarmReceiver::class.java).apply {
+            putExtra("EVENT_ID", item.id)
+        }
     }
 
 
