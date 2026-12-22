@@ -13,8 +13,6 @@ it an android personal finance, notes and alarm app build with kotlin with voice
 * `stop alarm` -> stops the active ringtone and dismiss the alarm.
 * `open finance` / `open notes` / `open home` / `dashboard` -> brings the correspondind screen to front.
 
-Explore and what more.
-
 # To Build, Install and Test Locally
 
 ```
