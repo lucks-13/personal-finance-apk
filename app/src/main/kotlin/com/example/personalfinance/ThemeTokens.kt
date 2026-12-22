@@ -216,20 +216,20 @@ object ThemeTokens {
             Color.parseColor("#D4DFEA") 
         )
         AppThemeMode.DARK -> listOf(
-            Color.parseColor("#1F1F1F"),
-            Color.parseColor("#1B291E"),
-            Color.parseColor("#292929"),
-            Color.parseColor("#2E2514"),
-            Color.parseColor("#2D1D16"),
-            Color.parseColor("#18242E") 
+            Color.parseColor("#1E1F23"),
+            Color.parseColor("#233B2A"),
+            Color.parseColor("#3A3327"),
+            Color.parseColor("#473817"),
+            Color.parseColor("#452424"),
+            Color.parseColor("#1F3247") 
         )
         AppThemeMode.BLACK -> listOf(
-            Color.parseColor("#0C0C0E"),
-            Color.parseColor("#101713"),
-            Color.parseColor("#16161A"),
-            Color.parseColor("#1B1914"),
-            Color.parseColor("#1C120F"),
-            Color.parseColor("#10151A") 
+            Color.parseColor("#0B0C0E"),
+            Color.parseColor("#14261B"),
+            Color.parseColor("#262118"),
+            Color.parseColor("#2E230D"),
+            Color.parseColor("#2D1416"),
+            Color.parseColor("#122030") 
         )
     }
 
