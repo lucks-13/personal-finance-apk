@@ -91,6 +91,9 @@ class AppEndToEndTest {
         NoteStorage.saveNotes(context, listOf(note), NoteSortMode.DATE_MODIFIED)
         NoteStorage.saveSortMode(context, NoteSortMode.DATE_MODIFIED)
 
+        assertEquals(NoteSortMode.DATE_MODIFIED, NoteStorage.loadSortMode(context))
+        val loaded = NoteStorage.loadNotes(context)
+        assertTrue(loaded.any { it.title == "Bills" && it.pinned && it.checklist.size == 1 })
         
     }
 
