@@ -10,6 +10,8 @@
 
     <application
         android:label="Personal Finance"
+        android:icon="@drawable/logo"
+        android:roundIcon="@drawable/logo"
         android:theme="@style/Theme.AppCompat.Light.NoActionBar">
 
         <activity
