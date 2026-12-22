@@ -84,8 +84,14 @@ class AppEndToEndTest {
         val note = NoteItem(
             title = "Bills",
             content = "Check autopay",
-            checklist = mutableListOf(ChecklistEntry)
+            checklist = mutableListOf(ChecklistEntry(text = "Electricity", checked = false)),
+            pinned = true,
+            labels = mutableListOf("Finance")
         )
+        NoteStorage.saveNotes(context, listOf(note), NoteSortMode.DATE_MODIFIED)
+        NoteStorage.saveSortMode(context, NoteSortMode.DATE_MODIFIED)
+
+        
     }
 
 }
