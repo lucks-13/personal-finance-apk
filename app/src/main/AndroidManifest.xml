@@ -19,6 +19,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:scheme="personalfinance"
+                    android:host="voice" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.example.personalfinance.ACTION_ASSISTANT_COMMAND" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <activity
@@ -28,7 +40,7 @@
         <activity
             android:name=".FinanceActivity"
             android:exported="false" />
-        
+
         <activity
             android:name=".CalendarActivity"
             android:exported="false" />

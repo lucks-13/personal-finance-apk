@@ -2,6 +2,7 @@ package com.example.personalfinance
 
 import android.Manifest
 import android.app.Activity
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Typeface
@@ -20,6 +21,30 @@ import java.util.Locale
 object VoiceControl {
 
     const val REQUEST_RECORD_AUDIO = 4001
+    const val ACTION_ASSISTANT_COMMAND = "com.example.personalfinance.ACTION_ASSISTANT_COMMAND"
+    const val EXTRA_ASSISTANT_COMMAND = "assistant_command"
+
+    fun handleAssistantIntent(
+        context: Context,
+        intent: Intent?,
+        onCommandExecuted: () -> Unit = {}
+    ): Boolean {
+        if (intent == null) return false
+        val command = when {
+            intent.action == ACTION_ASSISTANT_COMMAND ->
+                intent.getStringExtra(EXTRA_ASSISTANT_COMMAND)
+                    ?: intent.getStringExtra(Intent.EXTRA_TEXT)
+            intent.action == Intent.ACTION_VIEW ->
+                intent.data?.getQueryParameter("cmd") ?: intent.data?.lastPathSegment
+            intent.hasExtra(EXTRA_ASSISTANT_COMMAND) ->
+                intent.getStringExtra(EXTRA_ASSISTANT_COMMAND)
+            else -> null
+        }?.trim().orEmpty()
+
+        if (command.isEmpty()) return false
+        handleCommandText(context, command, onCommandExecuted)
+        return true
+    }
 
     fun buildBar(
         activity: Activity,
@@ -38,7 +63,7 @@ object VoiceControl {
         }
 
         val status = TextView(activity).apply {
-            text = "Voice: tap to speak"
+            text = "Voice: tap to speak (Google / Bixby ready)"
             textSize = 12f
             setTextColor(palette.textSecondary)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
@@ -112,7 +137,7 @@ object VoiceControl {
                     ?.firstOrNull()
                     .orEmpty()
                 if (spoken.isNotBlank()) {
-                    handleCommand(activity, spoken, onCommandExecuted)
+                    handleCommandText(activity, spoken, onCommandExecuted)
                 }
                 recognizer.destroy()
             }
@@ -123,39 +148,46 @@ object VoiceControl {
         recognizer.startListening(intent)
     }
 
-    private fun handleCommand(activity: Activity, raw: String, onCommandExecuted: () -> Unit) {
+    internal fun handleCommandText(
+        context: Context,
+        raw: String,
+        onCommandExecuted: () -> Unit
+    ) {
         val text = raw.trim()
         val lower = text.lowercase(Locale.getDefault())
 
         when {
             "stop alarm" in lower -> {
-                AlarmReceiver.stopActiveAlarm(activity)
-                Toast.makeText(activity, "Alarm stopped", Toast.LENGTH_SHORT).show()
+                AlarmReceiver.stopActiveAlarm(context)
+                Toast.makeText(context, "Alarm stopped", Toast.LENGTH_SHORT).show()
                 onCommandExecuted()
             }
             "open finance" in lower -> {
-                activity.startActivity(
-                    Intent(activity, FinanceActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                context.startActivity(
+                    Intent(context, FinanceActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 )
             }
             "open notes" in lower -> {
-                activity.startActivity(
-                    Intent(activity, NotesActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                context.startActivity(
+                    Intent(context, NotesActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 )
             }
             "open home" in lower || "dashboard" in lower -> {
-                activity.startActivity(
-                    Intent(activity, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
+                context.startActivity(
+                    Intent(context, MainActivity::class.java)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT)
                 )
             }
             lower.startsWith("new note ") || lower.startsWith("create note ") -> {
                 val title = text.substringAfter("note ").trim()
                 if (title.isNotEmpty()) {
-                    val notes = NoteStorage.loadNotes(activity)
-                    val mode = NoteStorage.loadSortMode(activity)
+                    val notes = NoteStorage.loadNotes(context)
+                    val mode = NoteStorage.loadSortMode(context)
                     notes.add(NoteItem(title = title, customOrder = notes.size))
-                    NoteStorage.saveNotes(activity, notes, mode)
-                    Toast.makeText(activity, "Added note: $title", Toast.LENGTH_SHORT).show()
+                    NoteStorage.saveNotes(context, notes, mode)
+                    Toast.makeText(context, "Added note: $title", Toast.LENGTH_SHORT).show()
                     onCommandExecuted()
                 }
             }
@@ -164,15 +196,15 @@ object VoiceControl {
                 val amount = parts.firstOrNull()?.toDoubleOrNull()
                 if (amount != null && amount > 0.0) {
                     val title = parts.getOrElse(1) { "Voice Expense" }.ifBlank { "Voice Expense" }
-                    val entries = FinanceStorage.loadEntries(activity)
+                    val entries = FinanceStorage.loadEntries(context)
                     entries.add(0, FinanceEntry(title = title, amount = amount, isIncome = false, category = "Survival"))
-                    FinanceStorage.saveEntries(activity, entries)
-                    Toast.makeText(activity, "Logged expense ₹$amount", Toast.LENGTH_SHORT).show()
+                    FinanceStorage.saveEntries(context, entries)
+                    Toast.makeText(context, "Logged expense ₹$amount", Toast.LENGTH_SHORT).show()
                     onCommandExecuted()
                 }
             }
             else -> {
-                Toast.makeText(activity, "Heard: \"$text\"", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Heard: \"$text\"", Toast.LENGTH_SHORT).show()
             }
         }
     }
