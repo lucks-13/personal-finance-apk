@@ -13,9 +13,9 @@ import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.PopupMenu
-import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import java.util.Calendar
 
 enum class AppSection {
@@ -78,10 +78,16 @@ object UiShell {
         onThemeChanged: (() -> Unit)? = null
     ): View {
         val p = ThemeTokens.palette(activity)
+        ThemeTokens.applySystemBars(activity, p)
 
         val wrapper = FrameLayout(activity).apply {
             setBackgroundColor(Color.TRANSPARENT)
             setPadding(24, 6, 24, 16)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(wrapper) { view, insets ->
+            val navBar = insets.getInsets(WindowInsetsCompat.Type.navigationBars())
+            view.setPadding(24, 6, 24, 16 + navBar.bottom)
+            insets
         }
 
         val pill = LinearLayout(activity).apply {

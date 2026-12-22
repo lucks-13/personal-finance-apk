@@ -1,7 +1,7 @@
 package com.example.personalfinance
 
+import android.app.Activity
 import android.content.Context
-import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -9,9 +9,11 @@ import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 
 enum class AppThemeMode(val label: String) {
-    SYSTEM("System"),
+    LATTE("Latte"),
     LIGHT("Light"),
     DARK("Dark"),
     BLACK("Pitch Black")
@@ -43,48 +45,70 @@ object ThemeTokens {
     private const val PREFS_NAME = "app_theme_prefs"
     private const val KEY_THEME_MODE = "theme_mode"
 
+    val LattePalette = ThemePalette(
+        isDark = false,
+        canvas = Color.parseColor("#F4F1E8"),
+        surface = Color.parseColor("#C9D6A3"),
+        surfaceElevated = Color.parseColor("#E6E2D3"),
+        navOverlay = Color.parseColor("#F2F4F1E8"),
+        border = Color.parseColor("#9FB07B"),
+        borderStrong = Color.parseColor("#6B8F47"),
+        textPrimary = Color.parseColor("#2F3B24"),
+        textSecondary = Color.parseColor("#475838"),
+        textMuted = Color.parseColor("#6B8F47"),
+        accent = Color.parseColor("#E8B87A"),
+        accentSoft = Color.parseColor("#EAE3CE"),
+        onAccent = Color.parseColor("#2F3B24"),
+        positive = Color.parseColor("#6B8F47"),
+        negative = Color.parseColor("#B54B3A"),
+        warning = Color.parseColor("#C98A3A"),
+        survivalSlice = Color.parseColor("#6B8F47"),
+        investmentSlice = Color.parseColor("#4D6B53"),
+        lifestyleSlice = Color.parseColor("#E8B87A")
+    )
+
     val LightPalette = ThemePalette(
         isDark = false,
-        canvas = Color.parseColor("#F6F5F0"),
-        surface = Color.parseColor("#FFFFFF"),
-        surfaceElevated = Color.parseColor("#EFECE4"),
-        navOverlay = Color.parseColor("#F2FFFFFF"),
-        border = Color.parseColor("#E3DFD5"),
-        borderStrong = Color.parseColor("#C7C1B4"),
-        textPrimary = Color.parseColor("#18181B"),
-        textSecondary = Color.parseColor("#4A4A52"),
-        textMuted = Color.parseColor("#71717A"),
-        accent = Color.parseColor("#0F766E"),
-        accentSoft = Color.parseColor("#E6F4F1"),
-        onAccent = Color.parseColor("#FFFFFF"),
-        positive = Color.parseColor("#15803D"),
-        negative = Color.parseColor("#B91C1C"),
-        warning = Color.parseColor("#B45309"),
-        survivalSlice = Color.parseColor("#0F766E"),
-        investmentSlice = Color.parseColor("#1D4ED8"),
-        lifestyleSlice = Color.parseColor("#D97706")
+        canvas = Color.parseColor("#FFF4EC"),
+        surface = Color.parseColor("#FFC9A8"),
+        surfaceElevated = Color.parseColor("#FFE4D1"),
+        navOverlay = Color.parseColor("#F2FFF4EC"),
+        border = Color.parseColor("#E5A98A"),
+        borderStrong = Color.parseColor("#E84A27"),
+        textPrimary = Color.parseColor("#3B1F14"),
+        textSecondary = Color.parseColor("#5C3323"),
+        textMuted = Color.parseColor("#8C553E"),
+        accent = Color.parseColor("#E84A27"),
+        accentSoft = Color.parseColor("#FFD9C4"),
+        onAccent = Color.parseColor("#FFF4EC"),
+        positive = Color.parseColor("#2E7D5B"),
+        negative = Color.parseColor("#C93A24"),
+        warning = Color.parseColor("#FF855B"),
+        survivalSlice = Color.parseColor("#FF855B"),
+        investmentSlice = Color.parseColor("#E84A27"),
+        lifestyleSlice = Color.parseColor("#C47A45")
     )
 
     val DarkPalette = ThemePalette(
         isDark = true,
-        canvas = Color.parseColor("#0E1111"),
-        surface = Color.parseColor("#161B1B"),
-        surfaceElevated = Color.parseColor("#1F2626"),
-        navOverlay = Color.parseColor("#E6161B1B"),
-        border = Color.parseColor("#2A3333"),
-        borderStrong = Color.parseColor("#3E4C4C"),
-        textPrimary = Color.parseColor("#F4F4F5"),
-        textSecondary = Color.parseColor("#B8C0C0"),
-        textMuted = Color.parseColor("#7D8787"),
-        accent = Color.parseColor("#5E9EA0"),
-        accentSoft = Color.parseColor("#172526"),
-        onAccent = Color.parseColor("#F4F4F5"),
-        positive = Color.parseColor("#4A9E72"),
-        negative = Color.parseColor("#C86464"),
-        warning = Color.parseColor("#C49A45"),
-        survivalSlice = Color.parseColor("#4D8B82"),
-        investmentSlice = Color.parseColor("#5A7FB5"),
-        lifestyleSlice = Color.parseColor("#B5894C")
+        canvas = Color.parseColor("#0D0D0D"),
+        surface = Color.parseColor("#1F1F1F"),
+        surfaceElevated = Color.parseColor("#292929"),
+        navOverlay = Color.parseColor("#E61A1A1A"),
+        border = Color.parseColor("#333333"),
+        borderStrong = Color.parseColor("#4D4D4B"),
+        textPrimary = Color.parseColor("#F5F5F0"),
+        textSecondary = Color.parseColor("#C8C8C2"),
+        textMuted = Color.parseColor("#8A8A85"),
+        accent = Color.parseColor("#D4FF3A"),
+        accentSoft = Color.parseColor("#283014"),
+        onAccent = Color.parseColor("#0D0D0D"),
+        positive = Color.parseColor("#D4FF3A"),
+        negative = Color.parseColor("#E06C5A"),
+        warning = Color.parseColor("#E5B84B"),
+        survivalSlice = Color.parseColor("#B6DB35"),
+        investmentSlice = Color.parseColor("#8A8A85"),
+        lifestyleSlice = Color.parseColor("#D8A84E")
     )
 
     val PitchBlackPalette = ThemePalette(
@@ -95,24 +119,24 @@ object ThemeTokens {
         navOverlay = Color.parseColor("#D90A0A0C"),
         border = Color.parseColor("#1F1F24"),
         borderStrong = Color.parseColor("#2E2E36"),
-        textPrimary = Color.parseColor("#D8D8DE"),
-        textSecondary = Color.parseColor("#9A9AA3"),
-        textMuted = Color.parseColor("#62626B"),
-        accent = Color.parseColor("#6E7781"),
-        accentSoft = Color.parseColor("#16181B"),
-        onAccent = Color.parseColor("#ECECEF"),
-        positive = Color.parseColor("#4E856A"),
-        negative = Color.parseColor("#9E5A5E"),
-        warning = Color.parseColor("#9E824B"),
-        survivalSlice = Color.parseColor("#4B6B66"),
-        investmentSlice = Color.parseColor("#4D6282"),
-        lifestyleSlice = Color.parseColor("#8A734E")
+        textPrimary = Color.parseColor("#E2D7C8"),
+        textSecondary = Color.parseColor("#B9AFA2"),
+        textMuted = Color.parseColor("#7C756C"),
+        accent = Color.parseColor("#D88A22"),
+        accentSoft = Color.parseColor("#1E1913"),
+        onAccent = Color.parseColor("#0C0C0E"),
+        positive = Color.parseColor("#C9B47E"),
+        negative = Color.parseColor("#D96B5B"),
+        warning = Color.parseColor("#B87924"),
+        survivalSlice = Color.parseColor("#D96B5B"),
+        investmentSlice = Color.parseColor("#59606B"),
+        lifestyleSlice = Color.parseColor("#B87924")
     )
 
     fun loadMode(context: Context): AppThemeMode {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-            .getString(KEY_THEME_MODE, AppThemeMode.SYSTEM.name)
-        return AppThemeMode.entries.firstOrNull { it.name == raw } ?: AppThemeMode.SYSTEM
+            .getString(KEY_THEME_MODE, AppThemeMode.LATTE.name)
+        return AppThemeMode.entries.firstOrNull { it.name == raw } ?: AppThemeMode.LATTE
     }
 
     fun saveMode(context: Context, mode: AppThemeMode) {
@@ -124,19 +148,21 @@ object ThemeTokens {
 
     fun palette(context: Context): ThemePalette {
         return when (loadMode(context)) {
+            AppThemeMode.LATTE -> LattePalette
             AppThemeMode.LIGHT -> LightPalette
             AppThemeMode.DARK -> DarkPalette
             AppThemeMode.BLACK -> PitchBlackPalette
-            AppThemeMode.SYSTEM -> {
-                val nightFlag = context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK
-                if (nightFlag == Configuration.UI_MODE_NIGHT_YES) {
-                    DarkPalette
-                } else {
-                    LightPalette
-                }
-            }
         }
+    }
+
+    fun applySystemBars(activity: Activity, palette: ThemePalette) {
+        val window = activity.window ?: return
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.TRANSPARENT
+        window.navigationBarColor = Color.TRANSPARENT
+        val controller = WindowInsetsControllerCompat(window, window.decorView)
+        controller.isAppearanceLightStatusBars = !palette.isDark
+        controller.isAppearanceLightNavigationBars = !palette.isDark
     }
 
     fun surfaceDrawable(
@@ -176,7 +202,7 @@ object ThemeTokens {
         if (!p.isDark) return parsed
         val isPitchBlack = p.canvas == Color.BLACK
         return when (storedHex.uppercase()) {
-            "#FFFFFF", "#FFF475", "#CBF0F8" -> if (isPitchBlack) Color.parseColor("#0C0C0E") else Color.parseColor("#1D2426")
+            "#FFFFFF", "#FFF475", "#CBF0F8" -> if (isPitchBlack) Color.parseColor("#0C0C0E") else Color.parseColor("#1F1F1F")
             "#7C2D36" -> if (isPitchBlack) Color.parseColor("#1D0E11") else Color.parseColor("#38191E")
             "#6E3524" -> if (isPitchBlack) Color.parseColor("#1B100C") else Color.parseColor("#341E17")
             "#7A5214" -> if (isPitchBlack) Color.parseColor("#1E160A") else Color.parseColor("#382912")
@@ -185,7 +211,7 @@ object ThemeTokens {
             "#244866" -> if (isPitchBlack) Color.parseColor("#0C151E") else Color.parseColor("#162838")
             "#483366" -> if (isPitchBlack) Color.parseColor("#150F1E") else Color.parseColor("#251B36")
             "#632E52" -> if (isPitchBlack) Color.parseColor("#1C0E18") else Color.parseColor("#33192B")
-            else -> if (isPitchBlack) Color.parseColor("#0C0C0E") else Color.parseColor("#1D2426")
+            else -> if (isPitchBlack) Color.parseColor("#0C0C0E") else Color.parseColor("#1F1F1F")
         }
     }
 
